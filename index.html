@@ -29,6 +29,7 @@
     .missing { color:var(--red); font-weight:650; } .empty { padding:18px 10px; text-align:center; color:var(--muted); }
     .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:.84rem; color:#51636f; } .legend span { white-space:nowrap; }
     .error { color:#9b1c29; background:#fff1f1; border:1px solid #f0c8cb; padding:12px; border-radius:8px; }
+    .demo-note { color:#664d03; background:#fff8df; border:1px solid #ead48e; border-radius:8px; padding:10px 12px; margin-bottom:16px; }
     #signed-out { text-align:center; padding:38px 24px; } #signed-out a { color:var(--blue); font-weight:700; }
     [hidden] { display:none !important; }
     @media(max-width:600px) { header { padding:18px 16px; } .card { padding:16px; } main { width:calc(100% - 20px); margin-top:12px; } }
@@ -41,8 +42,11 @@
       <h2>Launch from your clinical system</h2>
       <p class="muted">This app needs a patient in context and access to that patient’s procedures and observations.</p>
       <p><a href="./launch.html">Start SMART standalone launch</a></p>
+      <p><button id="load-demo" type="button">View synthetic anesthesia example</button></p>
+      <p class="muted">The example uses fictional event data and does not connect to or change a patient chart.</p>
     </section>
     <section id="app" hidden>
+      <p id="demo-note" class="demo-note" hidden><strong>Synthetic demonstration data.</strong> These fictional times are for interface review only. <a href="./launch.html">Open a SMART patient chart</a>.</p>
       <section class="card">
         <div class="patient-row"><div><h2>Patient</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Review scope</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
         <div class="provider"><strong>Reviewing provider:</strong> <span id="provider-name">Provider context unavailable</span></div>
@@ -70,6 +74,7 @@
     }).catch(function (error) { if (cameBackFromAuth) showError(error); });
 
     document.getElementById("refresh").addEventListener("click", function () { if (clientContext) loadRecord(clientContext).catch(showError); });
+    document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
 
     function loadRecord(client) {
@@ -83,7 +88,7 @@
       ]).then(function (rows) {
         var events = rows[1].map(function (r) { return eventFromResource("Procedure", r); })
           .concat(rows[2].map(function (r) { return eventFromResource("Observation", r); }));
-        showRecord(rows[0], events, rows[3]);
+        showRecord(rows[0], events, rows[3], false);
       });
     }
 
@@ -106,9 +111,10 @@
       return { type:type, resource:resource, rawTime:raw, periodStart:period && period.start, periodEnd:period && period.end, time:raw ? Date.parse(raw) : NaN, endTime:end, incompleteInterval:!!period && (!period.start || !period.end), label:codeText(resource.code) || type, performer:performerText(resource) };
     }
 
-    function showRecord(patient, events, provider) {
+    function showRecord(patient, events, provider, synthetic) {
       document.getElementById("signed-out").hidden = true;
       document.getElementById("app").hidden = false;
+      document.getElementById("demo-note").hidden = !synthetic;
       document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-meta").textContent = [patient.gender || "Gender not recorded", patient.birthDate ? "DOB " + patient.birthDate : "DOB not recorded", "Patient ID " + patient.id].join(" · ");
       document.getElementById("provider-name").textContent = provider ? formatProvider(provider) : "Provider context unavailable";
@@ -116,6 +122,27 @@
       renderEvents(events);
       document.getElementById("procedure-count").textContent = events.filter(function (e) { return e.type === "Procedure"; }).length + " procedures · " + events.filter(function (e) { return e.type === "Observation"; }).length + " observations";
       assess(events);
+    }
+
+    function loadSyntheticExample() {
+      var patient = { resourceType:"Patient", id:"synthetic-operation-demo", name:[{use:"official",text:"Synthetic Demonstration Patient"}], gender:"unknown", birthDate:"1980-01-01" };
+      var provider = { resourceType:"Practitioner", id:"synthetic-provider", name:[{use:"official",text:"Dr. Avery Morgan (synthetic)"}] };
+      var day = "2025-04-18T";
+      function observation(id, label, time) {
+        return { resourceType:"Observation", id:id, status:"final", code:{text:label}, subject:{reference:"Patient/"+patient.id}, effectiveDateTime:day+time+"-05:00", performer:[{display:"Dr. Avery Morgan (synthetic)"}] };
+      }
+      var resources = [
+        observation("demo-preop", "Anesthesia pre-operative assessment", "07:15:00"),
+        observation("demo-anesthesia-start", "Anesthesia start", "07:30:00"),
+        observation("demo-induction", "General anesthesia induction", "07:42:00"),
+        observation("demo-incision", "Surgical incision", "08:05:00"),
+        { resourceType:"Procedure", id:"demo-operation", status:"completed", code:{text:"Laparoscopic cholecystectomy"}, subject:{reference:"Patient/"+patient.id}, performedDateTime:day+"08:05:00-05:00", performer:[{actor:{display:"Dr. Avery Morgan (synthetic)"}}] },
+        observation("demo-closure", "Skin closure", "09:02:00"),
+        observation("demo-anesthesia-end", "Anesthesia end", "09:18:00"),
+        observation("demo-pacu", "Arrival in post-anesthesia care unit (PACU)", "09:32:00")
+      ];
+      var events = resources.map(function (resource) { return eventFromResource(resource.resourceType, resource); });
+      showRecord(patient, events, provider, true);
     }
 
     function renderEvents(events) {

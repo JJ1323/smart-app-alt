@@ -32,3 +32,7 @@ To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch
 - **Red / sad:** a resource has an explicit period whose end precedes its start.
 
 An empty resource search can mean the chart has no matching records or the server does not support the requested search. This timeline reviews available FHIR data; it does not infer undocumented operation checkpoints. Confirm the source chart when resolving an alert.
+
+## Synthetic anesthesia example
+
+Choose **View synthetic anesthesia example** on the signed-out screen to preview a fictional operation timeline without launching SMART or accessing a patient chart. The example uses April 18, 2025 timestamps: anesthesia assessment 07:15, anesthesia start 07:30, induction 07:42, incision and procedure 08:05, skin closure 09:02, anesthesia end 09:18, and PACU arrival 09:32 (UTC−05:00). The screen labels this data as synthetic.
