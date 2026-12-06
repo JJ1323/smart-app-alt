@@ -138,14 +138,14 @@
 
     function loadSyntheticExample() {
       var scenarios = {
-        ariel: { name:"Ariel", gender:"female", birthDate:"2001-04-12", procedure:"Laparoscopic cholecystectomy", date:"2025-04-18", times:["07:15:00","07:30:00","07:42:00","08:05:00","09:02:00","09:18:00","09:32:00"] },
-        eric: { name:"Prince Eric", gender:"male", birthDate:"1998-08-14", procedure:"Appendectomy", date:"2025-05-03", times:["09:00:00","09:25:00","09:33:00","09:55:00","10:38:00","10:55:00","11:12:00"] },
-        triton: { name:"King Triton", gender:"male", birthDate:"1970-01-02", procedure:"Inguinal hernia repair", date:"2025-06-12", times:["06:45:00","07:00:00","07:12:00","07:40:00","08:26:00","08:45:00","09:02:00"] },
-        sebastian: { name:"Sebastian", gender:"male", birthDate:"1985-06-09", procedure:"Carpal tunnel release", date:"2025-07-09", times:["12:30:00","12:50:00","13:02:00","13:25:00","14:00:00","14:12:00","14:28:00"] },
-        flounder: { name:"Flounder", gender:"male", birthDate:"2005-02-18", procedure:"Tympanostomy tube placement", date:"2025-08-14", times:["07:10:00","07:25:00","07:35:00","07:50:00","08:12:00","08:20:00","08:35:00"] },
-        ursula: { name:"Ursula", gender:"female", birthDate:"1975-11-03", procedure:"Thyroidectomy", date:"2025-09-02", times:["06:30:00","06:50:00","07:02:00","07:30:00","10:05:00","10:25:00","10:48:00"] },
-        scuttle: { name:"Scuttle", gender:"male", birthDate:"1968-05-21", procedure:"Cataract extraction", date:"2025-10-21", times:["08:00:00","08:20:00","08:30:00","08:45:00","09:15:00","09:28:00","09:40:00"] },
-        grimsby: { name:"Grimsby", gender:"male", birthDate:"1962-01-15", procedure:"Total hip arthroplasty", date:"2025-11-17", times:["06:00:00","06:25:00","06:40:00","07:10:00","09:35:00","09:55:00","10:20:00"] }
+        ariel: { name:"Ariel", gender:"female", birthDate:"2001-04-12", procedure:"Laparoscopic cholecystectomy", date:"2025-04-18", times:["07:15:00","07:30:00","07:42:00","08:05:00","09:02:00","09:18:00","09:27:00","09:32:00","10:08:00","10:20:00"] },
+        eric: { name:"Prince Eric", gender:"male", birthDate:"1998-08-14", procedure:"Appendectomy", date:"2025-05-03", times:["09:00:00","09:25:00","09:33:00","09:55:00","10:38:00","10:55:00","11:03:00","11:10:00","11:45:00","12:00:00"] },
+        triton: { name:"King Triton", gender:"male", birthDate:"1970-01-02", procedure:"Inguinal hernia repair", date:"2025-06-12", times:["06:45:00","07:00:00","07:12:00","07:40:00","08:26:00","08:45:00","09:00:00","09:05:00","10:15:00","10:30:00"] },
+        sebastian: { name:"Sebastian", gender:"male", birthDate:"1985-06-09", procedure:"Carpal tunnel release", date:"2025-07-09", times:["12:30:00","12:50:00","13:02:00","13:25:00","14:00:00","14:12:00","14:20:00","14:28:00","15:05:00","15:18:00"] },
+        flounder: { name:"Flounder", gender:"male", birthDate:"2005-02-18", procedure:"Tympanostomy tube placement", date:"2025-08-14", times:["07:10:00","07:25:00","07:35:00","07:50:00","08:12:00","08:20:00","08:28:00","08:35:00","09:00:00","09:10:00"] },
+        ursula: { name:"Ursula", gender:"female", birthDate:"1975-11-03", procedure:"Thyroidectomy", date:"2025-09-02", times:["06:30:00","06:50:00","07:02:00","07:30:00","10:05:00","10:25:00","10:38:00","10:44:00","13:00:00","13:25:00"] },
+        scuttle: { name:"Scuttle", gender:"male", birthDate:"1968-05-21", procedure:"Cataract extraction", date:"2025-10-21", times:["08:00:00","08:20:00","08:30:00","08:45:00","09:15:00","09:28:00","09:35:00","09:40:00","10:20:00","10:30:00"] },
+        grimsby: { name:"Grimsby", gender:"male", birthDate:"1962-01-15", procedure:"Total hip arthroplasty", date:"2025-11-17", times:["06:00:00","06:25:00","06:40:00","07:10:00","09:35:00","09:55:00","10:08:00","10:16:00","14:20:00","14:35:00"] }
       };
       var scenario = scenarios[document.getElementById("demo-character").value] || scenarios.ariel;
       var patientId = "synthetic-" + document.getElementById("demo-character").value;
@@ -163,9 +163,12 @@
         { resourceType:"Procedure", id:"demo-operation", status:"completed", code:{text:scenario.procedure}, subject:{reference:"Patient/"+patient.id}, performedDateTime:day+scenario.times[3]+"-05:00", performer:[{actor:{display:"Dr. Avery Morgan (synthetic)"}}] },
         observation("demo-closure", "Skin closure", scenario.times[4]),
         observation("demo-anesthesia-end", "Anesthesia end", scenario.times[5]),
-        observation("demo-pacu", "Arrival in post-anesthesia care unit (PACU)", scenario.times[6])
+        observation("demo-out-of-or", "Out of operating room", scenario.times[6]),
+        observation("demo-in-pacu", "Arrival in post-anesthesia care unit (PACU)", scenario.times[7]),
+        observation("demo-pacu-discharge-criteria", "PACU discharge criteria met", scenario.times[8]),
+        observation("demo-out-of-pacu", "Out of PACU", scenario.times[9])
       ];
-      var bundle = { resourceType:"Bundle", type:"collection", timestamp:day+scenario.times[6]+"-05:00", entry:[patient,provider].concat(resources).map(function (resource) { return { resource:resource }; }) };
+      var bundle = { resourceType:"Bundle", type:"collection", timestamp:day+scenario.times[9]+"-05:00", entry:[patient,provider].concat(resources).map(function (resource) { return { resource:resource }; }) };
       var events = bundle.entry.map(function (entry) { return entry.resource; })
         .filter(function (resource) { return resource.resourceType === "Procedure" || resource.resourceType === "Observation"; })
         .map(function (resource) { return eventFromResource(resource.resourceType, resource); });

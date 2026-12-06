@@ -48,4 +48,4 @@ Choose a character and select **View timed operation** on the signed-out screen 
 | Scuttle | Cataract extraction | October 21, 2025 |
 | Grimsby | Total hip arthroplasty | November 17, 2025 |
 
-Each case includes anesthesia assessment, anesthesia start, induction, incision, procedure, closure, anesthesia end, and PACU arrival times. All times use UTC−05:00. The app visibly labels the records as synthetic.
+Each case includes anesthesia assessment, anesthesia start, induction, incision, procedure, closure, anesthesia end, out-of-operating-room, PACU arrival, PACU discharge criteria met, and out-of-PACU times. All times use UTC−05:00. The app visibly labels the records as synthetic.
