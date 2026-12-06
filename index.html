@@ -42,11 +42,23 @@
       <h2>Launch from your clinical system</h2>
       <p class="muted">This app needs a patient in context and access to that patient’s procedures and observations.</p>
       <p><a href="./launch.html">Start SMART standalone launch</a></p>
-      <p><button id="load-demo" type="button">View synthetic anesthesia example</button></p>
-      <p class="muted">The example uses fictional event data and does not connect to or change a patient chart.</p>
+      <p><label for="demo-character">Choose a fictional patient: </label>
+        <select id="demo-character">
+          <option value="ariel">Ariel</option>
+          <option value="eric">Prince Eric</option>
+          <option value="triton">King Triton</option>
+          <option value="sebastian">Sebastian</option>
+          <option value="flounder">Flounder</option>
+          <option value="ursula">Ursula</option>
+          <option value="scuttle">Scuttle</option>
+          <option value="grimsby">Grimsby</option>
+        </select>
+        <button id="load-demo" type="button">View timed operation</button>
+      </p>
+      <p class="muted">Synthetic FHIR R4 demo data only. It does not connect to or change a patient chart.</p>
     </section>
     <section id="app" hidden>
-      <p id="demo-note" class="demo-note" hidden><strong>Synthetic demonstration data.</strong> These fictional times are for interface review only. <a href="./launch.html">Open a SMART patient chart</a>.</p>
+      <p id="demo-note" class="demo-note" hidden><strong>Synthetic demonstration data.</strong> This fictional case includes timed anesthesia and procedure events for interface review only. <a href="./launch.html">Open a SMART patient chart</a>.</p>
       <section class="card">
         <div class="patient-row"><div><h2>Patient</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Review scope</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
         <div class="provider"><strong>Reviewing provider:</strong> <span id="provider-name">Provider context unavailable</span></div>
@@ -125,23 +137,38 @@
     }
 
     function loadSyntheticExample() {
-      var patient = { resourceType:"Patient", id:"synthetic-operation-demo", name:[{use:"official",text:"Synthetic Demonstration Patient"}], gender:"unknown", birthDate:"1980-01-01" };
+      var scenarios = {
+        ariel: { name:"Ariel", gender:"female", birthDate:"2001-04-12", procedure:"Laparoscopic cholecystectomy", date:"2025-04-18", times:["07:15:00","07:30:00","07:42:00","08:05:00","09:02:00","09:18:00","09:32:00"] },
+        eric: { name:"Prince Eric", gender:"male", birthDate:"1998-08-14", procedure:"Appendectomy", date:"2025-05-03", times:["09:00:00","09:25:00","09:33:00","09:55:00","10:38:00","10:55:00","11:12:00"] },
+        triton: { name:"King Triton", gender:"male", birthDate:"1970-01-02", procedure:"Inguinal hernia repair", date:"2025-06-12", times:["06:45:00","07:00:00","07:12:00","07:40:00","08:26:00","08:45:00","09:02:00"] },
+        sebastian: { name:"Sebastian", gender:"male", birthDate:"1985-06-09", procedure:"Carpal tunnel release", date:"2025-07-09", times:["12:30:00","12:50:00","13:02:00","13:25:00","14:00:00","14:12:00","14:28:00"] },
+        flounder: { name:"Flounder", gender:"male", birthDate:"2005-02-18", procedure:"Tympanostomy tube placement", date:"2025-08-14", times:["07:10:00","07:25:00","07:35:00","07:50:00","08:12:00","08:20:00","08:35:00"] },
+        ursula: { name:"Ursula", gender:"female", birthDate:"1975-11-03", procedure:"Thyroidectomy", date:"2025-09-02", times:["06:30:00","06:50:00","07:02:00","07:30:00","10:05:00","10:25:00","10:48:00"] },
+        scuttle: { name:"Scuttle", gender:"male", birthDate:"1968-05-21", procedure:"Cataract extraction", date:"2025-10-21", times:["08:00:00","08:20:00","08:30:00","08:45:00","09:15:00","09:28:00","09:40:00"] },
+        grimsby: { name:"Grimsby", gender:"male", birthDate:"1962-01-15", procedure:"Total hip arthroplasty", date:"2025-11-17", times:["06:00:00","06:25:00","06:40:00","07:10:00","09:35:00","09:55:00","10:20:00"] }
+      };
+      var scenario = scenarios[document.getElementById("demo-character").value] || scenarios.ariel;
+      var patientId = "synthetic-" + document.getElementById("demo-character").value;
+      var patient = { resourceType:"Patient", id:patientId, name:[{use:"official",text:scenario.name}], gender:scenario.gender, birthDate:scenario.birthDate };
       var provider = { resourceType:"Practitioner", id:"synthetic-provider", name:[{use:"official",text:"Dr. Avery Morgan (synthetic)"}] };
-      var day = "2025-04-18T";
+      var day = scenario.date + "T";
       function observation(id, label, time) {
         return { resourceType:"Observation", id:id, status:"final", code:{text:label}, subject:{reference:"Patient/"+patient.id}, effectiveDateTime:day+time+"-05:00", performer:[{display:"Dr. Avery Morgan (synthetic)"}] };
       }
       var resources = [
-        observation("demo-preop", "Anesthesia pre-operative assessment", "07:15:00"),
-        observation("demo-anesthesia-start", "Anesthesia start", "07:30:00"),
-        observation("demo-induction", "General anesthesia induction", "07:42:00"),
-        observation("demo-incision", "Surgical incision", "08:05:00"),
-        { resourceType:"Procedure", id:"demo-operation", status:"completed", code:{text:"Laparoscopic cholecystectomy"}, subject:{reference:"Patient/"+patient.id}, performedDateTime:day+"08:05:00-05:00", performer:[{actor:{display:"Dr. Avery Morgan (synthetic)"}}] },
-        observation("demo-closure", "Skin closure", "09:02:00"),
-        observation("demo-anesthesia-end", "Anesthesia end", "09:18:00"),
-        observation("demo-pacu", "Arrival in post-anesthesia care unit (PACU)", "09:32:00")
+        observation("demo-preop", "Anesthesia pre-operative assessment", scenario.times[0]),
+        observation("demo-anesthesia-start", "Anesthesia start", scenario.times[1]),
+        observation("demo-induction", "General anesthesia induction", scenario.times[2]),
+        observation("demo-incision", "Surgical incision", scenario.times[3]),
+        { resourceType:"Procedure", id:"demo-operation", status:"completed", code:{text:scenario.procedure}, subject:{reference:"Patient/"+patient.id}, performedDateTime:day+scenario.times[3]+"-05:00", performer:[{actor:{display:"Dr. Avery Morgan (synthetic)"}}] },
+        observation("demo-closure", "Skin closure", scenario.times[4]),
+        observation("demo-anesthesia-end", "Anesthesia end", scenario.times[5]),
+        observation("demo-pacu", "Arrival in post-anesthesia care unit (PACU)", scenario.times[6])
       ];
-      var events = resources.map(function (resource) { return eventFromResource(resource.resourceType, resource); });
+      var bundle = { resourceType:"Bundle", type:"collection", timestamp:day+scenario.times[6]+"-05:00", entry:[patient,provider].concat(resources).map(function (resource) { return { resource:resource }; }) };
+      var events = bundle.entry.map(function (entry) { return entry.resource; })
+        .filter(function (resource) { return resource.resourceType === "Procedure" || resource.resourceType === "Observation"; })
+        .map(function (resource) { return eventFromResource(resource.resourceType, resource); });
       showRecord(patient, events, provider, true);
     }
 
