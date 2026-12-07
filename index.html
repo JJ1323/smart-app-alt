@@ -421,7 +421,7 @@
             if(!noteInput.value.trim()){noteInput.focus();return;}
             // This records acknowledgement in this dashboard session only. The nurse must enter
             // the reason in the designated EHR documentation field; no FHIR write is attempted.
-            noteButton.textContent="Reason captured — document in EHR";
+            noteButton.textContent="Acknowledged — document in EHR";
             noteButton.disabled=true;
             noteInput.disabled=true;
           });
@@ -430,7 +430,7 @@
         tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
-        "Green = compliant; yellow = missing milestones; red = overdue PACU interval (>30 minutes) or conflicting chronology. Board refreshes automatically every 60 seconds while open. Delay reason prompts are reminders only and must be documented in the EHR." :
+        "Green = compliant; yellow = missing milestones; red = overdue PACU interval (>30 minutes) or conflicting chronology. Board refreshes automatically every 60 seconds while open. Delay reason prompts are reminders only; acknowledgement is temporary and does not write to the EHR. Enter the reason in the designated EHR field." :
         "Provider view includes charts returned by the current SMART authorization. A complete chart has all 38 configured milestone labels with usable timestamps and no reversed event interval. Board refreshes every 60 seconds while open.");
     }
 \n    function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
