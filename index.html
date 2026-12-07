@@ -40,7 +40,9 @@
     .dashboard-summary { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px; }
     .summary-tile { background:#f1f5f7; border:1px solid var(--line); border-radius:9px; padding:10px 14px; min-width:135px; }
     .summary-tile strong { display:block; font-size:1.35rem; }
-    .row-alert { background:#fff5e5; } .row-bad { background:#fff0f0; }
+    .row-good { background:#eff9f2; } .row-warning { background:#fff9e9; } .row-overdue { background:#fff0f0; }
+    .status-chip { display:inline-block; border-radius:99px; padding:2px 8px; font-size:.78rem; font-weight:750; }
+    .status-chip.good { color:#12613b; background:#d9f0e2; } .status-chip.warning { color:#805700; background:#ffedbd; } .status-chip.overdue { color:#9e1c2a; background:#f9dadd; }
     .action-link { color:#125d75; font-weight:700; cursor:pointer; text-decoration:underline; background:none; border:0; padding:0; }
     .delay-note { min-width:170px; width:100%; padding:7px; border:1px solid #c5d0d6; border-radius:6px; font:inherit; }
     @media(max-width:600px) { .dashboard-panel { padding:14px; } .dashboard-modal { padding:8px; } }
@@ -74,7 +76,7 @@
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic demonstration data.</strong> This fictional case includes timed anesthesia and procedure events for interface review only. <a href="./launch.html">Open a SMART patient chart</a>.</p>
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
-          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><button id="close-dashboard" type="button">Close</button></div>
+          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px"><button id="refresh-dashboard" type="button">Refresh now</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
@@ -106,7 +108,8 @@
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-    var clientContext;\n    var dashboardCharts = [];\n    var dashboardMode = "provider";
+    var clientContext;
+    var dashboardCharts = [];\n    var dashboardMode = "provider";
     FHIR.oauth2.ready().then(function (client) {
       clientContext = client;
       return loadRecord(client);
@@ -114,7 +117,9 @@
 
     document.getElementById("refresh").addEventListener("click", function () { if (clientContext) loadRecord(clientContext).catch(showError); });
     document.getElementById("open-dashboard").addEventListener("click", openDashboard);
-    document.getElementById("close-dashboard").addEventListener("click", function(){ document.getElementById("dashboard-modal").hidden=true; });
+    var dashboardRefreshTimer = null;
+    document.getElementById("close-dashboard").addEventListener("click", closeDashboard);
+    document.getElementById("refresh-dashboard").addEventListener("click", function(){ loadDashboardData(true); });
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
@@ -166,7 +171,10 @@
       renderMilestones(events);
       document.getElementById("procedure-count").textContent = events.filter(function (e) { return e.type === "Procedure"; }).length + " procedures · " + events.filter(function (e) { return e.type === "Observation"; }).length + " observations";
       assess(events);
+      activePatientSnapshot = { patient: patient, events: events, provider: provider };
     }
+
+    var activePatientSnapshot = null;
 
     function loadSyntheticExample() {
       var scenarios = {
@@ -297,34 +305,45 @@
 
     function openDashboard() {
       document.getElementById("dashboard-modal").hidden = false;
-      document.getElementById("dashboard-subtitle").textContent = "Finding charts available to your SMART permissions…";
-      document.getElementById("dashboard-rows").textContent = "";
+      loadDashboardData(true);
+      if (dashboardRefreshTimer) clearInterval(dashboardRefreshTimer);
+      dashboardRefreshTimer = setInterval(function() {
+        if (!document.getElementById("dashboard-modal").hidden) loadDashboardData(false);
+      }, 60000);
+    }
+
+    function closeDashboard() {
+      document.getElementById("dashboard-modal").hidden = true;
+      if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
+    }
+
+    function loadDashboardData(showLoading) {
+      if (showLoading) {
+        document.getElementById("dashboard-subtitle").textContent = "Refreshing accessible charts…";
+        document.getElementById("dashboard-rows").textContent = "";
+      }
       if (!clientContext) {
         dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events)] : [];
         renderDashboard();
         return;
       }
-      // User-level scopes allow a provider or charge nurse to see the accessible patient cohort.
-      // If the EHR grants patient-only context, gracefully fall back to the active chart.
-      clientContext.request("Patient?_count=100").then(function(bundle) {
+      clientContext.request("Patient?_count=100", { pageLimit: 5 }).then(function(bundle) {
         var patients = (bundle.entry || []).map(function(e){return e.resource;}).filter(Boolean);
         if (!patients.length && activePatientSnapshot) patients = [activePatientSnapshot.patient];
         return Promise.all(patients.map(function(patient) {
-          return Promise.all([
-            search(clientContext, "Procedure", patient.id),
-            search(clientContext, "Observation", patient.id)
-          ]).then(function(rows) {
-            var events = rows[0].map(function(r){return eventFromResource("Procedure",r);})
-              .concat(rows[1].map(function(r){return eventFromResource("Observation",r);}));
-            return summarizeChart(patient, events);
-          }).catch(function(){ return summarizeChart(patient, []); });
+          return Promise.all([search(clientContext, "Procedure", patient.id), search(clientContext, "Observation", patient.id)])
+            .then(function(resources) {
+              var events = resources[0].map(function(r){return eventFromResource("Procedure",r);})
+                .concat(resources[1].map(function(r){return eventFromResource("Observation",r);}));
+              return summarizeChart(patient, events);
+            }).catch(function(){ return summarizeChart(patient, []); });
         }));
       }).then(function(charts) {
         dashboardCharts = charts;
         renderDashboard();
       }).catch(function() {
         dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events)] : [];
-        renderDashboard("Your EHR granted access to the active patient only. The unit-wide board requires user-level Patient, Procedure, and Observation read permissions.");
+        renderDashboard("Only the active chart could be displayed. A multi-patient board requires user-level Patient, Procedure, and Observation read permissions from the EHR.");
       });
     }
 
@@ -341,10 +360,11 @@
       var missing = expected-present;
       var criteria = firstMilestoneTime(milestones, "D/C Criteria Met-PACU/Higher Level of Care");
       var pacuEnd = firstMilestoneTime(milestones, "PACU End");
-      var delayMinutes = criteria !== null && pacuEnd !== null ? Math.round((pacuEnd-criteria)/60000) : null;
-      var delayAlert = delayMinutes !== null && delayMinutes > 30;
+      var delayElapsedMs = criteria !== null && pacuEnd !== null ? pacuEnd-criteria : null;
+      var delayMinutes = delayElapsedMs !== null ? Math.round(delayElapsedMs/60000) : null;
+      var delayAlert = delayElapsedMs !== null && delayElapsedMs > 30*60*1000;
       return { id:patient.id, name:formatName(patient), events:events, present:present, expected:expected,
-        missing:missing, badInterval:badInterval, delayMinutes:delayMinutes, delayAlert:delayAlert,
+        missing:missing, badInterval:badInterval, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
         complete:missing===0 && !badInterval, patient:patient };
     }
 
@@ -378,13 +398,19 @@
         '<div class="summary-tile"><strong>'+delayed+'</strong><span>PACU delays over 30 min</span></div>';
       charts.forEach(function(chart) {
         var tr=document.createElement("tr");
-        if(chart.delayAlert) tr.className="row-alert";
-        else if(!chart.complete) tr.className="row-bad";
+        if(chart.delayAlert || chart.badInterval) tr.className="row-overdue";
+        else if(!chart.complete) tr.className="row-warning";
+        else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · "+chart.id;
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" milestones documented ("+Math.round(chart.present/chart.expected*100)+"%)";
-        var timeline=document.createElement("td"); timeline.textContent=chart.badInterval ? "Conflicting interval" : (chart.missing ? chart.missing+" missing" : "Complete");
+        var timeline=document.createElement("td");
+        var chip=document.createElement("span"); chip.className="status-chip";
+        if(chart.delayAlert || chart.badInterval) { chip.className += " overdue"; chip.textContent=chart.badInterval ? "Chronology conflict" : "Overdue"; }
+        else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" milestones missing"; }
+        else { chip.className += " good"; chip.textContent="Compliant"; }
+        timeline.appendChild(chip);
         var delay=document.createElement("td");
-        if(chart.delayAlert) delay.textContent=chart.delayMinutes+" min — delay reason required";
+        if(chart.delayAlert) delay.textContent=chart.delayMinutes+" min — nurse delay note required";
         else if(chart.delayMinutes!==null) delay.textContent=chart.delayMinutes+" min";
         else delay.textContent="Not enough timestamps";
         var action=document.createElement("td");
@@ -404,8 +430,8 @@
         tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
-        "Compliance is calculated from the 38 configured milestone labels. PACU delay alert appears only when both criteria-met and PACU End timestamps are present and the interval exceeds 30 minutes. Entering a reason here is a reminder only; document it in the EHR." :
-        "Provider view includes charts returned by the current SMART authorization. A complete chart has all 38 configured milestone labels with usable timestamps and no reversed event interval.");
+        "Green = compliant; yellow = missing milestones; red = overdue PACU interval (>30 minutes) or conflicting chronology. Board refreshes automatically every 60 seconds while open. Delay reason prompts are reminders only and must be documented in the EHR." :
+        "Provider view includes charts returned by the current SMART authorization. A complete chart has all 38 configured milestone labels with usable timestamps and no reversed event interval. Board refreshes every 60 seconds while open.");
     }
 \n    function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
     function performerText(resource) { var list=resource.performer||resource.performerRole||[]; if (!Array.isArray(list)) list=[list]; var p=list[0]; return p ? ((p.actor&&p.actor.display)||p.actorDisplay||p.display||(p.function&&codeText(p.function))||"") : ""; }
