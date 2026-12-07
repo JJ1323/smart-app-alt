@@ -72,6 +72,15 @@
     </section>
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic demonstration data.</strong> This fictional case includes timed anesthesia and procedure events for interface review only. <a href="./launch.html">Open a SMART patient chart</a>.</p>
+      <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
+        <div class="dashboard-panel">
+          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><button id="close-dashboard" type="button">Close</button></div>
+          <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
+          <div id="dashboard-summary" class="dashboard-summary"></div>
+          <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
+          <p id="dashboard-footnote" class="muted">Only charts available to this SMART launch are included. Refresh to update.</p>
+        </div>
+      </section>
       <section class="card">
         <div class="patient-row"><div><h2>Patient</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Review scope</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
         <div class="provider"><strong>Reviewing provider:</strong> <span id="provider-name">Provider context unavailable</span></div>
