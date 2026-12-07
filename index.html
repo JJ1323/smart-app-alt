@@ -31,7 +31,20 @@
     .error { color:#9b1c29; background:#fff1f1; border:1px solid #f0c8cb; padding:12px; border-radius:8px; }
     .demo-note { color:#664d03; background:#fff8df; border:1px solid #ead48e; border-radius:8px; padding:10px 12px; margin-bottom:16px; }
     #signed-out { text-align:center; padding:38px 24px; } #signed-out a { color:var(--blue); font-weight:700; }
+
     [hidden] { display:none !important; }
+    .dashboard-modal { position:fixed; inset:0; z-index:20; background:#102f40a8; padding:3vh 2vw; overflow:auto; }
+    .dashboard-panel { max-width:1100px; margin:0 auto; background:#fff; border-radius:14px; padding:22px; box-shadow:0 12px 40px #0003; }
+    .dashboard-tabs { display:flex; gap:8px; margin:16px 0; flex-wrap:wrap; }
+    .dashboard-tabs button[aria-pressed="true"] { background:#173f51; color:white; border-color:#173f51; }
+    .dashboard-summary { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px; }
+    .summary-tile { background:#f1f5f7; border:1px solid var(--line); border-radius:9px; padding:10px 14px; min-width:135px; }
+    .summary-tile strong { display:block; font-size:1.35rem; }
+    .row-alert { background:#fff5e5; } .row-bad { background:#fff0f0; }
+    .action-link { color:#125d75; font-weight:700; cursor:pointer; text-decoration:underline; background:none; border:0; padding:0; }
+    .delay-note { min-width:170px; width:100%; padding:7px; border:1px solid #c5d0d6; border-radius:6px; font:inherit; }
+    @media(max-width:600px) { .dashboard-panel { padding:14px; } .dashboard-modal { padding:8px; } }
+
     @media(max-width:600px) { header { padding:18px 16px; } .card { padding:16px; } main { width:calc(100% - 20px); margin-top:12px; } }
   </style>
 </head>
@@ -72,7 +85,7 @@
         <span id="face" class="face" aria-hidden="true">😐</span><div><p id="status-title" class="status-title">Reviewing timeline</p><p id="status-detail" class="status-detail">Checking timestamps and event order.</p></div>
       </section>
       <section class="card">
-        <div class="toolbar"><div><h2>Operation events</h2><p class="muted">Procedures and observations for the patient, sorted by their clinical event time.</p></div><button id="refresh" type="button">Refresh record</button></div>
+        <div class="toolbar"><div><h2>Operation events</h2><p class="muted">Procedures and observations for the patient, sorted by their clinical event time.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="open-dashboard" type="button">Open dashboards</button><button id="refresh" type="button">Refresh record</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>Event time</th><th>Event</th><th>Type</th><th>Recorded by</th></tr></thead><tbody id="events"></tbody></table></div>
         <p id="empty-events" class="empty" hidden>No Procedure or Observation resources were found for this patient.</p>
       </section>
@@ -84,13 +97,17 @@
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-    var clientContext;
+    var clientContext;\n    var dashboardCharts = [];\n    var dashboardMode = "provider";
     FHIR.oauth2.ready().then(function (client) {
       clientContext = client;
       return loadRecord(client);
     }).catch(function (error) { if (cameBackFromAuth) showError(error); });
 
     document.getElementById("refresh").addEventListener("click", function () { if (clientContext) loadRecord(clientContext).catch(showError); });
+    document.getElementById("open-dashboard").addEventListener("click", openDashboard);
+    document.getElementById("close-dashboard").addEventListener("click", function(){ document.getElementById("dashboard-modal").hidden=true; });
+    document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
+    document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
 
@@ -268,7 +285,120 @@
       document.getElementById("face").textContent=face; document.getElementById("status-title").textContent=title; document.getElementById("status-detail").textContent=detail;
     }
 
-    function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
+
+    function openDashboard() {
+      document.getElementById("dashboard-modal").hidden = false;
+      document.getElementById("dashboard-subtitle").textContent = "Finding charts available to your SMART permissions…";
+      document.getElementById("dashboard-rows").textContent = "";
+      if (!clientContext) {
+        dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events)] : [];
+        renderDashboard();
+        return;
+      }
+      // User-level scopes allow a provider or charge nurse to see the accessible patient cohort.
+      // If the EHR grants patient-only context, gracefully fall back to the active chart.
+      clientContext.request("Patient?_count=100").then(function(bundle) {
+        var patients = (bundle.entry || []).map(function(e){return e.resource;}).filter(Boolean);
+        if (!patients.length && activePatientSnapshot) patients = [activePatientSnapshot.patient];
+        return Promise.all(patients.map(function(patient) {
+          return Promise.all([
+            search(clientContext, "Procedure", patient.id),
+            search(clientContext, "Observation", patient.id)
+          ]).then(function(rows) {
+            var events = rows[0].map(function(r){return eventFromResource("Procedure",r);})
+              .concat(rows[1].map(function(r){return eventFromResource("Observation",r);}));
+            return summarizeChart(patient, events);
+          }).catch(function(){ return summarizeChart(patient, []); });
+        }));
+      }).then(function(charts) {
+        dashboardCharts = charts;
+        renderDashboard();
+      }).catch(function() {
+        dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events)] : [];
+        renderDashboard("Your EHR granted access to the active patient only. The unit-wide board requires user-level Patient, Procedure, and Observation read permissions.");
+      });
+    }
+
+    function summarizeChart(patient, events) {
+      var expected = milestoneGroups.reduce(function(n,g){return n+g.labels.length;},0);
+      var present = 0;
+      var milestones = [];
+      milestoneGroups.forEach(function(group) { group.labels.forEach(function(label) {
+        var found = events.filter(function(e){return String(e.label||"").trim().toLowerCase()===label.toLowerCase();});
+        if (found.length && found.some(function(e){return !Number.isNaN(e.time);})) present++;
+        milestones.push({label:label, events:found});
+      });});
+      var badInterval = events.some(function(e){return !Number.isNaN(e.endTime)&&!Number.isNaN(e.time)&&e.endTime<e.time;});
+      var missing = expected-present;
+      var criteria = firstMilestoneTime(milestones, "D/C Criteria Met-PACU/Higher Level of Care");
+      var pacuEnd = firstMilestoneTime(milestones, "PACU End");
+      var delayMinutes = criteria !== null && pacuEnd !== null ? Math.round((pacuEnd-criteria)/60000) : null;
+      var delayAlert = delayMinutes !== null && delayMinutes > 30;
+      return { id:patient.id, name:formatName(patient), events:events, present:present, expected:expected,
+        missing:missing, badInterval:badInterval, delayMinutes:delayMinutes, delayAlert:delayAlert,
+        complete:missing===0 && !badInterval, patient:patient };
+    }
+
+    function firstMilestoneTime(milestones, label) {
+      var item = milestones.filter(function(m){return m.label===label;})[0];
+      if (!item || !item.events.length) return null;
+      var valid = item.events.filter(function(e){return !Number.isNaN(e.time);}).sort(function(a,b){return a.time-b.time;});
+      return valid.length ? valid[0].time : null;
+    }
+
+    function setDashboardMode(mode) {
+      dashboardMode = mode;
+      document.getElementById("provider-view").setAttribute("aria-pressed", mode==="provider" ? "true":"false");
+      document.getElementById("charge-view").setAttribute("aria-pressed", mode==="charge" ? "true":"false");
+      renderDashboard();
+    }
+
+    function renderDashboard(note) {
+      var rows = document.getElementById("dashboard-rows");
+      rows.textContent = "";
+      var charts = dashboardCharts;
+      var complete = charts.filter(function(c){return c.complete;}).length;
+      var delayed = charts.filter(function(c){return c.delayAlert;}).length;
+      var incomplete = charts.length-complete;
+      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse compliance board";
+      document.getElementById("dashboard-subtitle").textContent = charts.length + " accessible patient chart(s) · " + (dashboardMode==="provider" ? "provider review" : "unit compliance overview");
+      document.getElementById("dashboard-summary").innerHTML =
+        '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Charts in view</span></div>'+
+        '<div class="summary-tile"><strong>'+complete+'</strong><span>Complete</span></div>'+
+        '<div class="summary-tile"><strong>'+incomplete+'</strong><span>Need completion/review</span></div>'+
+        '<div class="summary-tile"><strong>'+delayed+'</strong><span>PACU delays over 30 min</span></div>';
+      charts.forEach(function(chart) {
+        var tr=document.createElement("tr");
+        if(chart.delayAlert) tr.className="row-alert";
+        else if(!chart.complete) tr.className="row-bad";
+        var patient=document.createElement("td"); patient.textContent=chart.name+" · "+chart.id;
+        var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" milestones documented ("+Math.round(chart.present/chart.expected*100)+"%)";
+        var timeline=document.createElement("td"); timeline.textContent=chart.badInterval ? "Conflicting interval" : (chart.missing ? chart.missing+" missing" : "Complete");
+        var delay=document.createElement("td");
+        if(chart.delayAlert) delay.textContent=chart.delayMinutes+" min — delay reason required";
+        else if(chart.delayMinutes!==null) delay.textContent=chart.delayMinutes+" min";
+        else delay.textContent="Not enough timestamps";
+        var action=document.createElement("td");
+        if(chart.delayAlert) {
+          var noteInput=document.createElement("input"); noteInput.className="delay-note"; noteInput.placeholder="Enter delay reason"; noteInput.setAttribute("aria-label","Delay reason for "+chart.name);
+          var noteButton=document.createElement("button"); noteButton.textContent="Mark noted"; noteButton.type="button"; noteButton.style.marginTop="5px";
+          noteButton.addEventListener("click",function(){
+            if(!noteInput.value.trim()){noteInput.focus();return;}
+            // This records acknowledgement in this dashboard session only. The nurse must enter
+            // the reason in the designated EHR documentation field; no FHIR write is attempted.
+            noteButton.textContent="Reason captured — document in EHR";
+            noteButton.disabled=true;
+            noteInput.disabled=true;
+          });
+          action.append(noteInput,noteButton);
+        } else action.textContent=chart.complete ? "No action" : "Review missing chart items";
+        tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
+      });
+      document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
+        "Compliance is calculated from the 38 configured milestone labels. PACU delay alert appears only when both criteria-met and PACU End timestamps are present and the interval exceeds 30 minutes. Entering a reason here is a reminder only; document it in the EHR." :
+        "Provider view includes charts returned by the current SMART authorization. A complete chart has all 38 configured milestone labels with usable timestamps and no reversed event interval.");
+    }
+\n    function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
     function performerText(resource) { var list=resource.performer||resource.performerRole||[]; if (!Array.isArray(list)) list=[list]; var p=list[0]; return p ? ((p.actor&&p.actor.display)||p.actorDisplay||p.display||(p.function&&codeText(p.function))||"") : ""; }
     function formatProvider(resource) { var type=resource.resourceType; if (type==="Practitioner") return formatName(resource); if (type==="PractitionerRole") return [resource.code&&codeText(resource.code[0]),resource.practitioner&&resource.practitioner.display,resource.organization&&resource.organization.display].filter(Boolean).join(" · ")||"Practitioner role"; return resource.name||type||"Provider"; }
     function formatName(resource) { var names=resource.name||[]; if (!Array.isArray(names)) names=[names]; var n=names.filter(function(x){return x.use==="official";})[0]||names[0]; if (!n) return "Name not recorded"; if (n.text) return n.text; return ((n.given||[]).join(" ")+" "+(n.family||"")).trim()||"Name not recorded"; }
