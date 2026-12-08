@@ -217,7 +217,7 @@
       var provider = { resourceType:"Practitioner", id:"demo-practitioner-"+demoProviderId, active:true, name:[{use:"official",text:demoProvider.name}], qualification:[{code:{text:demoProvider.specialty}}] };
       var resources = [scenario.procedure].concat(scenario.observations);
       var providers = [provider,careTeam.anesthesia.resource,careTeam.surgeon.resource,careTeam.circulating.resource,careTeam.pacu.resource];
-      var bundle = { resourceType:"Bundle", type:"collection", timestamp:day+scenario.times[9]+"-05:00", entry:[patient].concat(providers,resources).map(function (resource) { return { resource:resource }; }) };
+      var bundle = { resourceType:"Bundle", type:"collection", timestamp:scenario.observations[scenario.observations.length-1].effectiveDateTime, entry:[patient].concat(providers,resources).map(function (resource) { return { resource:resource }; }) };
       var events = bundle.entry.map(function (entry) { return entry.resource; })
         .filter(function (resource) { return resource.resourceType === "Procedure" || resource.resourceType === "Observation"; })
         .map(function (resource) { return eventFromResource(resource.resourceType, resource); });
