@@ -26,7 +26,7 @@
     .table-wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:640px; } th,td { padding:11px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
     th { font-size:.76rem; color:#5c6d78; text-transform:uppercase; letter-spacing:.06em; } td.time { white-space:nowrap; font-variant-numeric:tabular-nums; }
     .kind { display:inline-block; padding:2px 8px; border-radius:99px; background:#eaf1f4; color:#375262; font-size:.78rem; font-weight:650; }
-    .missing { color:var(--red); font-weight:650; } .empty { padding:18px 10px; text-align:center; color:var(--muted); }
+    .missing { color:var(--red); font-weight:750; background:#fff0f0; border:1px solid #efb9bf; border-radius:6px; padding:5px 8px; display:inline-block; } .not-documented { color:#8a4b08; font-weight:750; background:#fff6df; border:1px solid #ecd28b; border-radius:6px; padding:5px 8px; display:inline-block; } .empty { padding:18px 10px; text-align:center; color:var(--muted); }
     .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:.84rem; color:#51636f; } .legend span { white-space:nowrap; }
     .error { color:#9b1c29; background:#fff1f1; border:1px solid #f0c8cb; padding:12px; border-radius:8px; }
     .demo-note { color:#664d03; background:#fff8df; border:1px solid #ead48e; border-radius:8px; padding:10px 12px; margin-bottom:16px; }
@@ -311,7 +311,7 @@
           time.className = "time";
           if (!matches.length) {
             time.textContent = "Not documented";
-            time.className += " muted";
+            time.className += " not-documented";
           } else {
             matches.sort(function (a,b) {
               if (Number.isNaN(a.time)) return Number.isNaN(b.time) ? 0 : 1;
@@ -320,7 +320,7 @@
             });
             var event = matches[0];
             if (Number.isNaN(event.time)) {
-              time.textContent = "Missing time";
+              time.textContent = "Not documented — time missing";
               time.className += " missing";
             } else if (event.periodStart && event.periodEnd) {
               time.textContent = formatDate(event.periodStart) + " – " + formatDate(event.periodEnd);
