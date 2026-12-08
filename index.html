@@ -88,7 +88,7 @@
       <p class="muted">Demo selection only: no password is collected and no clinician is authenticated. Real provider access must come from the EHR SMART launch. Synthetic FHIR R4 data does not connect to or change an EHR chart.</p>
     </section>
     <section id="app" hidden>
-      <p id="demo-note" class="demo-note" hidden><strong>Synthetic provider workflow preview.</strong> Fictional clinician, patient, and care-team event data are for interface review only; this is not an authenticated clinician session.</p>
+      <p id="demo-note" class="demo-note" hidden><strong>Synthetic provider workflow preview.</strong> Patient and operation records were generated with Synthea. Anesthesia and PACU checkpoint times are synthetic offsets from the generated procedure time. Fictional clinician and care-team details are for interface review only; this is not an authenticated clinician session.</p>
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
           <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px"><button id="refresh-dashboard" type="button">Refresh now</button><button id="close-dashboard" type="button">Close</button></div></div>
@@ -120,6 +120,7 @@
     </section>
     <p id="error" class="error" hidden role="alert"></p>
   </main>
+  <script src="./synthea-demo-data.js"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var isSmartLaunch = params.has("code") || params.has("error") || params.has("state") || params.has("iss") || params.has("launch");
@@ -193,19 +194,8 @@
     var activePatientSnapshot = null;
 
     function loadSyntheticExample() {
-      var scenarios = {
-        ariel: { name:"Ariel", gender:"female", birthDate:"2001-04-12", procedure:"Laparoscopic cholecystectomy", date:"2025-04-18", times:["07:15:00","07:30:00","07:42:00","08:05:00","09:02:00","09:18:00","09:27:00","09:32:00","10:08:00","10:20:00"] },
-        eric: { name:"Prince Eric", gender:"male", birthDate:"1998-08-14", procedure:"Appendectomy", date:"2025-05-03", times:["09:00:00","09:25:00","09:33:00","09:55:00","10:38:00","10:55:00","11:03:00","11:10:00","11:45:00","12:00:00"] },
-        triton: { name:"King Triton", gender:"male", birthDate:"1970-01-02", procedure:"Inguinal hernia repair", date:"2025-06-12", times:["06:45:00","07:00:00","07:12:00","07:40:00","08:26:00","08:45:00","09:00:00","09:05:00","10:15:00","10:30:00"] },
-        sebastian: { name:"Sebastian", gender:"male", birthDate:"1985-06-09", procedure:"Carpal tunnel release", date:"2025-07-09", times:["12:30:00","12:50:00","13:02:00","13:25:00","14:00:00","14:12:00","14:20:00","14:28:00","15:05:00","15:18:00"] },
-        flounder: { name:"Flounder", gender:"male", birthDate:"2005-02-18", procedure:"Tympanostomy tube placement", date:"2025-08-14", times:["07:10:00","07:25:00","07:35:00","07:50:00","08:12:00","08:20:00","08:28:00","08:35:00","09:00:00","09:10:00"] },
-        ursula: { name:"Ursula", gender:"female", birthDate:"1975-11-03", procedure:"Thyroidectomy", date:"2025-09-02", times:["06:30:00","06:50:00","07:02:00","07:30:00","10:05:00","10:25:00","10:38:00","10:44:00","13:00:00","13:25:00"] },
-        scuttle: { name:"Scuttle", gender:"male", birthDate:"1968-05-21", procedure:"Cataract extraction", date:"2025-10-21", times:["08:00:00","08:20:00","08:30:00","08:45:00","09:15:00","09:28:00","09:35:00","09:40:00","10:20:00","10:30:00"] },
-        grimsby: { name:"Grimsby", gender:"male", birthDate:"1962-01-15", procedure:"Total hip arthroplasty", date:"2025-11-17", times:["06:00:00","06:25:00","06:40:00","07:10:00","09:35:00","09:55:00","10:08:00","10:16:00","14:20:00","14:35:00"] }
-      };
-      var scenario = scenarios[document.getElementById("demo-character").value] || scenarios.ariel;
-      var patientId = "synthetic-" + document.getElementById("demo-character").value;
-      var patient = { resourceType:"Patient", id:patientId, name:[{use:"official",text:scenario.name}], gender:scenario.gender, birthDate:scenario.birthDate };
+      var scenario = window.SYNTHEA_DEMO_CASES[document.getElementById("demo-character").value] || window.SYNTHEA_DEMO_CASES.ariel;
+      var patient = scenario.patient;
       var careTeam = {
         anesthesia: { resource:{resourceType:"Practitioner",id:"synthetic-anesthesiologist",name:[{use:"official",text:"Dr. Avery Morgan"}]}, display:"Dr. Avery Morgan · Anesthesiologist (synthetic)" },
         surgeon: { resource:{resourceType:"Practitioner",id:"synthetic-procedure-surgeon",name:[{use:"official",text:"Dr. Coral Reef"}]}, display:"Dr. Coral Reef · Procedure Surgeon (synthetic)" },
@@ -225,23 +215,7 @@
       var demoProviderId = document.getElementById("demo-provider").value;
       var demoProvider = demoProviders[demoProviderId] || demoProviders["mark-greene"];
       var provider = { resourceType:"Practitioner", id:"demo-practitioner-"+demoProviderId, active:true, name:[{use:"official",text:demoProvider.name}], qualification:[{code:{text:demoProvider.specialty}}] };
-      var day = scenario.date + "T";
-      function observation(id, label, time, teamMember) {
-        return { resourceType:"Observation", id:id, status:"final", code:{text:label}, subject:{reference:"Patient/"+patient.id}, effectiveDateTime:day+time+"-05:00", performer:[{reference:"Practitioner/"+teamMember.resource.id,display:teamMember.display}] };
-      }
-      var resources = [
-        observation("demo-preop", "Anesthesia pre-operative assessment", scenario.times[0], careTeam.anesthesia),
-        observation("demo-anesthesia-start", "Anesthesia start", scenario.times[1], careTeam.anesthesia),
-        observation("demo-induction", "General anesthesia induction", scenario.times[2], careTeam.anesthesia),
-        observation("demo-incision", "Surgical incision", scenario.times[3], careTeam.circulating),
-        { resourceType:"Procedure", id:"demo-operation", status:"completed", code:{text:scenario.procedure}, subject:{reference:"Patient/"+patient.id}, performedDateTime:day+scenario.times[3]+"-05:00", performer:[{actor:{reference:"Practitioner/"+careTeam.surgeon.resource.id,display:careTeam.surgeon.display}}] },
-        observation("demo-closure", "Skin closure", scenario.times[4], careTeam.surgeon),
-        observation("demo-anesthesia-end", "Anesthesia end", scenario.times[5], careTeam.anesthesia),
-        observation("demo-out-of-or", "Out of operating room", scenario.times[6], careTeam.circulating),
-        observation("demo-in-pacu", "Arrival in post-anesthesia care unit (PACU)", scenario.times[7], careTeam.pacu),
-        observation("demo-pacu-discharge-criteria", "PACU discharge criteria met", scenario.times[8], careTeam.pacu),
-        observation("demo-out-of-pacu", "Out of PACU", scenario.times[9], careTeam.pacu)
-      ];
+      var resources = [scenario.procedure].concat(scenario.observations);
       var providers = [provider,careTeam.anesthesia.resource,careTeam.surgeon.resource,careTeam.circulating.resource,careTeam.pacu.resource];
       var bundle = { resourceType:"Bundle", type:"collection", timestamp:day+scenario.times[9]+"-05:00", entry:[patient].concat(providers,resources).map(function (resource) { return { resource:resource }; }) };
       var events = bundle.entry.map(function (entry) { return entry.resource; })
