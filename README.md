@@ -14,7 +14,7 @@ FHIR represents an individual provider with `Practitioner` (and, where applicabl
 
 ## Launch and publish
 
-Launch the app from an authorized EHR clinician session with a patient chart in context. The app has no patient sign-in, patient portal, or patient self-service workflow. It requests `patient/Patient.read`, `patient/Procedure.read`, `patient/Observation.read`, and user-level `Practitioner`/`PractitionerRole` read scopes. Register the app with the EHR authorization server and use its registered client ID and redirect URL.
+Launch the app from an authorized EHR clinician session with a patient chart in context. The app has no patient sign-in, patient portal, or patient self-service workflow. Configure the EHR app registration for `launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read user/Patient.read user/Procedure.read user/Observation.read user/Practitioner.read user/PractitionerRole.read`. The `patient/` scopes support the active chart; the `user/` scopes let provider and charge-nurse dashboards search across charts. Without user-level chart scopes, the dashboard can show only the active chart. Register the app with the EHR authorization server and use its registered client ID and redirect URL.
 
 To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch**, then choose `main` and `/(root)`. The default project site URLs are:
 
