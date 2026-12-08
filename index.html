@@ -606,14 +606,18 @@
         return index > 0 && item.time < orderedTimes[index-1].time;
       });
       var pacuChartComplete = firstMilestoneTime(milestones, "PACU Chart Complete");
+      var pacuIn = firstMilestoneTime(milestones, "In PACU");
       var criteria = firstMilestoneTime(milestones, "D/C Criteria Met-PACU/Higher Level of Care");
       var pacuEnd = firstMilestoneTime(milestones, "PACU End");
+      var pacuToCriteriaMs = pacuIn !== null && criteria !== null ? criteria-pacuIn : null;
+      var pacuToCriteriaMinutes = pacuToCriteriaMs !== null ? Math.round(pacuToCriteriaMs/60000) : null;
+      var shortPacuStayAlert = pacuToCriteriaMs !== null && pacuToCriteriaMs >= 0 && pacuToCriteriaMs < 30*60*1000;
       var delayElapsedMs = criteria !== null && pacuEnd !== null ? pacuEnd-criteria : null;
       var delayMinutes = delayElapsedMs !== null ? Math.round(delayElapsedMs/60000) : null;
       var delayAlert = delayElapsedMs !== null && delayElapsedMs > 30*60*1000;
       var room = roomDetails(encounters || []);
       return { id:patient.id, name:formatName(patient), events:events, roomNumber:room.number, roomName:room.name, encounters:encounters || [], present:present, expected:expected,
-        missing:missing, missingItems:documentation, pacuChartCompleteTime:pacuChartComplete, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
+        missing:missing, missingItems:documentation, pacuChartCompleteTime:pacuChartComplete, pacuToCriteriaMinutes:pacuToCriteriaMinutes, shortPacuStayAlert:shortPacuStayAlert, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
         complete:missing===0 && !badInterval && !outOfOrder, patient:patient };
     }
 
@@ -694,7 +698,7 @@
       var incomplete = charts.length-complete;
       document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse area census";
       document.getElementById("dashboard-subtitle").textContent = charts.length + " accessible patient chart(s) · " + (dashboardMode==="provider" ? "provider review" : "unit compliance overview");
-      var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder; });
+      var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
       chargeAlert.hidden = dashboardMode !== "charge" || chartsNeedingAttention.length === 0;
       chargeAlert.textContent = dashboardMode === "charge" && chartsNeedingAttention.length ?
@@ -702,6 +706,7 @@
           var reasons = [];
           if (chart.missing > 0) reasons.push(chart.missing + " missing/incomplete item(s)");
           if (chart.badInterval || chart.outOfOrder) reasons.push("event times out of order");
+          if (chart.shortPacuStayAlert) reasons.push("PACU in to D/C criteria met in only " + chart.pacuToCriteriaMinutes + " min (under 30 min)");
           return chart.name + " (" + reasons.join("; ") + ")";
         }).join(" · ") + ". Review and follow up with the assigned nurse." : "";
       document.getElementById("dashboard-summary").innerHTML =
@@ -712,20 +717,22 @@
       charts.forEach(function(chart) {
         var tr=document.createElement("tr");
         if(chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
-        else if(!chart.complete) tr.className="row-warning";
+        else if(!chart.complete || chart.shortPacuStayAlert) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · "+chart.id;
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" milestones documented ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
         if(chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent="Out of order — review"; }
+        else if(chart.shortPacuStayAlert) { chip.className += " warning"; chip.textContent="PACU interval under 30 min — review"; }
         else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" milestones missing"; }
         else { chip.className += " good"; chip.textContent="Compliant"; }
         timeline.appendChild(chip);
         var delay=document.createElement("td");
-        if(chart.delayAlert) delay.textContent=chart.delayMinutes+" min — nurse delay note required";
-        else if(chart.delayMinutes!==null) delay.textContent=chart.delayMinutes+" min";
-        else delay.textContent="Not enough timestamps";
+        var timingNotes = [];
+        if(chart.pacuToCriteriaMinutes !== null) timingNotes.push("PACU in → D/C criteria: "+chart.pacuToCriteriaMinutes+" min"+(chart.shortPacuStayAlert ? " — REVIEW (<30 min)" : ""));
+        if(chart.delayMinutes !== null) timingNotes.push("Criteria → PACU end: "+chart.delayMinutes+" min"+(chart.delayAlert ? " — nurse delay note required" : ""));
+        delay.textContent = timingNotes.length ? timingNotes.join(" · ") : "Not enough timestamps";
         var action=document.createElement("td");
         if(chart.delayAlert) {
           var noteInput=document.createElement("input"); noteInput.className="delay-note"; noteInput.placeholder="Enter delay reason"; noteInput.setAttribute("aria-label","Delay reason for "+chart.name);
@@ -744,7 +751,7 @@
         tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
-        "Area census is built from active Encounters and merged with other patient charts visible to this EHR session. Alerts are limited to missing/incomplete required documentation and out-of-order event times. Refreshes every 60 seconds while open. Patient visibility depends on your EHR access permissions." :
+        "Area census is built from active Encounters and merged with other patient charts visible to this EHR session. Charge alerts flag missing/incomplete documentation, out-of-order times, and PACU-in to D/C-criteria intervals under 30 minutes. Refreshes every 60 seconds while open. Patient visibility depends on your EHR access permissions." :
         "Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
     }
     function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
