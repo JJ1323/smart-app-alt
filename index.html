@@ -160,7 +160,7 @@
       <p class="muted">Demo selection only: no password is collected and no clinician is authenticated. Real provider access must come from the EHR SMART launch. Synthetic FHIR R4 data does not connect to or change an EHR chart.</p>
     </section>
     <section id="app" hidden>
-      <p id="demo-note" class="demo-note" hidden><strong>Synthetic provider workflow preview.</strong> Patient and operation records were generated with Synthea. Anesthesia and PACU checkpoint times are synthetic offsets from the generated procedure time. Fictional clinician and care-team details are for interface review only; this is not an authenticated clinician session.</p>
+      <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Patient and operation records are fictional. Select Ariel to see a deliberately missing anesthesia time, an out-of-order PACU time, and the nurse/charge nurse PACU Chart Complete alerts. These test errors exist only in the demo and never change an EHR chart.</p>
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
           <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px"><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export all patients for billing</button><button id="close-dashboard" type="button">Close</button></div></div>
@@ -297,6 +297,24 @@
       var events = bundle.entry.map(function (entry) { return entry.resource; })
         .filter(function (resource) { return resource.resourceType === "Procedure" || resource.resourceType === "Observation"; })
         .map(function (resource) { return eventFromResource(resource.resourceType, resource); });
+
+      // Deliberately flawed training fixture: Ariel demonstrates missing and out-of-order times.
+      // These edits are made only to the in-memory synthetic demo; no EHR/FHIR data is changed.
+      if (scenario.key === "ariel") {
+        var missingDemoTime = events.filter(function(event){ return event.label === "Anesthesia pre-operative assessment"; })[0];
+        if (missingDemoTime) {
+          missingDemoTime.time = NaN;
+          missingDemoTime.rawTime = "";
+          missingDemoTime.resource.effectiveDateTime = "";
+        }
+        var dischargeCriteria = events.filter(function(event){ return milestoneLabelForEvent(event.label) === "D/C Criteria Met-PACU/Higher Level of Care"; })[0];
+        var pacuEndEvent = events.filter(function(event){ return milestoneLabelForEvent(event.label) === "PACU End"; })[0];
+        if (dischargeCriteria && pacuEndEvent) {
+          pacuEndEvent.time = dischargeCriteria.time - 15 * 60 * 1000;
+          pacuEndEvent.rawTime = new Date(pacuEndEvent.time).toISOString();
+          pacuEndEvent.resource.effectiveDateTime = pacuEndEvent.rawTime;
+        }
+      }
       showRecord(patient, events, provider, true);
     }
 
@@ -477,8 +495,18 @@
       // Search result order is not clinical order. Check explicit intervals for a
       // reversed start/end, then show otherwise valid events by clinical time.
       var conflict = events.some(function (event) { return !Number.isNaN(event.endTime) && !Number.isNaN(event.time) && event.endTime < event.time; });
+      var milestoneSequence = [];
+      milestoneGroups.forEach(function(group) {
+        group.labels.forEach(function(label) {
+          var matching = events.filter(function(event){ return milestoneLabelForEvent(event.label) === label && !Number.isNaN(event.time); });
+          if (matching.length) milestoneSequence.push({label:label,time:Math.min.apply(null,matching.map(function(event){return event.time;}))});
+        });
+      });
+      var sequenceConflict = milestoneSequence.some(function(item,index) {
+        return index > 0 && item.time < milestoneSequence[index-1].time;
+      });
       var state, face, title, detail;
-      if (conflict) { state="red"; face="☹️"; title="Event interval is out of order"; detail="At least one Procedure or Observation period ends before it starts. Reconcile the source timestamps."; }
+      if (conflict || sequenceConflict) { state="red"; face="☹️"; title="Event times are out of order"; detail=conflict ? "At least one recorded interval ends before it starts. Reconcile the source timestamps." : "The recorded milestone sequence conflicts with the expected clinical workflow. Review the source times."; }
       else if (missing.length || !events.length) { state="yellow"; face="😐"; title=events.length ? "Timeline needs review" : "No operation events found"; detail=events.length ? missing.length + " of " + events.length + " events have a missing time or incomplete period." : "No Procedure or Observation events are available to assess."; }
       else { state="green"; face="🙂"; title="Times present and chronological"; detail=events.length + " events have usable clinical times, valid intervals, and are displayed in chronological order."; }
       var box=document.getElementById("status"); box.dataset.state=state;
