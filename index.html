@@ -83,7 +83,7 @@
           <option value="scuttle">Scuttle</option>
           <option value="grimsby">Grimsby</option>
         </select>
-        <button id="load-demo" type="button">Enter provider demo</button>
+        <button id="load-demo" type="button">Enter provider demo</button> <button id="entry-dashboard" type="button">Preview dashboard</button>
       </p>
       <p class="muted">Demo selection only: no password is collected and no clinician is authenticated. Real provider access must come from the EHR SMART launch. Synthetic FHIR R4 data does not connect to or change an EHR chart.</p>
     </section>
@@ -140,6 +140,7 @@
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
+    document.getElementById("entry-dashboard").addEventListener("click", function(){ loadSyntheticExample(); openDashboard(); });
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
 
     function loadRecord(client) {
@@ -248,6 +249,37 @@
       { title:"Post-op", labels:["In IR Recovery","Out of IR Recovery","In PACU","PACU Ready for Anesthesiologist","D/C Criteria Met-PACU/Higher Level of Care","PACU End","In Phase II","Phase II Ready for Anesthesiologist","D/C Criteria Met-Ph II","Out of Phase II","In Extended Recovery","PACU Chart Complete"] }
     ];
 
+    function milestoneLabelForEvent(value) {
+      var raw = String(value || "").trim();
+      var key = raw.toLowerCase().replace(/\s+/g," ").replace(/[().]/g,"").trim();
+      var aliases = {
+        "anesthesia pre-operative assessment":"Anesthesia MD Ready",
+        "pre-anesthesia assessment":"Anesthesia MD Ready",
+        "anesthesia start":"Anesthesia Start",
+        "general anesthesia induction":"Induction",
+        "induction":"Induction",
+        "surgical incision":"Incision",
+        "skin incision":"Incision",
+        "skin closure":"Closing",
+        "wound closure":"Closing",
+        "anesthesia end":"Anesthesia End",
+        "out of operating room":"Patient OUT of Room",
+        "out of or":"Patient OUT of Room",
+        "arrival in post-anesthesia care unit pacu":"In PACU",
+        "arrival in pacu":"In PACU",
+        "pacu discharge criteria met":"D/C Criteria Met-PACU/Higher Level of Care",
+        "discharge criteria met pacu":"D/C Criteria Met-PACU/Higher Level of Care",
+        "out of pacu":"PACU End",
+        "procedure start":"Procedure Start",
+        "procedure end":"Procedure End"
+      };
+      if (aliases[key]) return aliases[key];
+      var exact = milestoneGroups.reduce(function(found,group){
+        return found || group.labels.filter(function(label){return label.toLowerCase()===raw.toLowerCase();})[0];
+      },null);
+      return exact || "";
+    }
+
     function renderMilestones(events) {
       var root = document.getElementById("milestones");
       root.textContent = "";
@@ -263,7 +295,7 @@
         var body = document.createElement("tbody");
         group.labels.forEach(function (label) {
           var matches = events.filter(function (event) {
-            return String(event.label || "").trim().toLowerCase() === label.toLowerCase();
+            return milestoneLabelForEvent(event.label) === label;
           });
           var row = document.createElement("tr");
           var name = document.createElement("td");
@@ -361,7 +393,7 @@
       var present = 0;
       var milestones = [];
       milestoneGroups.forEach(function(group) { group.labels.forEach(function(label) {
-        var found = events.filter(function(e){return String(e.label||"").trim().toLowerCase()===label.toLowerCase();});
+        var found = events.filter(function(e){return milestoneLabelForEvent(e.label)===label;});
         if (found.length && found.some(function(e){return !Number.isNaN(e.time);})) present++;
         milestones.push({label:label, events:found});
       });});
@@ -411,7 +443,7 @@
         else if(!chart.complete) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · "+chart.id;
-        var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" milestones documented ("+Math.round(chart.present/chart.expected*100)+"%)";
+        var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" milestones documented ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
         if(chart.delayAlert || chart.badInterval) { chip.className += " overdue"; chip.textContent=chart.badInterval ? "Chronology conflict" : "Overdue"; }
@@ -442,7 +474,7 @@
         "Green = compliant; yellow = missing milestones; red = overdue PACU interval (>30 minutes) or conflicting chronology. Board refreshes automatically every 60 seconds while open. Delay reason prompts are reminders only; acknowledgement is temporary and does not write to the EHR. Enter the reason in the designated EHR field." :
         "Provider view includes charts returned by the current SMART authorization. A complete chart has all 38 configured milestone labels with usable timestamps and no reversed event interval. Board refreshes every 60 seconds while open.");
     }
-\n    function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
+    function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
     function performerText(resource) { var list=resource.performer||resource.performerRole||[]; if (!Array.isArray(list)) list=[list]; var p=list[0]; return p ? ((p.actor&&p.actor.display)||p.actorDisplay||p.display||(p.function&&codeText(p.function))||"") : ""; }
     function formatProvider(resource) { var type=resource.resourceType; if (type==="Practitioner") { var qualifications=(resource.qualification||[]).map(function(q){return codeText(q.code);}).filter(Boolean); return [formatName(resource)].concat(qualifications).join(" · "); } if (type==="PractitionerRole") return [resource.code&&codeText(resource.code[0]),resource.practitioner&&resource.practitioner.display,resource.organization&&resource.organization.display].filter(Boolean).join(" · ")||"Practitioner role"; return resource.name||type||"Provider"; }
     function formatName(resource) { var names=resource.name||[]; if (!Array.isArray(names)) names=[names]; var n=names.filter(function(x){return x.use==="official";})[0]||names[0]; if (!n) return "Name not recorded"; if (n.text) return n.text; return ((n.given||[]).join(" ")+" "+(n.family||"")).trim()||"Name not recorded"; }
