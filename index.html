@@ -102,12 +102,6 @@
         <div class="patient-row"><div><h2>Patient chart</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Chart resources</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
         <div class="provider"><strong>Reviewing clinician:</strong> <span id="provider-name">SMART clinician context unavailable</span></div>
       </section>
-      <section class="card" id="provider-documentation-alert" hidden role="alert" aria-live="assertive" style="border-left:5px solid var(--red);background:#fff4f4">
-        <h2 style="color:var(--red)">Provider notification: documentation incomplete</h2>
-        <p id="provider-alert-summary" style="font-weight:700;margin:4px 0"></p>
-        <ul id="provider-alert-list" style="margin:8px 0 0;padding-left:22px"></ul>
-        <p class="muted" style="margin-bottom:0">Please review the source chart and document or correct missing event times in the EHR. This is an in-app alert; it does not send an external page, email, or EHR message.</p>
-      </section>
       <section class="card">
         <h2>Procedure workflow checkpoints</h2>
         <p class="muted">Checkpoint times are matched to the clinical labels in available Procedure and Observation records. A checkpoint without a matching timestamp is shown as not documented.</p>
@@ -193,7 +187,6 @@
       events.sort(function (a,b) { if (Number.isNaN(a.time)) return Number.isNaN(b.time) ? 0 : 1; if (Number.isNaN(b.time)) return -1; return a.time - b.time; });
       renderEvents(events);
       renderMilestones(events);
-      renderProviderDocumentationAlert(events, provider);
       document.getElementById("procedure-count").textContent = events.filter(function (e) { return e.type === "Procedure"; }).length + " procedures · " + events.filter(function (e) { return e.type === "Observation"; }).length + " observations";
       assess(events);
       activePatientSnapshot = { patient: patient, events: events, provider: provider };
@@ -352,29 +345,6 @@
       return { milestones:missingMilestones, unlabeled:unlabeledMissingTimes };
     }
 
-    function renderProviderDocumentationAlert(events, provider) {
-      var missing = getMissingDocumentation(events);
-      var panel = document.getElementById("provider-documentation-alert");
-      var list = document.getElementById("provider-alert-list");
-      list.textContent = "";
-      var total = missing.milestones.length + missing.unlabeled.length;
-      panel.hidden = total === 0;
-      if (!total) return;
-      var clinician = provider ? formatProvider(provider) : "Assigned provider";
-      document.getElementById("provider-alert-summary").textContent =
-        clinician + ": " + total + " documentation item(s) need attention.";
-      missing.milestones.forEach(function(item) {
-        var li=document.createElement("li");
-        li.textContent=item.group+" — "+item.label+": "+item.reason;
-        list.appendChild(li);
-      });
-      missing.unlabeled.forEach(function(label) {
-        var li=document.createElement("li");
-        li.textContent=label+": timestamp missing or invalid";
-        list.appendChild(li);
-      });
-    }
-
     function assess(events) {
       var missing = events.filter(function (e) { return Number.isNaN(e.time) || e.incompleteInterval; });
       // Search result order is not clinical order. Check explicit intervals for a
@@ -513,13 +483,13 @@
             noteInput.disabled=true;
           });
           action.append(noteInput,noteButton);
-        } else if(chart.missing) action.textContent=chart.missing+" item(s) missing — notify provider to complete documentation";
+        } else if(chart.missing) action.textContent=chart.missing+" item(s) missing — review chart for missing documentation";
         else action.textContent=chart.complete ? "No action" : "Review chart";
         tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
         "Green = compliant; yellow = missing milestones; red = overdue PACU interval (>30 minutes) or conflicting chronology. Board refreshes automatically every 60 seconds while open. Delay reason prompts are reminders only; acknowledgement is temporary and does not write to the EHR. Enter the reason in the designated EHR field." :
-        "Provider alerts identify any of the 38 expected milestones without a documented timestamp, plus unmatched event records missing a time. Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
+        "Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
     }
     function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
     function performerText(resource) { var list=resource.performer||resource.performerRole||[]; if (!Array.isArray(list)) list=[list]; var p=list[0]; return p ? ((p.actor&&p.actor.display)||p.actorDisplay||p.display||(p.function&&codeText(p.function))||"") : ""; }
