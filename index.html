@@ -91,11 +91,11 @@
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic provider workflow preview.</strong> Patient and operation records were generated with Synthea. Anesthesia and PACU checkpoint times are synthetic offsets from the generated procedure time. Fictional clinician and care-team details are for interface review only; this is not an authenticated clinician session.</p>
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
-          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px"><button id="refresh-dashboard" type="button">Refresh now</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px"><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export all patients for billing</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>\n          <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
-          <p id="dashboard-footnote" class="muted">Only charts available to this SMART launch are included. Refresh to update.</p>
+          <p id="dashboard-footnote" class="muted">All charts available to this SMART launch are included in the billing handoff export, including charts with documentation issues. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
       </section>
       <section class="card">
@@ -137,6 +137,7 @@
     var dashboardRefreshTimer = null;
     document.getElementById("close-dashboard").addEventListener("click", closeDashboard);
     document.getElementById("refresh-dashboard").addEventListener("click", function(){ loadDashboardData(true); });
+    document.getElementById("export-billing").addEventListener("click", exportBillingSpreadsheet);
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
@@ -387,11 +388,11 @@
         var patients = (bundle.entry || []).map(function(e){return e.resource;}).filter(Boolean);
         if (!patients.length && activePatientSnapshot) patients = [activePatientSnapshot.patient];
         return Promise.all(patients.map(function(patient) {
-          return Promise.all([search(clientContext, "Procedure", patient.id), search(clientContext, "Observation", patient.id)])
+          return Promise.all([search(clientContext, "Procedure", patient.id), search(clientContext, "Observation", patient.id), search(clientContext, "Encounter", patient.id)])
             .then(function(resources) {
               var events = resources[0].map(function(r){return eventFromResource("Procedure",r);})
                 .concat(resources[1].map(function(r){return eventFromResource("Observation",r);}));
-              return summarizeChart(patient, events);
+              return summarizeChart(patient, events, resources[2]);
             }).catch(function(){ return summarizeChart(patient, []); });
         }));
       }).then(function(charts) {
@@ -403,7 +404,7 @@
       });
     }
 
-    function summarizeChart(patient, events) {
+    function summarizeChart(patient, events, encounters) {
       var expected = milestoneGroups.reduce(function(n,g){return n+g.labels.length;},0);
       var present = 0;
       var milestones = [];
@@ -428,9 +429,64 @@
       var delayElapsedMs = criteria !== null && pacuEnd !== null ? pacuEnd-criteria : null;
       var delayMinutes = delayElapsedMs !== null ? Math.round(delayElapsedMs/60000) : null;
       var delayAlert = delayElapsedMs !== null && delayElapsedMs > 30*60*1000;
-      return { id:patient.id, name:formatName(patient), events:events, present:present, expected:expected,
+      var room = roomDetails(encounters || []);
+      return { id:patient.id, name:formatName(patient), events:events, roomNumber:room.number, roomName:room.name, encounters:encounters || [], present:present, expected:expected,
         missing:missing, missingItems:documentation, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
         complete:missing===0 && !badInterval && !outOfOrder, patient:patient };
+    }
+
+    function roomDetails(encounters) {
+      var locations = [];
+      (encounters || []).forEach(function(encounter) {
+        (encounter.location || []).forEach(function(item) {
+          var loc = item.location || {};
+          var display = loc.display || loc.identifier && loc.identifier.value || "";
+          if (display) locations.push({number:(loc.identifier && loc.identifier.value) || "", name:display});
+        });
+      });
+      var first = locations[0] || {};
+      return {number:first.number || "Not recorded", name:first.name || "Not recorded"};
+    }
+
+    function exportBillingSpreadsheet() {
+      if (!dashboardCharts.length) {
+        showError(new Error("No accessible patient charts are loaded. Refresh the dashboard before exporting."));
+        return;
+      }
+      var headers = ["Patient name","Patient ID","Date of birth","Gender","Room number","Room name","Chart status","Timeline status","Missing event count","Event name","Event type","Event time","Event performer"];
+      var rows = [headers];
+      dashboardCharts.forEach(function(chart) {
+        var patient = chart.patient || {};
+        var status = chart.complete ? "Complete" : "Incomplete — review";
+        var timeline = chart.badInterval || chart.outOfOrder ? "Out of order — review" : chart.missing ? "Missing documentation" : "Times present";
+        if (!chart.events.length) {
+          rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",status,timeline,chart.missing,"No events returned","","",""]);
+        } else {
+          chart.events.forEach(function(event) {
+            var eventTime = Number.isNaN(event.time) ? "Not documented" :
+              event.periodStart && event.periodEnd ? formatDate(event.periodStart)+" – "+formatDate(event.periodEnd) : formatDate(event.rawTime);
+            rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",status,timeline,chart.missing,event.label,event.type,eventTime,event.performer || "Not recorded"]);
+          });
+        }
+      });
+      var csv = rows.map(function(row) {
+        return row.map(function(value) {
+          var text = String(value == null ? "" : value);
+          if (/^[=+@\\-]/.test(text)) text = "'" + text;
+          return '"' + text.replace(/"/g,'""') + '"';
+        }).join(",");
+      }).join("\r\n");
+      var blob = new Blob(["\\ufeff",csv], {type:"text/csv;charset=utf-8;"});
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "patient-services-coordinator-billing-handoff-" + new Date().toISOString().slice(0,10) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      document.getElementById("dashboard-footnote").textContent =
+        "Export includes every patient chart accessible to this EHR session, regardless of completion status. Confirm the patient list and room details before sending to billing. This download does not transmit data to billing automatically.";
     }
 
     function firstMilestoneTime(milestones, label) {
