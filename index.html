@@ -307,12 +307,19 @@
           var matches = events.filter(function (event) {
             return milestoneLabelForEvent(event.label) === label;
           });
+          var pathway = recoveryPathwayStatus(events);
+          var unusedRecoveryMilestone =
+            (pacuPathwayLabels.indexOf(label) !== -1 && !pathway.pacu && pathway.phaseII) ||
+            (phaseIIPathwayLabels.indexOf(label) !== -1 && !pathway.phaseII && pathway.pacu);
           var row = document.createElement("tr");
           var name = document.createElement("td");
           name.textContent = label;
           var time = document.createElement("td");
           time.className = "time";
-          if (!matches.length) {
+          if (!matches.length && unusedRecoveryMilestone) {
+            time.textContent = "Not applicable — other recovery pathway used";
+            time.className += " not-documented";
+          } else if (!matches.length) {
             time.textContent = "Not documented";
             time.className += " not-documented";
           } else {
@@ -340,19 +347,40 @@
       });
     }
 
+    var pacuPathwayLabels = ["In PACU","PACU Ready for Anesthesiologist","D/C Criteria Met-PACU/Higher Level of Care","PACU End"];
+    var phaseIIPathwayLabels = ["In Phase II","Phase II Ready for Anesthesiologist","D/C Criteria Met-Ph II","Out of Phase II"];
+
+    function recoveryPathwayStatus(events) {
+      function hasAnyTimedEvent(labels) {
+        return labels.some(function(label) {
+          return events.some(function(event) {
+            return milestoneLabelForEvent(event.label) === label && !Number.isNaN(event.time);
+          });
+        });
+      }
+      return {pacu:hasAnyTimedEvent(pacuPathwayLabels),phaseII:hasAnyTimedEvent(phaseIIPathwayLabels)};
+    }
+
     function getMissingDocumentation(events) {
       var missingMilestones = [];
+      var pathway = recoveryPathwayStatus(events);
       milestoneGroups.forEach(function(group) {
         group.labels.forEach(function(label) {
+          var isPacu = pacuPathwayLabels.indexOf(label) !== -1;
+          var isPhaseII = phaseIIPathwayLabels.indexOf(label) !== -1;
+          if ((isPacu && !pathway.pacu && pathway.phaseII) || (isPhaseII && !pathway.phaseII && pathway.pacu)) return;
           var matches = events.filter(function(event){ return milestoneLabelForEvent(event.label) === label; });
           var hasTime = matches.some(function(event){ return !Number.isNaN(event.time); });
           if (!hasTime) missingMilestones.push({group:group.title,label:label,reason:matches.length ? "Event found, but timestamp is missing or invalid" : "Event not documented"});
         });
       });
+      if (!pathway.pacu && !pathway.phaseII) {
+        missingMilestones.push({group:"Post-op",label:"PACU or Phase II recovery times",reason:"At least one timed PACU or Phase II recovery event is required"});
+      }
       var unlabeledMissingTimes = events.filter(function(event) {
         return Number.isNaN(event.time) && !milestoneLabelForEvent(event.label);
       }).map(function(event){return event.label || event.type+" record";});
-      return { milestones:missingMilestones, unlabeled:unlabeledMissingTimes };
+      return { milestones:missingMilestones, unlabeled:unlabeledMissingTimes, recoveryPathway:pathway };
     }
 
     function assess(events) {
@@ -414,7 +442,10 @@
     }
 
     function summarizeChart(patient, events, encounters) {
+      var pathway = recoveryPathwayStatus(events);
       var expected = milestoneGroups.reduce(function(n,g){return n+g.labels.length;},0);
+      if (!pathway.pacu && pathway.phaseII) expected -= pacuPathwayLabels.length;
+      if (!pathway.phaseII && pathway.pacu) expected -= phaseIIPathwayLabels.length;
       var present = 0;
       var milestones = [];
       milestoneGroups.forEach(function(group) { group.labels.forEach(function(label) {
