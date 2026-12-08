@@ -37,7 +37,7 @@
     .dashboard-panel { max-width:1100px; margin:0 auto; background:#fff; border-radius:14px; padding:22px; box-shadow:0 12px 40px #0003; }
     .dashboard-tabs { display:flex; gap:8px; margin:16px 0; flex-wrap:wrap; }
     .dashboard-tabs button[aria-pressed="true"] { background:#173f51; color:white; border-color:#173f51; }
-    .charge-alert { padding:12px 14px; margin:12px 0; border:1px solid #efb9bf; border-left:5px solid var(--red); border-radius:8px; background:#fff0f0; color:#8f1d2a; font-weight:700; }\n    .dashboard-summary { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px; }
+    .charge-alert { padding:12px 14px; margin:12px 0; border:1px solid #efb9bf; border-left:5px solid var(--red); border-radius:8px; background:#fff0f0; color:#8f1d2a; font-weight:700; } .nurse-alert { padding:12px 14px; margin:14px 0; border:1px solid #efb9bf; border-left:5px solid var(--red); border-radius:8px; background:#fff0f0; color:#8f1d2a; font-weight:700; }\n    .dashboard-summary { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px; }
     .summary-tile { background:#f1f5f7; border:1px solid var(--line); border-radius:9px; padding:10px 14px; min-width:135px; }
     .summary-tile strong { display:block; font-size:1.35rem; }
     .row-good { background:#eff9f2; } .row-warning { background:#fff9e9; } .row-overdue { background:#fff0f0; }
@@ -101,6 +101,7 @@
       <section class="card">
         <div class="patient-row"><div><h2>Patient chart</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Chart resources</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
         <div class="provider"><strong>Reviewing clinician:</strong> <span id="provider-name">SMART clinician context unavailable</span></div>
+        <div id="nurse-alert" class="nurse-alert" hidden role="alert" aria-live="assertive"></div>
       </section>
       <section class="card">
         <h2>Procedure workflow checkpoints</h2>
@@ -188,6 +189,7 @@
       events.sort(function (a,b) { if (Number.isNaN(a.time)) return Number.isNaN(b.time) ? 0 : 1; if (Number.isNaN(b.time)) return -1; return a.time - b.time; });
       renderEvents(events);
       renderMilestones(events);
+      updateNurseAlert(patient, events);
       document.getElementById("procedure-count").textContent = events.filter(function (e) { return e.type === "Procedure"; }).length + " procedures · " + events.filter(function (e) { return e.type === "Observation"; }).length + " observations";
       assess(events);
       activePatientSnapshot = { patient: patient, events: events, provider: provider };
@@ -388,6 +390,16 @@
       return { milestones:missingMilestones, unlabeled:unlabeledMissingTimes, recoveryPathway:pathway };
     }
 
+    function updateNurseAlert(patient, events) {
+      var completeTime = events.some(function(event) {
+        return milestoneLabelForEvent(event.label) === "PACU Chart Complete" && !Number.isNaN(event.time);
+      });
+      var alert = document.getElementById("nurse-alert");
+      if (!alert) return;
+      alert.hidden = completeTime;
+      alert.textContent = completeTime ? "" : "NURSE ALERT — PACU chart is not complete: PACU Chart Complete time is not documented for " + formatName(patient) + ". Please complete the PACU chart and document the completion time.";
+    }
+
     function assess(events) {
       var missing = events.filter(function (e) { return Number.isNaN(e.time) || e.incompleteInterval; });
       // Search result order is not clinical order. Check explicit intervals for a
@@ -558,6 +570,10 @@
       var incomplete = charts.length-complete;
       document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse compliance board";
       document.getElementById("dashboard-subtitle").textContent = charts.length + " accessible patient chart(s) · " + (dashboardMode==="provider" ? "provider review" : "unit compliance overview");
+      var pacuIncompleteCharts = charts.filter(function(chart){ return chart.pacuChartCompleteTime === null; });
+      var chargeAlert = document.getElementById("charge-alert");
+      chargeAlert.hidden = pacuIncompleteCharts.length === 0;
+      chargeAlert.textContent = pacuIncompleteCharts.length ? "CHARGE NURSE ALERT — " + pacuIncompleteCharts.length + " patient chart(s) are missing PACU Chart Complete time: " + pacuIncompleteCharts.map(function(chart){return chart.name;}).join(", ") + ". Follow up with the assigned nurse to complete the PACU chart." : "";
       document.getElementById("dashboard-summary").innerHTML =
         '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Charts in view</span></div>'+
         '<div class="summary-tile"><strong>'+complete+'</strong><span>Complete</span></div>'+
