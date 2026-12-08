@@ -37,7 +37,7 @@
     .dashboard-panel { max-width:1100px; margin:0 auto; background:#fff; border-radius:14px; padding:22px; box-shadow:0 12px 40px #0003; }
     .dashboard-tabs { display:flex; gap:8px; margin:16px 0; flex-wrap:wrap; }
     .dashboard-tabs button[aria-pressed="true"] { background:#173f51; color:white; border-color:#173f51; }
-    .dashboard-summary { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px; }
+    .charge-alert { padding:12px 14px; margin:12px 0; border:1px solid #efb9bf; border-left:5px solid var(--red); border-radius:8px; background:#fff0f0; color:#8f1d2a; font-weight:700; }\n    .dashboard-summary { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px; }
     .summary-tile { background:#f1f5f7; border:1px solid var(--line); border-radius:9px; padding:10px 14px; min-width:135px; }
     .summary-tile strong { display:block; font-size:1.35rem; }
     .row-good { background:#eff9f2; } .row-warning { background:#fff9e9; } .row-overdue { background:#fff0f0; }
@@ -93,7 +93,7 @@
         <div class="dashboard-panel">
           <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px"><button id="refresh-dashboard" type="button">Refresh now</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
-          <div id="dashboard-summary" class="dashboard-summary"></div>
+          <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>\n          <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <p id="dashboard-footnote" class="muted">Only charts available to this SMART launch are included. Refresh to update.</p>
         </div>
@@ -415,14 +415,22 @@
       var documentation = getMissingDocumentation(events);
       var missing = documentation.milestones.length + documentation.unlabeled.length;
       var badInterval = events.some(function(e){return !Number.isNaN(e.endTime)&&!Number.isNaN(e.time)&&e.endTime<e.time;});
+      var orderedTimes = [];
+      milestones.forEach(function(item) {
+        var time = firstMilestoneTime(milestones, item.label);
+        if (time !== null) orderedTimes.push({label:item.label,time:time});
+      });
+      var outOfOrder = orderedTimes.some(function(item,index) {
+        return index > 0 && item.time < orderedTimes[index-1].time;
+      });
       var criteria = firstMilestoneTime(milestones, "D/C Criteria Met-PACU/Higher Level of Care");
       var pacuEnd = firstMilestoneTime(milestones, "PACU End");
       var delayElapsedMs = criteria !== null && pacuEnd !== null ? pacuEnd-criteria : null;
       var delayMinutes = delayElapsedMs !== null ? Math.round(delayElapsedMs/60000) : null;
       var delayAlert = delayElapsedMs !== null && delayElapsedMs > 30*60*1000;
       return { id:patient.id, name:formatName(patient), events:events, present:present, expected:expected,
-        missing:missing, missingItems:documentation, badInterval:badInterval, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
-        complete:missing===0 && !badInterval, patient:patient };
+        missing:missing, missingItems:documentation, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
+        complete:missing===0 && !badInterval && !outOfOrder, patient:patient };
     }
 
     function firstMilestoneTime(milestones, label) {
@@ -455,14 +463,14 @@
         '<div class="summary-tile"><strong>'+delayed+'</strong><span>PACU delays over 30 min</span></div>';
       charts.forEach(function(chart) {
         var tr=document.createElement("tr");
-        if(chart.delayAlert || chart.badInterval) tr.className="row-overdue";
+        if(chart.delayAlert || chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
         else if(!chart.complete) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · "+chart.id;
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" milestones documented ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
-        if(chart.delayAlert || chart.badInterval) { chip.className += " overdue"; chip.textContent=chart.badInterval ? "Chronology conflict" : "Overdue"; }
+        if(chart.delayAlert || chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent=chart.badInterval || chart.outOfOrder ? "Out of order — review" : "Overdue"; }
         else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" milestones missing"; }
         else { chip.className += " good"; chip.textContent="Compliant"; }
         timeline.appendChild(chip);
