@@ -538,23 +538,47 @@
         renderDashboard();
         return;
       }
-      clientContext.request("Patient?_count=100", { pageLimit: 5 }).then(function(bundle) {
-        var patients = (bundle.entry || []).map(function(e){return e.resource;}).filter(Boolean);
-        if (!patients.length && activePatientSnapshot) patients = [activePatientSnapshot.patient];
-        return Promise.all(patients.map(function(patient) {
-          return Promise.all([search(clientContext, "Procedure", patient.id), search(clientContext, "Observation", patient.id), search(clientContext, "Encounter", patient.id)])
-            .then(function(resources) {
-              var events = resources[0].map(function(r){return eventFromResource("Procedure",r);})
-                .concat(resources[1].map(function(r){return eventFromResource("Observation",r);}));
-              return summarizeChart(patient, events, resources[2]);
-            }).catch(function(){ return summarizeChart(patient, []); });
-        }));
+      // Build the unit census from active encounters first, then merge any other
+      // patients visible to this SMART session so the board does not depend on one search.
+      Promise.all([
+        clientContext.request("Encounter?status=in-progress&_count=100", { pageLimit: 5 }).catch(function(){ return {entry:[]}; }),
+        clientContext.request("Patient?_count=100", { pageLimit: 5 }).catch(function(){ return {entry:[]}; })
+      ]).then(function(results) {
+        var encounters = (results[0].entry || []).map(function(e){return e.resource;}).filter(Boolean);
+        var patients = (results[1].entry || []).map(function(e){return e.resource;}).filter(Boolean);
+        var byId = {};
+        patients.forEach(function(patient){ byId[patient.id] = patient; });
+        var encounterPatientIds = [];
+        encounters.forEach(function(encounter) {
+          var ref = encounter.subject && encounter.subject.reference || encounter.patient && encounter.patient.reference || "";
+          var id = ref.split("/").pop();
+          if (id && !byId[id] && encounterPatientIds.indexOf(id) === -1) encounterPatientIds.push(id);
+        });
+        return Promise.all(encounterPatientIds.map(function(id) {
+          return clientContext.request("Patient/"+encodeURIComponent(id)).then(function(patient){ byId[id]=patient; }).catch(function(){});
+        })).then(function() {
+          var censusPatients = Object.keys(byId).map(function(id){return byId[id];});
+          if (!censusPatients.length && activePatientSnapshot) censusPatients = [activePatientSnapshot.patient];
+          return Promise.all(censusPatients.map(function(patient) {
+            var patientEncounters = encounters.filter(function(encounter) {
+              var ref = encounter.subject && encounter.subject.reference || encounter.patient && encounter.patient.reference || "";
+              return ref.split("/").pop() === patient.id;
+            });
+            return Promise.all([search(clientContext, "Procedure", patient.id), search(clientContext, "Observation", patient.id), search(clientContext, "Encounter", patient.id)])
+              .then(function(resources) {
+                var allEncounters = patientEncounters.concat(resources[2] || []);
+                var events = resources[0].map(function(r){return eventFromResource("Procedure",r);})
+                  .concat(resources[1].map(function(r){return eventFromResource("Observation",r);}));
+                return summarizeChart(patient, events, allEncounters);
+              }).catch(function(){ return summarizeChart(patient, [], patientEncounters); });
+          }));
+        });
       }).then(function(charts) {
         dashboardCharts = charts;
         renderDashboard();
       }).catch(function() {
         dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events)] : [];
-        renderDashboard("Only the active chart could be displayed. A multi-patient board requires user-level Patient, Procedure, and Observation read permissions from the EHR.");
+        renderDashboard("The area census could not be fully loaded. This board shows only charts returned to the current SMART session; confirm access to active Encounter, Patient, Procedure, and Observation resources.");
       });
     }
 
@@ -668,12 +692,18 @@
       var complete = charts.filter(function(c){return c.complete;}).length;
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
       var incomplete = charts.length-complete;
-      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse compliance board";
+      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse area census";
       document.getElementById("dashboard-subtitle").textContent = charts.length + " accessible patient chart(s) · " + (dashboardMode==="provider" ? "provider review" : "unit compliance overview");
-      var pacuIncompleteCharts = charts.filter(function(chart){ return chart.pacuChartCompleteTime === null; });
+      var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder; });
       var chargeAlert = document.getElementById("charge-alert");
-      chargeAlert.hidden = pacuIncompleteCharts.length === 0;
-      chargeAlert.textContent = pacuIncompleteCharts.length ? "CHARGE NURSE ALERT — " + pacuIncompleteCharts.length + " patient chart(s) are missing PACU Chart Complete time: " + pacuIncompleteCharts.map(function(chart){return chart.name;}).join(", ") + ". Follow up with the assigned nurse to complete the PACU chart." : "";
+      chargeAlert.hidden = dashboardMode !== "charge" || chartsNeedingAttention.length === 0;
+      chargeAlert.textContent = dashboardMode === "charge" && chartsNeedingAttention.length ?
+        "CHARGE NURSE — " + chartsNeedingAttention.length + " chart(s) need attention: " + chartsNeedingAttention.map(function(chart) {
+          var reasons = [];
+          if (chart.missing > 0) reasons.push(chart.missing + " missing/incomplete item(s)");
+          if (chart.badInterval || chart.outOfOrder) reasons.push("event times out of order");
+          return chart.name + " (" + reasons.join("; ") + ")";
+        }).join(" · ") + ". Review and follow up with the assigned nurse." : "";
       document.getElementById("dashboard-summary").innerHTML =
         '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Charts in view</span></div>'+
         '<div class="summary-tile"><strong>'+complete+'</strong><span>Complete</span></div>'+
@@ -681,14 +711,14 @@
         '<div class="summary-tile"><strong>'+delayed+'</strong><span>PACU delays over 30 min</span></div>';
       charts.forEach(function(chart) {
         var tr=document.createElement("tr");
-        if(chart.delayAlert || chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
+        if(chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
         else if(!chart.complete) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · "+chart.id;
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" milestones documented ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
-        if(chart.delayAlert || chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent=chart.badInterval || chart.outOfOrder ? "Out of order — review" : "Overdue"; }
+        if(chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent="Out of order — review"; }
         else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" milestones missing"; }
         else { chip.className += " good"; chip.textContent="Compliant"; }
         timeline.appendChild(chip);
@@ -714,7 +744,7 @@
         tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
-        "Green = compliant; yellow = missing milestones; red = overdue PACU interval (>30 minutes) or conflicting chronology. Board refreshes automatically every 60 seconds while open. Delay reason prompts are reminders only; acknowledgement is temporary and does not write to the EHR. Enter the reason in the designated EHR field." :
+        "Area census is built from active Encounters and merged with other patient charts visible to this EHR session. Alerts are limited to missing/incomplete required documentation and out-of-order event times. Refreshes every 60 seconds while open. Patient visibility depends on your EHR access permissions." :
         "Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
     }
     function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
