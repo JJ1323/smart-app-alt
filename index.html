@@ -424,6 +424,7 @@
       var outOfOrder = orderedTimes.some(function(item,index) {
         return index > 0 && item.time < orderedTimes[index-1].time;
       });
+      var pacuChartComplete = firstMilestoneTime(milestones, "PACU Chart Complete");
       var criteria = firstMilestoneTime(milestones, "D/C Criteria Met-PACU/Higher Level of Care");
       var pacuEnd = firstMilestoneTime(milestones, "PACU End");
       var delayElapsedMs = criteria !== null && pacuEnd !== null ? pacuEnd-criteria : null;
@@ -431,7 +432,7 @@
       var delayAlert = delayElapsedMs !== null && delayElapsedMs > 30*60*1000;
       var room = roomDetails(encounters || []);
       return { id:patient.id, name:formatName(patient), events:events, roomNumber:room.number, roomName:room.name, encounters:encounters || [], present:present, expected:expected,
-        missing:missing, missingItems:documentation, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
+        missing:missing, missingItems:documentation, pacuChartCompleteTime:pacuChartComplete, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
         complete:missing===0 && !badInterval && !outOfOrder, patient:patient };
     }
 
@@ -453,19 +454,19 @@
         showError(new Error("No accessible patient charts are loaded. Refresh the dashboard before exporting."));
         return;
       }
-      var headers = ["Patient name","Patient ID","Date of birth","Gender","Room number","Room name","Chart status","Timeline status","Missing event count","Event name","Event type","Event time","Event performer"];
+      var headers = ["Patient name","Patient ID","Date of birth","Gender","Room number","Room name","PACU chart complete time","Chart status","Timeline status","Missing event count","Event name","Event type","Event time","Event performer"];
       var rows = [headers];
       dashboardCharts.forEach(function(chart) {
         var patient = chart.patient || {};
         var status = chart.complete ? "Complete" : "Incomplete — review";
         var timeline = chart.badInterval || chart.outOfOrder ? "Out of order — review" : chart.missing ? "Missing documentation" : "Times present";
         if (!chart.events.length) {
-          rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",status,timeline,chart.missing,"No events returned","","",""]);
+          rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",chart.pacuChartCompleteTime !== null ? formatDate(chart.pacuChartCompleteTime) : "Not documented",status,timeline,chart.missing,"No events returned","","",""]);
         } else {
           chart.events.forEach(function(event) {
             var eventTime = Number.isNaN(event.time) ? "Not documented" :
               event.periodStart && event.periodEnd ? formatDate(event.periodStart)+" – "+formatDate(event.periodEnd) : formatDate(event.rawTime);
-            rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",status,timeline,chart.missing,event.label,event.type,eventTime,event.performer || "Not recorded"]);
+            rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",chart.pacuChartCompleteTime !== null ? formatDate(chart.pacuChartCompleteTime) : "Not documented",status,timeline,chart.missing,event.label,event.type,eventTime,event.performer || "Not recorded"]);
           });
         }
       });
