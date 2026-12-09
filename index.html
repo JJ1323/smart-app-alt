@@ -1053,6 +1053,10 @@
       var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
       document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse area census";
       document.getElementById("dashboard-pacu-report").hidden = dashboardMode!=="charge";
+      // Keep the charge nurse census focused on its patient rows and actionable alerts.
+      document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
+      document.getElementById("dashboard-summary").hidden = dashboardMode==="charge";
+      document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " accessible patient chart(s) · provider review" : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
       var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
