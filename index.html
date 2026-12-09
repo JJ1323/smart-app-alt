@@ -367,8 +367,28 @@
     }
 
     function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=100", { pageLimit: 5 })
-        .then(function (bundle) { return (bundle.entry || []).map(function (entry) { return entry.resource; }).filter(Boolean); });
+      // FHIR R4 resources use subject as the canonical patient reference.
+      // Some EHRs also expose the patient alias, so query both and merge safely.
+      var queries = [
+        type + "?subject=" + encodeURIComponent("Patient/" + patientId) + "&_count=100",
+        type + "?patient=" + encodeURIComponent(patientId) + "&_count=100"
+      ];
+      function fetchResources(query) {
+        return client.request(query, { pageLimit: 5 }).then(function(bundle) {
+          return (bundle.entry || []).map(function(entry){return entry.resource;}).filter(Boolean);
+        }).catch(function(){ return []; });
+      }
+      return fetchResources(queries[0]).then(function(subjectRows) {
+        return fetchResources(queries[1]).then(function(patientRows) {
+          var seen = {};
+          return subjectRows.concat(patientRows).filter(function(resource) {
+            var key = resource.resourceType + "/" + resource.id;
+            if (seen[key]) return false;
+            seen[key] = true;
+            return true;
+          });
+        });
+      });
     }
 
     function readProvider(client) {
