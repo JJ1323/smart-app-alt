@@ -1,4 +1,4 @@
-# SMART Procedure Review
+# OR/PACU Dashboard
 
 A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, anesthesiology, and PACU staff to review operation event times in an EHR patient chart. It reads the chart’s patient, procedure, and observation data plus the authenticated clinician context. It lists events by clinical time and flags missing timestamps or reversed intervals.
 
@@ -6,8 +6,9 @@ A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, ane
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | EHR SMART redirect target and provider operation timeline review. |
+| `index.html` | EHR SMART redirect target and provider-facing OR/PACU dashboard. |
 | `health.html` | Static hosting smoke check. |
+| `synthea-demo-data.js` | Synthetic Patient, Procedure, and perioperative event examples. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 
 ## Launch and publish
@@ -23,11 +24,11 @@ To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch
 
 ## Status rules
 
-- **Green / happy:** every returned Procedure and Observation has a usable clinical event time, and any explicit start/end interval is valid. The table is sorted chronologically.
-- **Yellow / neutral:** one or more records have no usable clinical event time, or no events were returned.
-- **Red / sad:** a resource has an explicit period whose end precedes its start.
+- **Green / happy:** out-of-room, in-PACU, discharge-criteria-met, and out-of-PACU times are present and ordered.
+- **Yellow / neutral:** one or more of those four required times is missing or unusable. Other undocumented milestones stay muted and do not create missing-item alerts.
+- **Red / sad:** a required PACU event is out of order. The alert names the event and displays its time alongside the expected preceding event and time.
 
-An empty resource search can mean the chart has no matching records or the server does not support the requested search. This timeline reviews available FHIR data; it does not infer undocumented operation checkpoints. Confirm the source chart when resolving an alert.
+The daily report includes nurse name, patient name, MRN, out-of-room time, in-PACU time, discharge-criteria-met time, and out-of-PACU time. Choose any operation date to pull or download it as CSV. The charge nurse dashboard filters all charts available to the SMART session to the selected operation date. The date is taken from out-of-room time, then Procedure time, then the first available required PACU transition. Broad reports require user-level patient, procedure, observation, and encounter access; without it, the report is limited to the active chart. Confirm the source chart when resolving an alert.
 
 ## Synthetic anesthesia example
 
@@ -44,6 +45,6 @@ Select a fictional clinician and sample case, then choose **Enter provider demo*
 | Scuttle | Cesarean section |
 | Grimsby | Cardiopulmonary bypass operation |
 
-Each case keeps its generated Synthea Patient and completed Procedure event time. Anesthesia assessment, anesthesia start, induction, incision, closure, anesthesia end, out-of-operating-room, PACU arrival, PACU discharge criteria met, and out-of-PACU events are FHIR Observations with synthetic offsets around that generated Procedure time. These added checkpoints make complete, ordered demo timelines; they do not represent Synthea-authored clinical events. The event table attributes each step to a synthetic anesthesiologist, procedure surgeon, circulating nurse, or PACU nurse. The app visibly labels the records as synthetic.
+Each case keeps its generated Synthea Patient and completed Procedure event time. Anesthesia assessment, anesthesia start, induction, incision, closure, anesthesia end, out-of-operating-room, PACU arrival, PACU discharge criteria met, and out-of-PACU events are FHIR Observations with synthetic offsets around that generated Procedure time. These added checkpoints do not represent Synthea-authored clinical events. The event table attributes each step to a synthetic anesthesiologist, procedure surgeon, circulating nurse, or PACU nurse. The app visibly labels the records as synthetic.
 
 The curated records and checkpoint offsets are bundled in `synthea-demo-data.js` for static hosting. To regenerate the population with Synthea, use the same release and seed with `-p 200` and FHIR export enabled; the eight cases are selected from that generated population.
