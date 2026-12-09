@@ -847,7 +847,7 @@
         var patient = chart.patient || {};
         var pacuInEvent = eventFor(chart,["In PACU"]);
         var phaseIIEvent = eventFor(chart,["In Phase II"]);
-        var startEvent = eventFor(chart,["Procedure Start","Incision","Anesthesia Start"]);
+        var startEvent = pacuInEvent || phaseIIEvent;
         var procedure = (chart.events || []).filter(function(event){return event.type==="Procedure";})[0];
         var rnEvent = pacuInEvent || eventFor(chart,["PACU End","PACU Ready for Anesthesiologist"]);
         var phase = phaseIIEvent && !pacuInEvent ? "Phase II" : pacuInEvent ? "PACU" : phaseIIEvent ? "PACU / Phase II" : "";
@@ -875,18 +875,17 @@
           transporterEvent ? transporterEvent.performer || "" : ""
         ]);
       });
-      var csv = rows.map(function(row) {
-        return row.map(function(value) {
-          var cell = String(value == null ? "" : value);
-          if (/^[=+@\\-]/.test(cell)) cell = "'" + cell;
-          return '"' + cell.replace(/"/g,'""') + '"';
-        }).join(",");
-      }).join("\r\n");
-      var blob = new Blob(["\\ufeff",csv], {type:"text/csv;charset=utf-8;"});
+      function escapeHtml(value) { return String(value == null ? "" : value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+      var htmlRows = rows.map(function(row,rowIndex) {
+        var tag = rowIndex===0 ? "th" : "td";
+        return "<tr>" + row.map(function(value){return "<"+tag+">"+escapeHtml(value)+"</"+tag+">";}).join("") + "</tr>";
+      });
+      var workbook = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif}table{border-collapse:collapse;table-layout:fixed}th{background:#bdd7ee;color:#000;font-weight:bold;text-align:center;vertical-align:middle;border:1px solid #000;padding:7px 5px;white-space:normal}td{border:1px solid #000;padding:6px 5px;vertical-align:middle;white-space:nowrap}th:nth-child(1){width:90px}th:nth-child(2){width:48px}th:nth-child(3){width:90px}th:nth-child(4){width:220px}th:nth-child(5){width:48px}th:nth-child(6){width:90px}th:nth-child(7),th:nth-child(8),th:nth-child(9),th:nth-child(10){width:78px}th:nth-child(11){width:58px}th:nth-child(12){width:120px}th:nth-child(13){width:145px}th:nth-child(14),th:nth-child(15){width:65px}th:nth-child(16){width:210px}</style></head><body><table x:fullColumns="1" x:fullRows="1"><thead>' + htmlRows[0] + '</thead><tbody>' + htmlRows.slice(1).join("") + '</tbody><x:AutoFilter x:Range="R1C1:R' + rows.length + 'C16"/></table></body></html>';
+      var blob = new Blob(["\\ufeff",workbook], {type:"application/vnd.ms-excel;charset=utf-8;"});
       var url = URL.createObjectURL(blob);
       var link = document.createElement("a");
       link.href = url;
-      link.download = "patient-area-handoff-" + new Date().toISOString().slice(0,10) + ".csv";
+      link.download = "patient-area-handoff-" + new Date().toISOString().slice(0,10) + ".xls";
       document.body.appendChild(link);
       link.click();
       link.remove();
