@@ -2240,5 +2240,2807 @@ window.SYNTHEA_DEMO_CASES = {
       320,
       380
     ]
+  },
+  "belle": {
+    "key": "belle",
+    "alias": "Belle",
+    "anchor": "2022-03-12T01:15:21-06:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-belle-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Belle"
+        }
+      ],
+      "gender": "female",
+      "birthDate": "1989-05-14"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-belle-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "699253003",
+            "display": "Surgical manipulation of joint of knee (procedure)"
+          }
+        ],
+        "text": "Surgical manipulation of joint of knee (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-belle-demo"
+      },
+      "performedDateTime": "2022-03-12T01:15:21-06:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-11T23:25:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T00:30:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T00:45:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T01:10:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T01:49:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T02:00:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T02:10:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T02:20:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T03:00:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-belle-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-belle-demo"
+        },
+        "effectiveDateTime": "2022-03-12T03:40:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -110,
+      -45,
+      -30,
+      -5,
+      0,
+      34,
+      45,
+      55,
+      65,
+      105,
+      145
+    ]
+  },
+  "beast": {
+    "key": "beast",
+    "alias": "The Beast",
+    "anchor": "2018-07-06T01:59:55-05:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-beast-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "The Beast"
+        }
+      ],
+      "gender": "male",
+      "birthDate": "1981-10-02"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-beast-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "63697000",
+            "display": "Cardiopulmonary bypass operation (procedure)"
+          }
+        ],
+        "text": "Cardiopulmonary bypass operation (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-beast-demo"
+      },
+      "performedDateTime": "2018-07-06T01:59:55-05:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-05T21:59:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T00:29:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T00:49:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T01:49:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T04:59:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T05:24:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T05:44:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T05:59:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T07:29:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-beast-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-beast-demo"
+        },
+        "effectiveDateTime": "2018-07-06T08:29:55-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -240,
+      -90,
+      -70,
+      -10,
+      0,
+      180,
+      205,
+      225,
+      240,
+      330,
+      390
+    ]
+  },
+  "lumiere": {
+    "key": "lumiere",
+    "alias": "Lumiere",
+    "anchor": "2018-03-08T04:20:54-06:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-lumiere-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Lumiere"
+        }
+      ],
+      "gender": "male",
+      "birthDate": "1975-02-18",
+      "deceasedDateTime": "2026-05-01T23:09:02-05:00"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-lumiere-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "63697000",
+            "display": "Cardiopulmonary bypass operation (procedure)"
+          }
+        ],
+        "text": "Cardiopulmonary bypass operation (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-lumiere-demo"
+      },
+      "performedDateTime": "2018-03-08T04:20:54-06:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T00:50:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T02:55:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T03:15:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T04:10:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T06:55:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T07:15:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T07:30:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T07:45:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T09:15:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-lumiere-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-lumiere-demo"
+        },
+        "effectiveDateTime": "2018-03-08T10:10:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -210,
+      -85,
+      -65,
+      -10,
+      0,
+      155,
+      175,
+      190,
+      205,
+      295,
+      350
+    ]
+  },
+  "cogsworth": {
+    "key": "cogsworth",
+    "alias": "Cogsworth",
+    "anchor": "2017-12-11T06:38:23-06:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-cogsworth-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Cogsworth"
+        }
+      ],
+      "gender": "male",
+      "birthDate": "1969-11-23"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-cogsworth-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "63697000",
+            "display": "Cardiopulmonary bypass operation (procedure)"
+          }
+        ],
+        "text": "Cardiopulmonary bypass operation (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-cogsworth-demo"
+      },
+      "performedDateTime": "2017-12-11T06:38:23-06:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T02:38:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T05:08:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T05:28:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T06:28:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T09:28:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T09:53:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T10:08:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T10:23:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T11:58:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-cogsworth-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-cogsworth-demo"
+        },
+        "effectiveDateTime": "2017-12-11T12:58:23-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -240,
+      -90,
+      -70,
+      -10,
+      0,
+      170,
+      195,
+      210,
+      225,
+      320,
+      380
+    ]
+  },
+  "mrs-potts": {
+    "key": "mrs-potts",
+    "alias": "Mrs. Potts",
+    "anchor": "2026-05-30T20:31:28-05:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-mrs-potts-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Mrs. Potts"
+        }
+      ],
+      "gender": "female",
+      "birthDate": "1964-08-09"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-mrs-potts-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "63697000",
+            "display": "Cardiopulmonary bypass operation (procedure)"
+          }
+        ],
+        "text": "Cardiopulmonary bypass operation (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-mrs-potts-demo"
+      },
+      "performedDateTime": "2026-05-30T20:31:28-05:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-30T16:36:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-30T19:01:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-30T19:21:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-30T20:21:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-30T23:16:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-30T23:41:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-30T23:56:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-31T00:11:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-31T01:46:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-mrs-potts-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-mrs-potts-demo"
+        },
+        "effectiveDateTime": "2026-05-31T02:36:28-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -235,
+      -90,
+      -70,
+      -10,
+      0,
+      165,
+      190,
+      205,
+      220,
+      315,
+      365
+    ]
+  },
+  "chip": {
+    "key": "chip",
+    "alias": "Chip",
+    "anchor": "2019-06-18T20:15:42-05:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-chip-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Chip"
+        }
+      ],
+      "gender": "male",
+      "birthDate": "2012-04-01"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-chip-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "11466000",
+            "display": "Cesarean section (procedure)"
+          }
+        ],
+        "text": "Cesarean section (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-chip-demo"
+      },
+      "performedDateTime": "2019-06-18T20:15:42-05:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T18:00:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T19:25:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T19:37:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T20:10:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T20:57:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T21:10:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T21:21:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T21:30:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T22:30:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-chip-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-chip-demo"
+        },
+        "effectiveDateTime": "2019-06-18T23:15:42-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -135,
+      -50,
+      -38,
+      -5,
+      0,
+      42,
+      55,
+      66,
+      75,
+      135,
+      180
+    ]
+  },
+  "gaston": {
+    "key": "gaston",
+    "alias": "Gaston",
+    "anchor": "2019-12-08T12:11:21-06:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-gaston-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Gaston"
+        }
+      ],
+      "gender": "male",
+      "birthDate": "1986-06-30"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-gaston-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "11466000",
+            "display": "Cesarean section (procedure)"
+          }
+        ],
+        "text": "Cesarean section (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-gaston-demo"
+      },
+      "performedDateTime": "2019-12-08T12:11:21-06:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T09:51:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T11:16:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T11:31:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T12:05:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T12:51:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T13:03:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T13:13:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T13:23:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T14:23:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-gaston-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-gaston-demo"
+        },
+        "effectiveDateTime": "2019-12-08T15:06:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -140,
+      -55,
+      -40,
+      -6,
+      0,
+      40,
+      52,
+      62,
+      72,
+      132,
+      175
+    ]
+  },
+  "maurice": {
+    "key": "maurice",
+    "alias": "Maurice",
+    "anchor": "2020-10-01T16:55:57-05:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-maurice-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Maurice"
+        }
+      ],
+      "gender": "male",
+      "birthDate": "1958-01-17"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-maurice-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "11466000",
+            "display": "Cesarean section (procedure)"
+          }
+        ],
+        "text": "Cesarean section (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-maurice-demo"
+      },
+      "performedDateTime": "2020-10-01T16:55:57-05:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T14:25:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T15:55:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T16:10:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T16:47:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T17:43:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T17:55:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T18:07:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T18:17:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T19:17:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-maurice-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-maurice-demo"
+        },
+        "effectiveDateTime": "2020-10-01T20:05:57-05:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -150,
+      -60,
+      -45,
+      -8,
+      0,
+      48,
+      60,
+      72,
+      82,
+      142,
+      190
+    ]
+  },
+  "wardrobe": {
+    "key": "wardrobe",
+    "alias": "Madame de la Grande Bouche",
+    "anchor": "2022-03-20T01:15:21-06:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-wardrobe-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Madame de la Grande Bouche"
+        }
+      ],
+      "gender": "female",
+      "birthDate": "1972-09-12"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-wardrobe-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "699253003",
+            "display": "Surgical manipulation of joint of knee (procedure)"
+          }
+        ],
+        "text": "Surgical manipulation of joint of knee (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-wardrobe-demo"
+      },
+      "performedDateTime": "2022-03-20T01:15:21-06:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-19T23:25:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T00:30:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T00:45:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T01:10:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T01:49:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T02:00:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T02:10:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T02:20:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T03:00:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-wardrobe-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-wardrobe-demo"
+        },
+        "effectiveDateTime": "2022-03-20T03:40:21-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -110,
+      -45,
+      -30,
+      -5,
+      0,
+      34,
+      45,
+      55,
+      65,
+      105,
+      145
+    ]
+  },
+  "plumette": {
+    "key": "plumette",
+    "alias": "Plumette",
+    "anchor": "2018-03-15T04:20:54-06:00",
+    "patient": {
+      "resourceType": "Patient",
+      "id": "beauty-beast-plumette-demo",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training patient; no real patient data"
+      },
+      "name": [
+        {
+          "use": "official",
+          "text": "Plumette"
+        }
+      ],
+      "gender": "female",
+      "birthDate": "1992-12-05",
+      "deceasedDateTime": "2026-05-08T23:09:02-05:00"
+    },
+    "procedure": {
+      "resourceType": "Procedure",
+      "id": "beauty-beast-plumette-procedure",
+      "status": "completed",
+      "code": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "63697000",
+            "display": "Cardiopulmonary bypass operation (procedure)"
+          }
+        ],
+        "text": "Cardiopulmonary bypass operation (procedure)"
+      },
+      "subject": {
+        "reference": "Patient/beauty-beast-plumette-demo"
+      },
+      "performedDateTime": "2018-03-15T04:20:54-06:00",
+      "meta": {
+        "source": "Synthetic Beauty and the Beast training record"
+      },
+      "performer": [
+        {
+          "actor": {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-1",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia pre-operative assessment"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T00:50:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-2",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia start"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T02:55:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-3",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "General anesthesia induction"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T03:15:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-4",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Surgical incision"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T04:10:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-5",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Skin closure"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T06:55:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-procedure-surgeon",
+            "display": "Dr. Coral Reef · Procedure Surgeon (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-6",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Anesthesia end"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T07:15:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-anesthesiologist",
+            "display": "Dr. Avery Morgan · Anesthesiologist (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-7",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of operating room"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T07:30:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-circulating-nurse",
+            "display": "Nurse Shelly · Circulating RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-8",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Arrival in post-anesthesia care unit (PACU)"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T07:45:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-9",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "PACU discharge criteria met"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T09:15:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      },
+      {
+        "resourceType": "Observation",
+        "id": "beauty-beast-plumette-event-10",
+        "meta": {
+          "source": "Synthetic perioperative checkpoint for training only"
+        },
+        "status": "final",
+        "code": {
+          "text": "Out of PACU"
+        },
+        "subject": {
+          "reference": "Patient/beauty-beast-plumette-demo"
+        },
+        "effectiveDateTime": "2018-03-15T10:10:54-06:00",
+        "performer": [
+          {
+            "reference": "Practitioner/synthetic-pacu-nurse",
+            "display": "Nurse Marina · PACU RN (synthetic)"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "generator": "Synthetic training fixture",
+      "seed": "beauty-beast",
+      "population": 10
+    },
+    "offsets": [
+      -210,
+      -85,
+      -65,
+      -10,
+      0,
+      155,
+      175,
+      190,
+      205,
+      295,
+      350
+    ]
   }
 };
