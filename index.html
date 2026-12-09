@@ -452,8 +452,8 @@
         .filter(function (resource) { return resource.resourceType === "Procedure" || resource.resourceType === "Observation"; })
         .map(function (resource) { return eventFromResource(resource.resourceType, resource); });
 
-      // Deliberately flawed training fixture: Ariel demonstrates missing and out-of-order times.
-      // These edits are made only to the in-memory synthetic demo; no EHR/FHIR data is changed.
+      // Apply the same deterministic training defects to the selected case.
+      // All changes remain in memory and affect synthetic demo data only.
       if (scenario.key === "ariel") {
         var missingDemoTime = events.filter(function(event){ return event.label === "Anesthesia pre-operative assessment"; })[0];
         if (missingDemoTime) {
@@ -468,6 +468,8 @@
           pacuEndEvent.rawTime = new Date(pacuEndEvent.time).toISOString();
           pacuEndEvent.resource.effectiveDateTime = pacuEndEvent.rawTime;
         }
+      } else {
+        applySyntheticTrainingErrors(events,scenario.key);
       }
       showRecord(patient, events, provider, true);
     }
@@ -860,9 +862,70 @@
       });
     }
 
+    function applySyntheticTrainingErrors(events, caseKey) {
+      // Training-only defects: these edits are applied to in-memory synthetic events.
+      // They never modify the source fixtures or write anything to an EHR.
+      function eventFor(label) {
+        return events.filter(function(event){return milestoneLabelForEvent(event.label)===label;})[0] || null;
+      }
+      function removeTime(label) {
+        var event=eventFor(label);
+        if (!event) return;
+        event.time=NaN;
+        event.rawTime="";
+        if (event.resource) {
+          event.resource.effectiveDateTime="";
+          if (event.resource.period) {
+            delete event.resource.period.start;
+            delete event.resource.period.end;
+          }
+        }
+      }
+      function setTime(label,time) {
+        var event=eventFor(label);
+        if (!event || time===null || Number.isNaN(time)) return;
+        event.time=time;
+        event.rawTime=new Date(time).toISOString();
+        if (event.resource) event.resource.effectiveDateTime=event.rawTime;
+      }
+      var pacuIn=eventFor("In PACU");
+      var criteria=eventFor("D/C Criteria Met-PACU/Higher Level of Care");
+      var pacuEnd=eventFor("PACU End");
+      switch(caseKey) {
+        case "eric":
+          removeTime("Patient OUT of Room");
+          break;
+        case "triton":
+          removeTime("D/C Criteria Met-PACU/Higher Level of Care");
+          break;
+        case "sebastian":
+          if (pacuIn && !Number.isNaN(pacuIn.time)) setTime("D/C Criteria Met-PACU/Higher Level of Care",pacuIn.time+20*60*1000);
+          break;
+        case "flounder":
+          if (criteria && !Number.isNaN(criteria.time)) setTime("PACU End",criteria.time+45*60*1000);
+          break;
+        case "ursula":
+          removeTime("PACU End");
+          break;
+        case "scuttle":
+          if (criteria && pacuEnd && !Number.isNaN(criteria.time)) setTime("PACU End",criteria.time-12*60*1000);
+          break;
+        case "belle":
+          removeTime("In PACU");
+          break;
+        case "beast":
+          removeTime("Anesthesia start");
+          break;
+      }
+      return events;
+    }
+
     function syntheticCaseEvents(demoCase) {
       if (activePatientSnapshot && activePatientSnapshot.synthetic && activePatientSnapshot.patient.id===demoCase.patient.id) return activePatientSnapshot.events;
-      return [demoCase.procedure].concat(demoCase.observations).map(function(resource){return eventFromResource(resource.resourceType,resource);});
+      var events=[demoCase.procedure].concat(demoCase.observations).map(function(resource){
+        return eventFromResource(resource.resourceType,JSON.parse(JSON.stringify(resource)));
+      });
+      return applySyntheticTrainingErrors(events,demoCase.key);
     }
 
     function reportEvent(events,label) {
