@@ -816,40 +816,83 @@
         showError(new Error("No accessible patient charts are loaded. Refresh the dashboard before exporting."));
         return;
       }
-      var headers = ["Patient name","Patient ID","Date of birth","Gender","Room number","Room name","PACU chart complete time","Chart status","Timeline status","Missing event count","Event name","Event type","Event time","Event performer"];
+      function eventFor(chart, labels) {
+        var wanted = labels.map(function(label){return String(label).toLowerCase();});
+        return (chart.events || []).filter(function(event) {
+          var label = milestoneLabelForEvent(event.label).toLowerCase();
+          return wanted.indexOf(label) >= 0 || wanted.indexOf(String(event.label || "").toLowerCase()) >= 0;
+        }).filter(function(event){return !Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0] || null;
+      }
+      function timeFor(chart, labels) {
+        var event = eventFor(chart, labels);
+        return event ? formatDate(event.rawTime) : "";
+      }
+      function textForCodeableConcept(value) {
+        if (!value) return "";
+        if (value.text) return value.text;
+        var coding = value.coding || [];
+        return coding.map(function(item){return item.display || item.code || "";}).filter(Boolean).join("; ");
+      }
+      function encounterValue(chart, selector) {
+        var encounters = chart.encounters || [];
+        for (var i=0;i<encounters.length;i++) {
+          var value = selector(encounters[i]);
+          if (value) return value;
+        }
+        return "";
+      }
+      var headers = ["RN","Room","MRN","Patient Name","Phase","PT Type","Out of Room Time","Start Time","DC Met Time","Pacu End Time","Chart Verify","Pt. Designation","Appt Status / Admitted to Pool","TX Rec Time","TX Arrival time","Transporter"];
       var rows = [headers];
       dashboardCharts.forEach(function(chart) {
         var patient = chart.patient || {};
-        var status = chart.complete ? "Complete" : "Incomplete — review";
-        var timeline = chart.badInterval || chart.outOfOrder ? "Out of order — review" : chart.missing ? "Missing documentation" : "Times present";
-        if (!chart.events.length) {
-          rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",chart.pacuChartCompleteTime !== null ? formatDate(chart.pacuChartCompleteTime) : "Not documented",status,timeline,chart.missing,"No events returned","","",""]);
-        } else {
-          chart.events.forEach(function(event) {
-            var eventTime = Number.isNaN(event.time) ? "Not documented" :
-              event.periodStart && event.periodEnd ? formatDate(event.periodStart)+" – "+formatDate(event.periodEnd) : formatDate(event.rawTime);
-            rows.push([chart.name,chart.id,patient.birthDate || "Not recorded",patient.gender || "Not recorded",chart.roomNumber || "Not recorded",chart.roomName || "Not recorded",chart.pacuChartCompleteTime !== null ? formatDate(chart.pacuChartCompleteTime) : "Not documented",status,timeline,chart.missing,event.label,event.type,eventTime,event.performer || "Not recorded"]);
-          });
-        }
+        var pacuInEvent = eventFor(chart,["In PACU"]);
+        var phaseIIEvent = eventFor(chart,["In Phase II"]);
+        var startEvent = eventFor(chart,["Procedure Start","Incision","Anesthesia Start"]);
+        var procedure = (chart.events || []).filter(function(event){return event.type==="Procedure";})[0];
+        var rnEvent = pacuInEvent || eventFor(chart,["PACU End","PACU Ready for Anesthesiologist"]);
+        var phase = phaseIIEvent && !pacuInEvent ? "Phase II" : pacuInEvent ? "PACU" : phaseIIEvent ? "PACU / Phase II" : "";
+        var designation = encounterValue(chart,function(encounter){return encounter.type && textForCodeableConcept(encounter.type[0]);});
+        var appointmentStatus = encounterValue(chart,function(encounter){return encounter.status || "";});
+        var txRecEvent = (chart.events || []).filter(function(event){return /transport.*(received|request)|tx rec/i.test(event.label || "");}).filter(function(event){return !Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0];
+        var txArrivalEvent = (chart.events || []).filter(function(event){return /transport.*(arriv|arrival)|tx arriv/i.test(event.label || "");}).filter(function(event){return !Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0];
+        var transporterEvent = txArrivalEvent || txRecEvent;
+        rows.push([
+          rnEvent ? rnEvent.performer || "" : "",
+          chart.roomNumber && chart.roomNumber!=="Not recorded" ? chart.roomNumber : (chart.roomName && chart.roomName!=="Not recorded" ? chart.roomName : ""),
+          getMRN(patient)==="—" ? "" : getMRN(patient),
+          chart.name || formatName(patient),
+          phase,
+          procedure ? procedure.label : "",
+          timeFor(chart,["Patient OUT of Room"]),
+          startEvent ? formatDate(startEvent.rawTime) : "",
+          timeFor(chart,["D/C Criteria Met-PACU/Higher Level of Care","D/C Criteria Met-Ph II"]),
+          timeFor(chart,["PACU End","Out of Phase II"]),
+          timeFor(chart,["PACU Chart Complete"]),
+          designation,
+          appointmentStatus,
+          txRecEvent ? formatDate(txRecEvent.rawTime) : "",
+          txArrivalEvent ? formatDate(txArrivalEvent.rawTime) : "",
+          transporterEvent ? transporterEvent.performer || "" : ""
+        ]);
       });
       var csv = rows.map(function(row) {
         return row.map(function(value) {
-          var text = String(value == null ? "" : value);
-          if (/^[=+@\\-]/.test(text)) text = "'" + text;
-          return '"' + text.replace(/"/g,'""') + '"';
+          var cell = String(value == null ? "" : value);
+          if (/^[=+@\\-]/.test(cell)) cell = "'" + cell;
+          return '"' + cell.replace(/"/g,'""') + '"';
         }).join(",");
       }).join("\r\n");
       var blob = new Blob(["\\ufeff",csv], {type:"text/csv;charset=utf-8;"});
       var url = URL.createObjectURL(blob);
       var link = document.createElement("a");
       link.href = url;
-      link.download = "patient-services-coordinator-billing-handoff-" + new Date().toISOString().slice(0,10) + ".csv";
+      link.download = "patient-area-handoff-" + new Date().toISOString().slice(0,10) + ".csv";
       document.body.appendChild(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
       document.getElementById("dashboard-footnote").textContent =
-        "Export includes every patient chart accessible to this EHR session, regardless of completion status. Confirm the patient list and room details before sending to billing. This download does not transmit data to billing automatically.";
+        "Spreadsheet layout matches the requested patient-per-row handoff. It includes every chart accessible to this EHR session. Fields without a matching chart value are left blank; confirm room, RN, designation, appointment/pool, and transport details before using the handoff. Download does not transmit data automatically.";
     }
 
     function firstMilestoneTime(milestones, label) {
