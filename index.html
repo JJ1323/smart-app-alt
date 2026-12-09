@@ -1061,15 +1061,17 @@
       var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
       chargeAlert.hidden = dashboardMode !== "charge" || chartsNeedingAttention.length === 0;
+      var missingCount = charts.filter(function(chart){return chart.missing > 0;}).length;
+      var orderCount = charts.filter(function(chart){return chart.badInterval || chart.outOfOrder;}).length;
+      var shortStayCount = charts.filter(function(chart){return chart.shortPacuStayAlert;}).length;
+      var delayCount = charts.filter(function(chart){return chart.delayAlert;}).length;
+      var alertParts = [];
+      if (orderCount) alertParts.push(orderCount + " out of order");
+      if (missingCount) alertParts.push(missingCount + " missing times");
+      if (shortStayCount) alertParts.push(shortStayCount + " PACU intervals under 30 min");
+      if (delayCount) alertParts.push(delayCount + " PACU delays over 30 min");
       chargeAlert.textContent = dashboardMode === "charge" && chartsNeedingAttention.length ?
-        "CHARGE NURSE — " + chartsNeedingAttention.length + " chart(s) need attention: " + chartsNeedingAttention.map(function(chart) {
-          var reasons = [];
-          if (chart.missing > 0) reasons.push(chart.missing + " missing/incomplete item(s)");
-          if (chart.badInterval || chart.outOfOrder) reasons.push(chart.orderIssues.length ? chart.orderIssues.join(" ") : "required event times are out of order");
-          if (chart.shortPacuStayAlert) reasons.push("PACU in to D/C criteria met in only " + chart.pacuToCriteriaMinutes + " min (under 30 min)");
-          if (chart.delayAlert) reasons.push("PACU end occurred " + chart.delayMinutes + " min after discharge criteria; delay note required");
-          return chart.name + " (" + reasons.join("; ") + ")";
-        }).join(" · ") + ". Review and follow up with the assigned nurse." : "";
+        chartsNeedingAttention.length + " chart(s) need review · " + alertParts.join(" · ") + ". See patient rows below." : "";
       document.getElementById("dashboard-summary").innerHTML =
         '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Charts in view</span></div>'+
         '<div class="summary-tile state-good"><strong>'+complete+'</strong><span>Required times complete</span></div>'+
@@ -1085,10 +1087,10 @@
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" required transition times present ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
-        if(chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent="Out of order — review"; chip.title=chart.orderIssues.join(" "); }
-        else if(chart.delayAlert) { chip.className += " warning"; chip.textContent="PACU delay over 30 min — note required"; }
-        else if(chart.shortPacuStayAlert) { chip.className += " warning"; chip.textContent="PACU interval under 30 min — review"; }
-        else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" required times missing"; }
+        if(chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent="Out of order"; chip.title=chart.orderIssues.join(" "); }
+        else if(chart.delayAlert) { chip.className += " warning"; chip.textContent="Delay >30 min"; }
+        else if(chart.shortPacuStayAlert) { chip.className += " warning"; chip.textContent="PACU <30 min"; }
+        else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" missing"; }
         else { chip.className += " good"; chip.textContent="Compliant"; }
         timeline.appendChild(chip);
         var delay=document.createElement("td");
