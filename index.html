@@ -94,10 +94,16 @@
     .dashboard-tabs { padding:5px; background:#f1f6f7; border-radius:11px; width:max-content; max-width:100%; }
     .dashboard-tabs button { border-color:transparent; background:transparent; }
     .dashboard-tabs button[aria-pressed="true"] { background:#15566a; box-shadow:0 2px 7px #153b4a25; }
-    .dashboard-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .dashboard-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
     .summary-tile { border-radius:12px; padding:13px 15px; background:#f6f9fa; min-width:0; }
     .summary-tile strong { font-size:1.65rem; color:#174b5c; letter-spacing:-.04em; }
     .summary-tile span { color:#5f7480; font-size:.86rem; }
+    .summary-tile.state-good { background:#eff9f2; border-color:#c8e6d1; }
+    .summary-tile.state-good strong { color:#12613b; }
+    .summary-tile.state-warning { background:#fff8e6; border-color:#f0dda7; }
+    .summary-tile.state-warning strong { color:#805700; }
+    .summary-tile.state-overdue { background:#fff0f0; border-color:#efc3c7; }
+    .summary-tile.state-overdue strong { color:#9e1c2a; }
     .row-good { background:#eff9f2; }
     .row-warning { background:#fff8e6; }
     .row-overdue { background:#fff0f0; }
@@ -111,7 +117,7 @@
     @media(max-width:700px) {
       main { width:calc(100% - 22px); margin-top:14px; }
       .card { padding:16px; border-radius:13px; }
-      .dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .dashboard-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
       .dashboard-panel { padding:14px; }
       .dashboard-panel > .toolbar { align-items:flex-start; }
       .dashboard-panel > .toolbar > div:last-child { width:100%; flex-wrap:wrap; }
@@ -122,7 +128,7 @@
       #provider-entry button { margin-top:8px; }
       .patient-row > div:last-child { width:100%; }
     }
-    @media(max-width:420px) { .dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } header { padding:22px 16px; } }
+    @media(max-width:520px) { .dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } header { padding:22px 16px; } }
 
   </style>
 </head>
@@ -672,7 +678,7 @@
       var delayMinutes = delayElapsedMs !== null ? Math.round(delayElapsedMs/60000) : null;
       var delayAlert = delayElapsedMs !== null && delayElapsedMs > 30*60*1000;
       var room = roomDetails(encounters || []);
-      return { id:patient.id, name:formatName(patient), events:events, operationDate:operationDateFromEvents(events), orderIssues:orderIssues, roomNumber:room.number, roomName:room.name, encounters:encounters || [], present:present, expected:expected,
+      return { id:patient.id, name:formatName(patient), events:events, operationDate:operationDateFromEvents(events)||operationDateFromEncounters(encounters||[]), orderIssues:orderIssues, roomNumber:room.number, roomName:room.name, encounters:encounters || [], present:present, expected:expected,
         missing:missing, missingItems:documentation, pacuChartCompleteTime:pacuChartComplete, pacuToCriteriaMinutes:pacuToCriteriaMinutes, shortPacuStayAlert:shortPacuStayAlert, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
         complete:missing===0 && !badInterval && !outOfOrder, patient:patient };
     }
@@ -683,6 +689,16 @@
       var transition=events.filter(function(event){return isRequiredReportEvent(event)&&!Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0];
       var anchor=outRoom||procedure||transition;
       return anchor ? String(anchor.rawTime).slice(0,10) : "";
+    }
+
+    function operationDateFromEncounters(encounters) {
+      var starts=(encounters||[]).map(function(encounter){return encounter.actualPeriod&&encounter.actualPeriod.start||encounter.period&&encounter.period.start||"";})
+        .filter(Boolean).map(function(value){return String(value).slice(0,10);}).sort();
+      return starts[starts.length-1]||"";
+    }
+
+    function chartOperationDate(chart) {
+      return operationDateFromEvents(chart.events||[])||operationDateFromEncounters(chart.encounters||[]);
     }
 
     var dailyReportScopeNote = "";
@@ -701,10 +717,10 @@
         var patients=(bundle.entry||[]).map(function(entry){return entry.resource;}).filter(Boolean);
         if (!patients.length && activePatientSnapshot) return [activePatientSnapshot];
         return Promise.all(patients.map(function(patient) {
-          return Promise.all([search(clientContext,"Procedure",patient.id),search(clientContext,"Observation",patient.id)]).then(function(rows) {
+          return Promise.all([search(clientContext,"Procedure",patient.id),search(clientContext,"Observation",patient.id),search(clientContext,"Encounter",patient.id).catch(function(){return [];})]).then(function(rows) {
             return {patient:patient,events:rows[0].map(function(resource){return eventFromResource("Procedure",resource);})
-              .concat(rows[1].map(function(resource){return eventFromResource("Observation",resource);}))};
-          }).catch(function(){return {patient:patient,events:[]};});
+              .concat(rows[1].map(function(resource){return eventFromResource("Observation",resource);})),encounters:rows[2]};
+          }).catch(function(){return {patient:patient,events:[],encounters:[]};});
         }));
       }).catch(function(error) {
         if (!activePatientSnapshot) throw error;
@@ -734,7 +750,7 @@
       statuses.forEach(function(status){status.textContent="Loading charts available to this session…";});
       reportSources().then(function(charts) {
         dailyReportRows=charts.map(function(chart) {
-          if(operationDateFromEvents(chart.events)!==selectedDate)return null;
+          if(chartOperationDate(chart)!==selectedDate)return null;
           var eventsByLabel={};
           reportRequiredMilestones.forEach(function(label){eventsByLabel[label]=reportEvent(chart.events,label);});
           var nurses=[];
@@ -855,14 +871,15 @@
       var rows = document.getElementById("dashboard-rows");
       rows.textContent = "";
       var selectedDate = document.getElementById("dashboard-date").value || document.getElementById("report-date").value;
-      var charts = dashboardMode==="charge" ? dashboardCharts.filter(function(chart){return chart.operationDate===selectedDate;}) : dashboardCharts;
+      var charts = dashboardMode==="charge" ? dashboardCharts.filter(function(chart){return chartOperationDate(chart)===selectedDate;}) : dashboardCharts;
       var complete = charts.filter(function(c){return c.complete;}).length;
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
-      var incomplete = charts.length-complete;
-      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse area census";
+      var missingTime = charts.filter(function(c){return c.missing>0;}).length;
+      var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
+      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse daily overview";
       document.getElementById("dashboard-pacu-report").hidden = dashboardMode!=="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " accessible patient chart(s) · provider review" : charts.length + " patient chart(s) with operation events on " + selectedDate + " · charge nurse daily view";
-      var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert; });
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " accessible patient chart(s) · provider review" : charts.length + " patient chart(s) with an operation event or encounter on " + selectedDate + " · charge nurse daily view";
+      var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
       chargeAlert.hidden = dashboardMode !== "charge" || chartsNeedingAttention.length === 0;
       chargeAlert.textContent = dashboardMode === "charge" && chartsNeedingAttention.length ?
@@ -871,23 +888,26 @@
           if (chart.missing > 0) reasons.push(chart.missing + " missing/incomplete item(s)");
           if (chart.badInterval || chart.outOfOrder) reasons.push(chart.orderIssues.length ? chart.orderIssues.join(" ") : "required event times are out of order");
           if (chart.shortPacuStayAlert) reasons.push("PACU in to D/C criteria met in only " + chart.pacuToCriteriaMinutes + " min (under 30 min)");
+          if (chart.delayAlert) reasons.push("PACU end occurred " + chart.delayMinutes + " min after discharge criteria; delay note required");
           return chart.name + " (" + reasons.join("; ") + ")";
         }).join(" · ") + ". Review and follow up with the assigned nurse." : "";
       document.getElementById("dashboard-summary").innerHTML =
         '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Charts in view</span></div>'+
-        '<div class="summary-tile"><strong>'+complete+'</strong><span>Complete</span></div>'+
-        '<div class="summary-tile"><strong>'+incomplete+'</strong><span>Need completion/review</span></div>'+
-        '<div class="summary-tile"><strong>'+delayed+'</strong><span>PACU delays over 30 min</span></div>';
+        '<div class="summary-tile state-good"><strong>'+complete+'</strong><span>Required times complete</span></div>'+
+        '<div class="summary-tile state-warning"><strong>'+missingTime+'</strong><span>Missing required times</span></div>'+
+        '<div class="summary-tile state-overdue"><strong>'+outOfOrderCount+'</strong><span>Out of order</span></div>'+
+        '<div class="summary-tile state-warning"><strong>'+delayed+'</strong><span>PACU delays over 30 min</span></div>';
       charts.forEach(function(chart) {
         var tr=document.createElement("tr");
         if(chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
-        else if(!chart.complete || chart.shortPacuStayAlert) tr.className="row-warning";
+        else if(!chart.complete || chart.shortPacuStayAlert || chart.delayAlert) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · MRN "+getMRN(chart.patient);
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" required transition times present ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
         if(chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent="Out of order — review"; chip.title=chart.orderIssues.join(" "); }
+        else if(chart.delayAlert) { chip.className += " warning"; chip.textContent="PACU delay over 30 min — note required"; }
         else if(chart.shortPacuStayAlert) { chip.className += " warning"; chip.textContent="PACU interval under 30 min — review"; }
         else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" required times missing"; }
         else { chip.className += " good"; chip.textContent="Compliant"; }
@@ -910,12 +930,13 @@
             noteInput.disabled=true;
           });
           action.append(noteInput,noteButton);
-        } else if(chart.missing) action.textContent=chart.missing+" required PACU time(s) missing — review chart";
+        } else if(chart.shortPacuStayAlert) action.textContent="Review PACU interval under 30 minutes";
+        else if(chart.missing) action.textContent=chart.missing+" required PACU time(s) missing — review chart";
         else action.textContent=chart.complete ? "No action" : "Review chart";
         tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
-        "Charge nurse view includes all charts available to this SMART session with operation events on "+selectedDate+". The daily view is filtered by out-of-room date, or Procedure date if out-of-room time is absent. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." :
+        "Charge nurse view includes all charts available to this SMART session with an operation event or encounter on "+selectedDate+". The date uses out-of-room time, then Procedure time, then the encounter date if operation times are absent. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." :
         "Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
     }
     function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
