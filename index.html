@@ -263,13 +263,25 @@
           <option value="ursula">Ursula</option>
           <option value="scuttle">Scuttle</option>
           <option value="grimsby">Grimsby</option>
+          <optgroup label="Beauty and the Beast">
+            <option value="belle">Belle</option>
+            <option value="beast">The Beast</option>
+            <option value="lumiere">Lumiere</option>
+            <option value="cogsworth">Cogsworth</option>
+            <option value="mrs-potts">Mrs. Potts</option>
+            <option value="chip">Chip</option>
+            <option value="gaston">Gaston</option>
+            <option value="maurice">Maurice</option>
+            <option value="wardrobe">Madame de la Grande Bouche</option>
+            <option value="plumette">Plumette</option>
+          </optgroup>
         </select>
         <button id="load-demo" type="button">Enter provider demo</button> <button id="entry-dashboard" type="button">Preview dashboard</button>
       </p>
       <p class="muted">Demo selection only: no password is collected and no clinician is authenticated. Real provider access must come from the EHR SMART launch. Synthetic FHIR R4 data does not connect to or change an EHR chart.</p>
     </section>
     <section id="app" hidden>
-      <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Select Ariel to see an optional anesthesia time left unaccented and a deliberately out-of-order PACU transition with the exact event times called out. Demo data never changes an EHR chart.</p>
+      <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Select from the expanded character list to explore synthetic patient charts. Ariel includes deliberately missing and out-of-order times for alert practice. Demo data never changes an EHR chart.</p>
       <section class="card" aria-labelledby="daily-report-title">
         <div class="toolbar"><div><h2 id="daily-report-title">Daily PACU report</h2><p class="muted">Choose an operation date to review the required room and PACU transition times.</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="report-date">Operation date <input id="report-date" type="date"></label><button id="run-daily-report" type="button">Pull report</button><button id="download-daily-report" type="button" disabled>Download CSV</button></div></div>
         <p id="report-status" class="muted" aria-live="polite">Choose a date and pull the report.</p>
