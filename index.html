@@ -1044,14 +1044,16 @@
       var rows = document.getElementById("dashboard-rows");
       rows.textContent = "";
       var selectedDate = document.getElementById("dashboard-date").value || document.getElementById("report-date").value;
-      var charts = dashboardMode==="charge" ? dashboardCharts.filter(function(chart){return chartOperationDate(chart)===selectedDate;}) : dashboardCharts;
+      // The charge nurse census must account for every patient returned to this SMART session.
+      // Date-specific filtering belongs in the separate daily report, not the area census.
+      var charts = dashboardCharts.slice();
       var complete = charts.filter(function(c){return c.complete;}).length;
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
       var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
-      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse daily overview";
+      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse area census";
       document.getElementById("dashboard-pacu-report").hidden = dashboardMode!=="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " accessible patient chart(s) · provider review" : charts.length + " patient chart(s) with an operation event or encounter on " + selectedDate + " · charge nurse daily view";
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " accessible patient chart(s) · provider review" : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
       var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
       chargeAlert.hidden = dashboardMode !== "charge" || chartsNeedingAttention.length === 0;
@@ -1109,7 +1111,7 @@
         tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
-        "Charge nurse view includes all charts available to this SMART session with an operation event or encounter on "+selectedDate+". The date uses out-of-room time, then Procedure time, then the encounter date if operation times are absent. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." :
+        "Charge nurse area census lists every patient chart returned to this SMART session, regardless of procedure date. Active Encounter and accessible Patient results are combined; patients outside your EHR permissions or not returned by the FHIR server cannot be displayed. Use the separate daily report for date-specific reporting. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." :
         "Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
     }
     function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
