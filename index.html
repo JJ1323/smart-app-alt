@@ -289,7 +289,7 @@
       </section>
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
-          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export all patients for billing</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export daily billing spreadsheet</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>\n          <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
@@ -1028,8 +1028,22 @@
     }
 
     function exportBillingSpreadsheet() {
+      var selectedDay = document.getElementById("dashboard-date").value;
+      if (!selectedDay) {
+        showError(new Error("Choose an Operation date before exporting the daily billing spreadsheet."));
+        return;
+      }
       if (!dashboardCharts.length) {
         showError(new Error("No accessible patient charts are loaded. Refresh the dashboard before exporting."));
+        return;
+      }
+      // Daily billing handoff: include every chart whose operation date matches
+      // the selected calendar day, including charts with missing/out-of-order times.
+      var billingCharts = dashboardCharts.filter(function(chart) {
+        return chartOperationDate(chart) === selectedDay;
+      });
+      if (!billingCharts.length) {
+        showError(new Error("No accessible patient charts were found for " + selectedDay + ". Choose another Operation date or refresh the dashboard."));
         return;
       }
       function eventFor(chart, labels) {
@@ -1059,7 +1073,7 @@
       }
       var headers = ["RN","Room","MRN","Patient Name","Phase","PT Type","Out of Room Time","Start Time","DC Met Time","Pacu End Time","Chart Verify","Pt. Designation","Appt Status / Admitted to Pool","TX Rec Time","TX Arrival time","Transporter"];
       var rows = [headers];
-      dashboardCharts.forEach(function(chart) {
+      billingCharts.forEach(function(chart) {
         var patient = chart.patient || {};
         var pacuInEvent = eventFor(chart,["In PACU"]);
         var phaseIIEvent = eventFor(chart,["In Phase II"]);
@@ -1101,13 +1115,13 @@
       var url = URL.createObjectURL(blob);
       var link = document.createElement("a");
       link.href = url;
-      link.download = "patient-area-handoff-" + new Date().toISOString().slice(0,10) + ".xls";
+      link.download = "patient-area-billing-handoff-" + selectedDay + ".xls";
       document.body.appendChild(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
       document.getElementById("dashboard-footnote").textContent =
-        "Spreadsheet layout matches the requested patient-per-row handoff. It includes every chart accessible to this EHR session. Fields without a matching chart value are left blank; confirm room, RN, designation, appointment/pool, and transport details before using the handoff. Download does not transmit data automatically.";
+        "Daily billing handoff for " + selectedDay + ". Includes all " + billingCharts.length + " accessible patient chart(s) for that operation date, including charts with documentation issues. Fields without a matching chart value are left blank; confirm room, RN, designation, appointment/pool, and transport details before using the handoff. Download does not transmit data automatically.";
     }
 
     function firstMilestoneTime(milestones, label) {
