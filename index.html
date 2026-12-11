@@ -473,10 +473,21 @@
     var demoProviderNames = {"mark-greene":"Dr. Mark Greene","john-carter":"Dr. John Carter","kerry-weaver":"Dr. Kerry Weaver","peter-benton":"Dr. Peter Benton","meredith-grey":"Dr. Meredith Grey","miranda-bailey":"Dr. Miranda Bailey","derek-shepherd":"Dr. Derek Shepherd","cristina-yang":"Dr. Cristina Yang"};
     var demoNurseNames = {"marina":"Nurse Marina · PACU RN","shelly":"Nurse Shelly · Circulating RN","coral":"Nurse Coral · PACU RN","finn":"Nurse Finn · Recovery RN","dory":"Nurse Dory · Float RN","tiana":"Nurse Tiana · Charge RN"};
     var demoAssignmentStorageKey = "or-pacu-demo-provider-assignments-v1";
-    FHIR.oauth2.ready().then(function (client) {
-      clientContext = client;
-      return loadRecord(client);
-    }).catch(function (error) { if (isSmartLaunch) showError(error); });
+    // EHR connectivity is optional for synthetic training sign-in. Never let a
+    // blocked/unavailable SMART library prevent the local training controls
+    // from initializing.
+    if (window.FHIR && FHIR.oauth2 && typeof FHIR.oauth2.ready === "function") {
+      try {
+        FHIR.oauth2.ready().then(function (client) {
+          clientContext = client;
+          return loadRecord(client);
+        }).catch(function (error) { if (isSmartLaunch) showError(error); });
+      } catch (error) {
+        if (isSmartLaunch) showError(new Error("SMART on FHIR could not initialize: " + (error.message || String(error))));
+      }
+    } else if (isSmartLaunch) {
+      showError(new Error("The EHR sign-in library did not load. Check your internet connection or ask your administrator to allow the SMART on FHIR library."));
+    }
 
     document.getElementById("refresh").addEventListener("click", function () { if (clientContext) loadRecord(clientContext).catch(showError); });
     document.getElementById("open-dashboard").addEventListener("click", openDashboard);
@@ -598,6 +609,10 @@
     })();
 
     function authorizeEHR() {
+      if (!window.FHIR || !FHIR.oauth2 || typeof FHIR.oauth2.authorize !== "function") {
+        showError(new Error("The EHR sign-in library is unavailable. Synthetic training sign-in should still work. Check your internet connection and reload the page to retry EHR sign-in."));
+        return;
+      }
       var issuer=document.getElementById("ehr-issuer").value.trim().replace(/\\/$/,"");
       var clientId=document.getElementById("ehr-client-id").value.trim();
       var scopes=document.getElementById("ehr-scopes").value.trim();
@@ -639,6 +654,10 @@
     }
 
     function loadSyntheticExample() {
+      try {
+      if (!window.SYNTHEA_DEMO_CASES || !Object.keys(window.SYNTHEA_DEMO_CASES).length) {
+        throw new Error("Synthetic patient data did not load. Refresh the page and try again.");
+      }
       showPatientChart(true);
       activeDemoRole = document.getElementById("demo-role").value;
       activeProviderDemoId = activeDemoRole === "provider" ? document.getElementById("demo-provider").value : null;
@@ -693,6 +712,9 @@
       }
       showRecord(patient, events, provider, true);
       openDashboard();
+      } catch (error) {
+        showError(error);
+      }
     }
 
     function renderEvents(events) {
