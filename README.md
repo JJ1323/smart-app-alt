@@ -25,6 +25,12 @@ To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch
 | Health check | `https://<owner>.github.io/<repo>/health.html` |
 
 
+## Provider and RN staff sign-in
+
+The training entry screen offers two staff roles. A provider selects a fictional provider account and is taken directly to **My assigned patients**, filtered using the browser-stored synthetic patient-to-provider assignments. An RN selects one of the sample RN accounts and is taken directly to **RN all-patient overview**, which lists every synthetic patient and shows the assigned provider beside each patient, with chart status and actionable timeline alerts. The RN overview is read-only and does not expose the provider assignment editor. The RN roster includes PACU, circulating, recovery, float, and charge-RN examples.
+
+This front-end training sign-in is not production authentication: it has no password verification, identity proofing, or server-side session. Real staff must authenticate through the hospital's SMART on FHIR / single sign-on launch, and the EHR/backend must enforce provider-versus-RN authorization and patient-level access. Browser-local demo assignments are not written to the EHR. The current synthetic RN view demonstrates the requested all-patient workflow; live RN access requires an authorized EHR role and suitable FHIR scopes/search access.
+
 ## Provider sign-in and patient assignments
 
 The app uses the authorized SMART on FHIR launch to identify a live clinician; the fictional provider selector is a training-only sign-in and does not authenticate a real user. In a live provider dashboard, charts are filtered to patients associated with the signed-in Practitioner or PractitionerRole through Encounter participants/care-team members, Procedure performers, or Patient.generalPractitioner references. Charts without a matching provider assignment are not shown in that provider view. The charge-nurse area census remains unfiltered so it can account for all patients returned to the SMART session.
