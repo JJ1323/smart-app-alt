@@ -425,7 +425,7 @@
         <div class="dashboard-panel">
           <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export daily billing spreadsheet</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
-          <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients to providers</h3><p class="muted">Choose a provider, select one or more synthetic patients, and save. Assignments are stored in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save patient assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
+          <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients</h3><p class="muted">Every synthetic patient receives a provider and RN assignment by default. Select patients below to change assignments. Changes are saved in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-rn">Assign to RN <select id="assignment-rn"><option value="marina">Nurse Marina · PACU RN</option><option value="shelly">Nurse Shelly · Circulating RN</option><option value="coral">Nurse Coral · PACU RN</option><option value="finn">Nurse Finn · Recovery RN</option><option value="dory">Nurse Dory · Float RN</option><option value="tiana">Nurse Tiana · Charge RN</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save provider assignments</button><button id="save-nurse-assignments" type="button">Save RN assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
           <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or MRN" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
@@ -475,6 +475,7 @@
     var demoProviderNames = {"mark-greene":"Dr. Mark Greene","john-carter":"Dr. John Carter","kerry-weaver":"Dr. Kerry Weaver","peter-benton":"Dr. Peter Benton","meredith-grey":"Dr. Meredith Grey","miranda-bailey":"Dr. Miranda Bailey","derek-shepherd":"Dr. Derek Shepherd","cristina-yang":"Dr. Cristina Yang"};
     var demoNurseNames = {"marina":"Nurse Marina · PACU RN","shelly":"Nurse Shelly · Circulating RN","coral":"Nurse Coral · PACU RN","finn":"Nurse Finn · Recovery RN","dory":"Nurse Dory · Float RN","tiana":"Nurse Tiana · Charge RN"};
     var demoAssignmentStorageKey = "or-pacu-demo-provider-assignments-v1";
+    var demoNurseAssignmentStorageKey = "or-pacu-demo-nurse-assignments-v1";
     // EHR connectivity is optional for synthetic training sign-in. Never let a
     // blocked/unavailable SMART library prevent the local training controls
     // from initializing.
@@ -499,6 +500,7 @@
     document.getElementById("refresh-dashboard").addEventListener("click", function(){ loadDashboardData(true); });
     document.getElementById("export-billing").addEventListener("click", exportBillingSpreadsheet);
     document.getElementById("save-assignments").addEventListener("click", saveDemoAssignments);
+    document.getElementById("save-nurse-assignments").addEventListener("click", saveDemoNurseAssignments);
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("unit-view").addEventListener("click", function(){ setDashboardMode("unit"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
@@ -620,7 +622,7 @@
       activeDemoRole = document.getElementById("demo-role").value;
       activeProviderDemoId = activeDemoRole === "provider" ? document.getElementById("demo-provider").value : null;
       activeNurseDemoId = activeDemoRole === "rn" ? document.getElementById("demo-rn").value : null;
-      dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
+      dashboardMode = "provider";
       var scenario = window.SYNTHEA_DEMO_CASES[document.getElementById("demo-character").value] || window.SYNTHEA_DEMO_CASES.ariel;
       var patient = scenario.patient;
       var careTeam = {
@@ -984,7 +986,7 @@
             chart.roomNumber="PACU-"+String((caseIndex%24)+1).padStart(2,"0");
             chart.roomName="PACU";
             chart.assignedProvider=demoProviderNames[readDemoAssignments()[chart.id]] || demoProviderNames[demoProviderIds[caseIndex%demoProviderIds.length]];
-            chart.assignedRNs=[demoNurseNames[["marina","shelly","coral","finn","dory","tiana"][caseIndex%6]]];
+            chart.assignedRNs=[demoNurseNames[readDemoNurseAssignments()[chart.id]]];
             return chart;
           });
         } else dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events)] : [];
@@ -1404,16 +1406,32 @@
       return valid.length ? valid[0].time : null;
     }
 
-    function readDemoAssignments() {
-      try {
-        var stored = JSON.parse(localStorage.getItem(demoAssignmentStorageKey) || "null");
-        if (stored && typeof stored === "object") return stored;
-      } catch (error) {}
+    function defaultDemoAssignments() {
       var defaults = {};
       Object.keys(window.SYNTHEA_DEMO_CASES || {}).forEach(function(key,index) {
-        var scenario = window.SYNTHEA_DEMO_CASES[key];
-        defaults[scenario.patient.id] = demoProviderIds[index % demoProviderIds.length];
+        defaults[window.SYNTHEA_DEMO_CASES[key].patient.id] = demoProviderIds[index % demoProviderIds.length];
       });
+      return defaults;
+    }
+
+    function readDemoAssignments() {
+      var defaults = defaultDemoAssignments();
+      try {
+        var stored = JSON.parse(localStorage.getItem(demoAssignmentStorageKey) || "{}");
+        if (stored && typeof stored === "object") Object.keys(stored).forEach(function(id){ if (defaults[id] && demoProviderNames[stored[id]]) defaults[id]=stored[id]; });
+      } catch (error) {}
+      return defaults;
+    }
+
+    function readDemoNurseAssignments() {
+      var defaults = {}, nurseIds = Object.keys(demoNurseNames);
+      Object.keys(window.SYNTHEA_DEMO_CASES || {}).forEach(function(key,index) {
+        defaults[window.SYNTHEA_DEMO_CASES[key].patient.id] = nurseIds[index % nurseIds.length];
+      });
+      try {
+        var stored = JSON.parse(localStorage.getItem(demoNurseAssignmentStorageKey) || "{}");
+        if (stored && typeof stored === "object") Object.keys(stored).forEach(function(id){ if (defaults[id] && demoNurseNames[stored[id]]) defaults[id]=stored[id]; });
+      } catch (error) {}
       return defaults;
     }
 
@@ -1429,19 +1447,28 @@
       });
     }
 
+    function selectedAssignmentPatientIds() {
+      return Array.from(document.getElementById("assignment-patients").selectedOptions).map(function(option){return option.value;});
+    }
+
     function saveDemoAssignments() {
       if (!syntheticWorkspace) return;
-      var providerId = document.getElementById("assignment-provider").value;
-      var select = document.getElementById("assignment-patients");
-      var chosen = Array.from(select.selectedOptions).map(function(option){return option.value;});
-      if (!chosen.length) { document.getElementById("assignment-status").textContent = "Select at least one patient to assign."; return; }
-      var assignments = readDemoAssignments();
-      chosen.forEach(function(patientId){assignments[patientId]=providerId;});
-      try {
-        localStorage.setItem(demoAssignmentStorageKey,JSON.stringify(assignments));
-        document.getElementById("assignment-status").textContent = chosen.length + " patient(s) assigned to " + document.getElementById("assignment-provider").selectedOptions[0].textContent + ".";
-        renderDashboard();
-      } catch (error) { document.getElementById("assignment-status").textContent = "Could not save assignments in this browser."; }
+      var chosen=selectedAssignmentPatientIds();
+      if (!chosen.length) { document.getElementById("assignment-status").textContent="Select at least one patient to assign."; return; }
+      var assignments=readDemoAssignments(), providerId=document.getElementById("assignment-provider").value;
+      chosen.forEach(function(id){assignments[id]=providerId;});
+      try { localStorage.setItem(demoAssignmentStorageKey,JSON.stringify(assignments)); document.getElementById("assignment-status").textContent=chosen.length+" patient(s) assigned to "+demoProviderNames[providerId]+"."; renderDashboard(); }
+      catch(error){document.getElementById("assignment-status").textContent="Could not save assignments in this browser.";}
+    }
+
+    function saveDemoNurseAssignments() {
+      if (!syntheticWorkspace) return;
+      var chosen=selectedAssignmentPatientIds();
+      if (!chosen.length) { document.getElementById("assignment-status").textContent="Select at least one patient to assign."; return; }
+      var assignments=readDemoNurseAssignments(), nurseId=document.getElementById("assignment-rn").value;
+      chosen.forEach(function(id){assignments[id]=nurseId;});
+      try { localStorage.setItem(demoNurseAssignmentStorageKey,JSON.stringify(assignments)); document.getElementById("assignment-status").textContent=chosen.length+" patient(s) assigned to "+demoNurseNames[nurseId]+"."; renderDashboard(); }
+      catch(error){document.getElementById("assignment-status").textContent="Could not save RN assignments in this browser.";}
     }
 
     function providerReferenceSet(provider) {
@@ -1471,6 +1498,11 @@
       }) || ((chart.patient && chart.patient.generalPractitioner) || []).some(function(item){return matches(item.reference);});
     }
 
+    function chartAssignedToActiveNurse(chart) {
+      if (syntheticWorkspace && activeNurseDemoId) return readDemoNurseAssignments()[chart.id] === activeNurseDemoId;
+      return (chart.assignedRNs || []).some(function(name){return !!activeNurseDemoId && name === demoNurseNames[activeNurseDemoId];});
+    }
+
     function setDashboardMode(mode) {
       dashboardMode = mode;
       document.getElementById("provider-view").setAttribute("aria-pressed", mode==="provider" ? "true":"false");
@@ -1486,7 +1518,7 @@
       var selectedDate = document.getElementById("dashboard-date").value || document.getElementById("report-date").value;
       // The charge nurse census must account for every patient returned to this SMART session.
       // Date-specific filtering belongs in the separate daily report, not the area census.
-      var charts = dashboardMode === "provider" ? dashboardCharts.filter(chartAssignedToActiveProvider) : dashboardCharts.slice();
+      var charts = dashboardMode === "provider" ? dashboardCharts.filter(activeDemoRole === "rn" ? chartAssignedToActiveNurse : chartAssignedToActiveProvider) : dashboardCharts.slice();
       var censusQuery = (document.getElementById("census-search") && document.getElementById("census-search").value || "").trim().toLowerCase();
       var censusFilter = document.getElementById("census-status-filter") && document.getElementById("census-status-filter").value || "all";
       var visibleCharts = charts.filter(function(chart) {
@@ -1502,8 +1534,8 @@
       document.getElementById("assigned-rn-heading").hidden = dashboardMode === "provider";
       document.getElementById("room-heading").hidden = dashboardMode === "provider";
       document.getElementById("charge-view").hidden = syntheticWorkspace && dashboardMode !== "charge";
-      document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "rn";
-      document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "rn";
+      document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "charge";
+      document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "charge";
       var assignmentPanel = document.getElementById("provider-assignment-panel");
       assignmentPanel.hidden = !syntheticWorkspace || dashboardMode !== "provider";
       if (!assignmentPanel.hidden) populateAssignmentPatients();
