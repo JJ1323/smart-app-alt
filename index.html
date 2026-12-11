@@ -240,10 +240,96 @@
       .card { padding:17px; border-radius:15px; }
       .dashboard-panel { border-radius:16px; }
     }
+
+    /* Hospital-grade clinical UI: restrained navy, teal and accessible status colors */
+    :root {
+      --ink:#183344; --muted:#607482; --line:#d9e3e9; --paper:#fff;
+      --canvas:#f2f6f8; --blue:#126b83; --green:#23734f; --yellow:#946313; --red:#b42332;
+    }
+    body { background:#f2f6f8; color:#183344; letter-spacing:0; }
+    header {
+      background:linear-gradient(110deg,#123449 0%,#174f68 68%,#147c88 100%);
+      padding-top:25px; padding-bottom:27px; box-shadow:0 5px 18px #15394a18;
+    }
+    header .eyebrow { color:#c4e0e8; letter-spacing:.13em; }
+    header p { color:#e0edf1; }
+    header:after { border-color:#ffffff24; box-shadow:0 0 0 34px #ffffff09,0 0 0 72px #ffffff06; }
+    h1,h2,h3 { color:#18394b; letter-spacing:-.02em; }
+    h1 { font-weight:750; }
+    h3 { color:#24566b; }
+    main { max-width:1240px; }
+    .card,.sign-in-card {
+      background:#fff; border:1px solid #dce6eb; border-radius:12px;
+      box-shadow:0 3px 12px #15394a0b; padding:22px 24px;
+    }
+    .sign-in-card { max-width:610px !important; }
+    .sign-in-mark { background:#e6f1f4; color:#155b73; border-radius:10px; }
+    .sign-in-card .eyebrow { color:#397487; letter-spacing:.12em; }
+    .sign-in-card h2 { color:#18394b; }
+    .sign-in-note { color:#647783; border-top:1px solid #e2eaee; }
+    .sign-in-fields label { color:#29495a !important; }
+    .meta,.muted { color:#607482; }
+    .provider { background:#eef5f7; color:#355666; border-radius:8px; }
+    button {
+      border:1px solid #c6d5dd; border-radius:7px; color:#19485d;
+      background:#fff; box-shadow:none; font-weight:650;
+    }
+    button:hover { background:#edf5f7; border-color:#83aebb; transform:none; }
+    button#load-demo,#export-billing,.sign-in-submit {
+      color:#fff; border-color:#126b83; background:#126b83; box-shadow:none;
+    }
+    button#load-demo:hover,#export-billing:hover,.sign-in-submit:hover { background:#0e586d; }
+    select,input,.delay-note {
+      border:1px solid #cbd9e0; border-radius:7px; background:#fff; color:#183344;
+    }
+    select:focus,input:focus,.delay-note:focus { outline:3px solid #cde6ec; border-color:#39869a; }
+    .dashboard-modal { background:#102c3bbf; backdrop-filter:blur(5px); }
+    .dashboard-panel {
+      background:#fff; border:1px solid #dce6eb; border-radius:13px;
+      box-shadow:0 18px 55px #0c29394a;
+    }
+    .dashboard-tabs { background:#eef4f6; border:1px solid #dfe8ec; border-radius:8px; }
+    .dashboard-tabs button[aria-pressed="true"] { background:#155b73; color:#fff; border-color:#155b73; box-shadow:none; }
+    .dashboard-summary { gap:10px; }
+    .summary-tile {
+      background:#fff; border:1px solid #dce6eb; border-radius:10px;
+      padding:14px 15px; box-shadow:none;
+    }
+    .summary-tile strong { color:#155b73; font-size:1.65rem; }
+    .summary-tile span { color:#607482; }
+    .summary-tile.state-good { background:#f1f8f4; border-color:#cfe5d8; }
+    .summary-tile.state-warning { background:#fff8e9; border-color:#eadcb8; }
+    .summary-tile.state-overdue { background:#fff3f3; border-color:#efcfd2; }
+    .table-wrap { border:1px solid #dce6eb; border-radius:9px; }
+    th { background:#edf3f6; color:#385768; font-size:.75rem; letter-spacing:.045em; }
+    td { color:#294554; }
+    tbody tr:hover { background:#f6fafb; filter:none; }
+    .kind,.required-badge { background:#e7f1f4; color:#245d72; }
+    .status-chip.good { background:#e4f2e9; color:#216342; }
+    .status-chip.warning { background:#fff1cf; color:#80590d; }
+    .status-chip.overdue { background:#fbe5e6; color:#9e2936; }
+    .charge-alert,.nurse-alert {
+      border:1px solid #edc9cd; border-left:4px solid #b42332;
+      background:#fff3f3; color:#8e2632; border-radius:8px;
+    }
+    .demo-note { background:#fff8e9; border-color:#eadcb8; color:#765613; border-radius:8px; }
+    .status[data-state="green"] { background:#f1f8f4; border-color:#23734f; }
+    .status[data-state="yellow"] { background:#fff8e9; border-color:#946313; }
+    .status[data-state="red"] { background:#fff3f3; border-color:#b42332; }
+    .action-link { color:#126b83; }
+    #milestones > section { background:#f8fafb; border-color:#e1e9ed; border-radius:9px; }
+    #milestones h3:before { background:#39869a; }
+    .milestone-required td:first-child,.event-required td { border-left-color:#39869a; }
+    .table-wrap table { font-variant-numeric:tabular-nums; }
+    @media(max-width:700px) {
+      header { padding:22px 16px 24px; }
+      .card { padding:17px; border-radius:10px; }
+      .dashboard-panel { border-radius:11px; }
+    }
   </style>
 </head>
 <body>
-  <header><p class="eyebrow">SMART on FHIR · Clinical team workspace</p><h1>OR/PACU Dashboard</h1><p>A clearer view of perioperative milestones, chart status, and follow-up.</p></header>
+  <header><p class="eyebrow">PERIOPERATIVE SERVICES · SECURE CLINICAL WORKSPACE</p><h1>OR / PACU Operations</h1><p>Patient flow, recovery milestones, and documentation compliance.</p></header>
   <main>
     <section id="provider-entry" class="card sign-in-card">
       <div class="sign-in-mark" aria-hidden="true">✚</div>
