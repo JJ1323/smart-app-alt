@@ -9,6 +9,7 @@ A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, ane
 | `index.html` | EHR SMART redirect target and provider-facing OR/PACU dashboard. |
 | `health.html` | Static hosting smoke check. |
 | `synthea-demo-data.js` | Synthetic Patient, Procedure, and perioperative event examples. |
+| `december-2026-demo-data.js` | 31 fictional daily OR/PACU training cases dated December 1–31, 2026. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 | `docs/SMART-APP-REGISTRATION.md` | SMART on FHIR scopes, EHR registration checklist, and access limitations. |
 
@@ -22,6 +23,13 @@ To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch
 | --- | --- |
 | App | `https://<owner>.github.io/<repo>/` |
 | Health check | `https://<owner>.github.io/<repo>/health.html` |
+
+
+## Time display and December 2026 training month
+
+All event timestamps displayed in the app, provider view, dashboards, reports, and CSV exports use a 24-hour clock (`HH:mm`) in the browser's local time zone. The monthly PACU report accepts a month and includes all accessible charts with an operation date in that month. The default report month is December 2026.
+
+The provider demo includes 31 fictional training cases dated December 1–31, 2026, one case per day. Choose a case in the **December 2026** group to inspect its chart. The monthly report can include all 31 cases at once. Some cases intentionally have missing or out-of-order PACU milestones and extended PACU intervals so users can verify warning behavior. These are synthetic test records only; they are not live patient data and are never written to an EHR. Live clinical data continues to come only from an authorized SMART on FHIR EHR session.
 
 ## Status rules
 
