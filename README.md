@@ -25,6 +25,12 @@ To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch
 | Health check | `https://<owner>.github.io/<repo>/health.html` |
 
 
+## Provider sign-in and patient assignments
+
+The app uses the authorized SMART on FHIR launch to identify a live clinician; the fictional provider selector is a training-only sign-in and does not authenticate a real user. In a live provider dashboard, charts are filtered to patients associated with the signed-in Practitioner or PractitionerRole through Encounter participants/care-team members, Procedure performers, or Patient.generalPractitioner references. Charts without a matching provider assignment are not shown in that provider view. The charge-nurse area census remains unfiltered so it can account for all patients returned to the SMART session.
+
+In synthetic training mode, each case receives a default provider assignment. The **Assign training patients to providers** panel lets the user select a provider and one or more patient records and save those assignments in browser-local storage. Signing in as a different fictional provider changes the provider dashboard to that provider's assigned patients. These demo assignments are local to the browser and do not write to the EHR. Persistent assignment management for live patients must be performed in the EHR or a separately authorized backend; this static app does not create or modify live Encounter care-team assignments.
+
 ## Time display and December 2026 training month
 
 All event timestamps displayed in the app, provider view, dashboards, reports, and CSV exports use a 24-hour clock (`HH:mm`) in the browser's local time zone. The monthly PACU report accepts a month and includes all accessible charts with an operation date in that month. The default report month is December 2026.
