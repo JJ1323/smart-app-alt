@@ -392,7 +392,26 @@
         </label>
         <select id="demo-character" hidden><option value="ariel">Ariel</option></select>
       </div>
-      <button id="load-demo" type="button" class="sign-in-submit" onclick="loadSyntheticExample()">Continue to dashboard</button>
+      <button id="load-demo" type="button" class="sign-in-submit" onclick="window.startTrainingSignIn()">Continue to dashboard</button>
+      <p id="signin-status" class="muted" role="status" aria-live="polite">Choose your training role, then continue to the dashboard.</p>
+      <script>
+        // Keep the tap response independent of the main app script so a startup
+        // error is visible instead of leaving the sign-in button apparently inert.
+        window.startTrainingSignIn = function () {
+          var status = document.getElementById("signin-status");
+          if (status) status.textContent = "Sign-in button tapped. Opening your training workspace…";
+          try {
+            if (typeof window.loadSyntheticExample !== "function") {
+              throw new Error("The app did not finish loading. Refresh the page; if this continues, the app script failed to start.");
+            }
+            window.loadSyntheticExample();
+          } catch (error) {
+            if (status) status.textContent = "Could not open the dashboard: " + ((error && error.message) || String(error));
+            var errorBox = document.getElementById("error");
+            if (errorBox) { errorBox.hidden = false; errorBox.textContent = (error && error.message) || String(error); }
+          }
+        };
+      </script>
       <button id="connect-ehr" type="button">Connect to an EHR</button>
       <div class="sign-in-fields" id="ehr-connect-fields" hidden>
         <p><strong>Connect using SMART on FHIR (R4)</strong></p>
