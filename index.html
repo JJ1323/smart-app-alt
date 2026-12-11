@@ -1529,11 +1529,12 @@
       });
       var visibleCount = document.getElementById("census-visible-count");
       if (visibleCount) visibleCount.textContent = "Showing "+visibleCharts.length+" of "+charts.length+" patients";
-      document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",dashboardMode === "rn");
-      document.getElementById("assigned-provider-heading").hidden = dashboardMode === "provider";
-      document.getElementById("assigned-rn-heading").hidden = dashboardMode === "provider";
-      document.getElementById("room-heading").hidden = dashboardMode === "provider";
-      document.getElementById("charge-view").hidden = syntheticWorkspace && dashboardMode !== "charge";
+      document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",activeDemoRole === "rn" && dashboardMode === "provider");
+      var myPatientsMode = dashboardMode === "provider";
+      document.getElementById("assigned-provider-heading").hidden = myPatientsMode && activeDemoRole !== "rn";
+      document.getElementById("assigned-rn-heading").hidden = myPatientsMode && activeDemoRole !== "rn";
+      document.getElementById("room-heading").hidden = myPatientsMode && activeDemoRole !== "rn";
+      document.getElementById("charge-view").hidden = syntheticWorkspace && !(activeDemoRole === "rn" && activeNurseDemoId === "tiana") && dashboardMode !== "charge";
       document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "charge";
       document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "charge";
       var assignmentPanel = document.getElementById("provider-assignment-panel");
