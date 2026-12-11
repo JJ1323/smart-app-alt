@@ -396,6 +396,8 @@
       <button id="connect-ehr" type="button">Connect to an EHR</button>
       <div class="sign-in-fields" id="ehr-connect-fields" hidden>
         <p><strong>Connect using SMART on FHIR (R4)</strong></p>
+        <p class="muted">Use the base FHIR server address, not the authorization/token endpoint. For example: https://ehr.example.org/fhir</p>
+        <p class="muted">Register this exact redirect address with the EHR: <code id="ehr-redirect-display"></code></p>
         <label for="ehr-issuer">EHR FHIR server URL (issuer)
           <input id="ehr-issuer" type="url" inputmode="url" placeholder="https://ehr.example.org/fhir" autocomplete="url">
         </label>
@@ -403,7 +405,7 @@
           <input id="ehr-client-id" type="text" autocomplete="off" placeholder="Enter the client ID issued by your EHR">
         </label>
         <label for="ehr-scopes">Requested SMART permissions (scopes)
-          <input id="ehr-scopes" type="text" value="launch/patient patient/*.read user/*.read openid fhirUser" autocomplete="off">
+          <input id="ehr-scopes" type="text" value="launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read patient/Encounter.read user/Patient.read user/Procedure.read user/Observation.read user/Encounter.read user/Practitioner.read user/PractitionerRole.read" autocomplete="off">
         </label>
         <button id="authorize-ehr" type="button" class="sign-in-submit">Continue with EHR sign-in</button>
         <p class="sign-in-note">The EHR will handle staff authentication and consent. This app requests read-only FHIR access. Your EHR administrator must register this app's exact redirect URL and approve the requested scopes. EHRs that do not support SMART on FHIR R4 or have not registered this app cannot connect automatically.</p>
@@ -493,6 +495,7 @@
       var fields=document.getElementById("ehr-connect-fields");
       fields.hidden=!fields.hidden;
       document.getElementById("connect-ehr").textContent=fields.hidden?"Connect to an EHR":"Hide EHR connection";
+      document.getElementById("ehr-redirect-display").textContent=location.origin+location.pathname;
     });
     document.getElementById("authorize-ehr").addEventListener("click", authorizeEHR);
     updateSignInRole();
@@ -611,15 +614,21 @@
       var redirectUri=location.origin+location.pathname;
       var button=document.getElementById("authorize-ehr");
       button.disabled=true; button.textContent="Connecting to EHR…";
-      FHIR.oauth2.authorize({
-        iss:issuer,
-        clientId:clientId,
-        scope:scopes,
-        redirectUri:redirectUri
-      }).catch(function(error){
+      try {
+        FHIR.oauth2.authorize({
+          iss:issuer,
+          clientId:clientId,
+          scope:scopes,
+          redirectUri:redirectUri,
+          pkceMode:"required"
+        }).catch(function(error){
+          button.disabled=false; button.textContent="Continue with EHR sign-in";
+          showError(new Error("EHR authorization could not start: "+(error && error.message ? error.message : String(error))+". Confirm the FHIR server URL, client ID, redirect URL, and approved SMART scopes with your EHR administrator."));
+        });
+      } catch(error) {
         button.disabled=false; button.textContent="Continue with EHR sign-in";
-        showError(error);
-      });
+        showError(new Error("EHR authorization could not start: "+(error.message || String(error))));
+      }
     }
 
     function updateSignInRole() {
