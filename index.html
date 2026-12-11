@@ -237,7 +237,7 @@
     <section id="provider-entry" class="card">
       <h2>Provider access</h2>
       <p class="muted">Open this app from your EHR while working in a patient chart. This provider workspace requires an authorized SMART clinician session and chart context.</p>
-      <p><label for="demo-provider">Fictional provider demo login: </label>
+      <p><label for="demo-provider">Provider sign-in · training account: </label>
         <select id="demo-provider">
           <optgroup label="ER">
             <option value="mark-greene">Dr. Mark Greene · Emergency Medicine</option>
@@ -276,9 +276,9 @@
             <option value="plumette">Plumette</option>
           </optgroup>
         </select>
-        <button id="load-demo" type="button">Enter provider demo</button> <button id="entry-dashboard" type="button">Preview dashboard</button>
+        <button id="load-demo" type="button">Sign in as provider</button> <button id="entry-dashboard" type="button">Preview dashboard</button>
       </p>
-      <p class="muted">Demo selection only: no password is collected and no clinician is authenticated. Real provider access must come from the EHR SMART launch. Synthetic FHIR R4 data does not connect to or change an EHR chart.</p>
+      <p class="muted">Training sign-in only: selecting a fictional provider does not authenticate a real clinician. Live provider identity is taken from the authorized EHR SMART launch. Demo assignments are saved in this browser only; they do not update the EHR.</p>
     </section>
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Select from the expanded character list to explore synthetic patient charts. Ariel includes deliberately missing and out-of-order times for alert practice. Demo data never changes an EHR chart.</p>
@@ -291,6 +291,7 @@
         <div class="dashboard-panel">
           <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export daily billing spreadsheet</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
+          <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients to providers</h3><p class="muted">Choose a provider, select one or more synthetic patients, and save. Assignments are stored in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save patient assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>\n          <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download monthly report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
