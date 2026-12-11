@@ -347,6 +347,8 @@
     var activeDemoRole = "provider";
     var syntheticWorkspace = false;
     var demoProviderIds = ["mark-greene","john-carter","kerry-weaver","peter-benton","meredith-grey","miranda-bailey","derek-shepherd","cristina-yang"];
+    var demoProviderNames = {"mark-greene":"Dr. Mark Greene","john-carter":"Dr. John Carter","kerry-weaver":"Dr. Kerry Weaver","peter-benton":"Dr. Peter Benton","meredith-grey":"Dr. Meredith Grey","miranda-bailey":"Dr. Miranda Bailey","derek-shepherd":"Dr. Derek Shepherd","cristina-yang":"Dr. Cristina Yang"};
+    var demoNurseNames = {"marina":"Nurse Marina · PACU RN","shelly":"Nurse Shelly · Circulating RN","coral":"Nurse Coral · PACU RN","finn":"Nurse Finn · Recovery RN","dory":"Nurse Dory · Float RN","tiana":"Nurse Tiana · Charge RN"};
     var demoAssignmentStorageKey = "or-pacu-demo-provider-assignments-v1";
     FHIR.oauth2.ready().then(function (client) {
       clientContext = client;
@@ -1290,7 +1292,7 @@
       if (dashboardMode === "provider" && charts.length === 0) {
         var emptyRow=document.createElement("tr");
         var emptyCell=document.createElement("td");
-        emptyCell.colSpan=5;
+        emptyCell.colSpan=dashboardMode === "rn" ? 6 : 5;
         emptyCell.textContent=syntheticWorkspace ? "No patients are assigned to this training provider. Use Assign training patients to providers above." : "No patient charts with a matching provider assignment were returned by this EHR session. Confirm Encounter participants, care-team references, Procedure performers, and your EHR access.";
         emptyRow.appendChild(emptyCell);
         rows.appendChild(emptyRow);
@@ -1301,6 +1303,13 @@
         else if(!chart.complete || chart.shortPacuStayAlert || chart.delayAlert) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · MRN "+getMRN(chart.patient);
+        if (dashboardMode === "rn") {
+          var assignedProvider=document.createElement("td");
+          var assignedProviderId=readDemoAssignments()[chart.id];
+          assignedProvider.textContent=demoProviderNames[assignedProviderId] || "Provider not assigned";
+          tr.appendChild(patient);
+          tr.appendChild(assignedProvider);
+        } else tr.appendChild(patient);
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" required transition times present ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
@@ -1331,7 +1340,7 @@
         } else if(chart.shortPacuStayAlert) action.textContent="Review PACU interval under 30 minutes";
         else if(chart.missing) action.textContent=chart.missing+" required PACU time(s) missing — review chart";
         else action.textContent=chart.complete ? "No action" : "Review chart";
-        tr.append(patient,comp,timeline,delay,action); rows.appendChild(tr);
+        tr.append(comp,timeline,delay,action); rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
         "Charge nurse area census lists every patient chart returned to this SMART session, regardless of procedure date. Active Encounter and accessible Patient results are combined; patients outside your EHR permissions or not returned by the FHIR server cannot be displayed. Use the separate daily report for date-specific reporting. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." :
