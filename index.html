@@ -1258,6 +1258,14 @@
         '<div class="summary-tile state-warning"><strong>'+missingTime+'</strong><span>Missing required times</span></div>'+
         '<div class="summary-tile state-overdue"><strong>'+outOfOrderCount+'</strong><span>Out of order</span></div>'+
         '<div class="summary-tile state-warning"><strong>'+delayed+'</strong><span>PACU delays over 30 min</span></div>';
+      if (dashboardMode === "provider" && charts.length === 0) {
+        var emptyRow=document.createElement("tr");
+        var emptyCell=document.createElement("td");
+        emptyCell.colSpan=5;
+        emptyCell.textContent=syntheticWorkspace ? "No patients are assigned to this training provider. Use Assign training patients to providers above." : "No patient charts with a matching provider assignment were returned by this EHR session. Confirm Encounter participants, care-team references, Procedure performers, and your EHR access.";
+        emptyRow.appendChild(emptyCell);
+        rows.appendChild(emptyRow);
+      }
       charts.forEach(function(chart) {
         var tr=document.createElement("tr");
         if(chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
