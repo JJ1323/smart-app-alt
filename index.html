@@ -620,7 +620,7 @@
           clientId:clientId,
           scope:scopes,
           redirectUri:redirectUri,
-          pkceMode:"required"
+          pkceMode:"ifSupported"
         }).catch(function(error){
           button.disabled=false; button.textContent="Continue with EHR sign-in";
           showError(new Error("EHR authorization could not start: "+(error && error.message ? error.message : String(error))+". Confirm the FHIR server URL, client ID, redirect URL, and approved SMART scopes with your EHR administrator."));
