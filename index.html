@@ -385,7 +385,7 @@
           <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients to providers</h3><p class="muted">Choose a provider, select one or more synthetic patients, and save. Assignments are stored in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save patient assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
-          <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th id="assigned-rn-heading" hidden>Assigned RN(s)</th><th>Chart completion</th><th>Compliance status</th><th>PACU timing</th><th>Next action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download monthly report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
           <p id="dashboard-footnote" class="muted">All charts available to this SMART launch are included in the billing handoff export, including charts with documentation issues. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
@@ -861,7 +861,13 @@
           dashboardCharts = Object.keys(window.SYNTHEA_DEMO_CASES).map(function(key){
             var sample=window.SYNTHEA_DEMO_CASES[key];
             var events=syntheticCaseEvents(sample);
-            return summarizeChart(sample.patient,events,[]);
+            var chart=summarizeChart(sample.patient,events,[]);
+            var caseIndex=Object.keys(window.SYNTHEA_DEMO_CASES).indexOf(key);
+            chart.roomNumber="PACU-"+String((caseIndex%24)+1).padStart(2,"0");
+            chart.roomName="PACU";
+            chart.assignedProvider=demoProviderNames[readDemoAssignments()[chart.id]] || demoProviderNames[demoProviderIds[caseIndex%demoProviderIds.length]];
+            chart.assignedRNs=[demoNurseNames[["marina","shelly","coral","finn","dory","tiana"][caseIndex%6]]];
+            return chart;
           });
         } else dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events)] : [];
         renderDashboard();
@@ -945,7 +951,8 @@
       var delayMinutes = delayElapsedMs !== null ? Math.round(delayElapsedMs/60000) : null;
       var delayAlert = delayElapsedMs !== null && delayElapsedMs > 30*60*1000;
       var room = roomDetails(encounters || []);
-      return { id:patient.id, name:formatName(patient), events:events, operationDate:operationDateFromEvents(events)||operationDateFromEncounters(encounters||[]), orderIssues:orderIssues, roomNumber:room.number, roomName:room.name, encounters:encounters || [], present:present, expected:expected,
+      var staff = assignedStaffDetails(encounters || []);
+      return { id:patient.id, name:formatName(patient), events:events, assignedProvider:staff.provider, assignedRNs:staff.nurses, operationDate:operationDateFromEvents(events)||operationDateFromEncounters(encounters||[]), orderIssues:orderIssues, roomNumber:room.number, roomName:room.name, encounters:encounters || [], present:present, expected:expected,
         missing:missing, missingItems:documentation, pacuChartCompleteTime:pacuChartComplete, pacuToCriteriaMinutes:pacuToCriteriaMinutes, shortPacuStayAlert:shortPacuStayAlert, badInterval:badInterval, outOfOrder:outOfOrder, delayMinutes:delayMinutes, delayElapsedMs:delayElapsedMs, delayAlert:delayAlert,
         complete:missing===0 && !badInterval && !outOfOrder, patient:patient };
     }
@@ -1132,6 +1139,34 @@
       var url=URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF),csv],{type:"text/csv;charset=utf-8;"}));
       var link=document.createElement("a");link.href=url;link.download="monthly-pacu-report-"+document.getElementById("report-date").value+".csv";
       document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    }
+
+    function assignedStaffDetails(encounters) {
+      var nurses = [];
+      var provider = "";
+      function addNurse(value) {
+        var name = String(value || "").trim();
+        if (name && /\b(RN|nurse|nursing)\b/i.test(name) && nurses.indexOf(name) < 0) nurses.push(name);
+      }
+      (encounters || []).forEach(function(encounter) {
+        (encounter.participant || []).forEach(function(item) {
+          var individual = item.individual || {};
+          var roleText = (item.type || []).map(function(type){return codeText(type);}).join(" ");
+          var name = individual.display || "";
+          if (/\b(RN|nurse|nursing)\b/i.test(roleText + " " + name)) addNurse(name || roleText);
+          else if (!provider && name) provider = name;
+        });
+        (encounter.careTeam || []).forEach(function(team) {
+          (team.participant || []).forEach(function(item) {
+            var member = item.member || {};
+            var roleText = (item.role || []).map(function(role){return codeText(role);}).join(" ");
+            var name = member.display || "";
+            if (/\b(RN|nurse|nursing)\b/i.test(roleText + " " + name)) addNurse(name || roleText);
+            else if (!provider && name) provider = name;
+          });
+        });
+      });
+      return {provider:provider, nurses:nurses};
     }
 
     function roomDetails(encounters) {
@@ -1334,8 +1369,9 @@
       // Date-specific filtering belongs in the separate daily report, not the area census.
       var charts = dashboardMode === "provider" ? dashboardCharts.filter(chartAssignedToActiveProvider) : dashboardCharts.slice();
       document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",dashboardMode === "rn");
-      document.getElementById("assigned-provider-heading").hidden = dashboardMode !== "rn";
-      document.getElementById("room-heading").hidden = dashboardMode !== "rn";
+      document.getElementById("assigned-provider-heading").hidden = dashboardMode === "provider";
+      document.getElementById("assigned-rn-heading").hidden = dashboardMode === "provider";
+      document.getElementById("room-heading").hidden = dashboardMode === "provider";
       document.getElementById("charge-view").hidden = syntheticWorkspace && dashboardMode !== "charge";
       document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "rn";
       var assignmentPanel = document.getElementById("provider-assignment-panel");
@@ -1375,7 +1411,7 @@
       if (dashboardMode === "provider" && charts.length === 0) {
         var emptyRow=document.createElement("tr");
         var emptyCell=document.createElement("td");
-        emptyCell.colSpan=dashboardMode === "rn" ? 7 : 5;
+        emptyCell.colSpan=dashboardMode === "provider" ? 5 : 8;
         emptyCell.textContent=syntheticWorkspace ? "No patients are assigned to this training provider. Use Assign training patients to providers above." : "No patient charts with a matching provider assignment were returned by this EHR session. Confirm Encounter participants, care-team references, Procedure performers, and your EHR access.";
         emptyRow.appendChild(emptyCell);
         rows.appendChild(emptyRow);
@@ -1390,11 +1426,13 @@
           var roomCell=document.createElement("td");
           roomCell.textContent=[chart.roomNumber,chart.roomName].filter(Boolean).join(" · ") || "Room not recorded";
           var assignedProvider=document.createElement("td");
-          var assignedProviderId=readDemoAssignments()[chart.id];
-          assignedProvider.textContent=demoProviderNames[assignedProviderId] || "Provider not assigned";
+          assignedProvider.textContent=chart.assignedProvider || (demoProviderNames[readDemoAssignments()[chart.id]] || "Provider not recorded");
+          var assignedRn=document.createElement("td");
+          assignedRn.textContent=(chart.assignedRNs && chart.assignedRNs.length ? chart.assignedRNs.join(", ") : "RN not recorded");
           tr.appendChild(patient);
           tr.appendChild(roomCell);
           tr.appendChild(assignedProvider);
+          tr.appendChild(assignedRn);
         } else tr.appendChild(patient);
         var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" required transition times present ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
