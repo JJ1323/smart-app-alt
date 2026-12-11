@@ -90,6 +90,17 @@
     tbody tr:last-child td { border-bottom:0; }
     .kind { background:#e8f3f4; color:#176474; }
     .dashboard-modal { background:#0d2836b8; backdrop-filter:blur(5px); }
+    .sign-in-card { max-width:650px !important; margin:5vh auto !important; padding:34px !important; background:linear-gradient(145deg,#fff,#fbf8fb); }
+    .sign-in-mark { width:48px;height:48px;border-radius:15px;background:#f1e8ef;color:#6d4c66;display:grid;place-items:center;font-size:25px;font-weight:800;margin-bottom:18px; }
+    .sign-in-card .eyebrow { color:#8a7185;font-size:.72rem;font-weight:800;letter-spacing:.13em; }
+    .sign-in-card h2 { font-size:1.65rem;margin:7px 0; }
+    .sign-in-fields { display:grid;gap:14px;margin:22px 0; }
+    .sign-in-fields label { display:grid !important;gap:7px;min-width:0 !important;color:#4b4350 !important;font-weight:700; }
+    .sign-in-fields select { width:100%;min-height:44px; }
+    .sign-in-submit { width:100%;min-height:48px;background:linear-gradient(135deg,#77566f,#574257);color:white;border-color:#574257;font-weight:750; }
+    .sign-in-note { font-size:.8rem;color:#7c7480;border-top:1px solid #eee5ec;padding-top:15px;margin-top:18px; }
+    .dashboard-mode-rn .dashboard-tabs { display:none; }
+    @media(max-width:600px){.sign-in-card{padding:22px !important;margin:16px auto !important;}}
     .dashboard-panel { max-width:1180px; border:1px solid #dfe8eb; border-radius:18px; padding:24px; box-shadow:0 24px 70px #061c2a55; }
     .dashboard-tabs { padding:5px; background:#f1f6f7; border-radius:11px; width:max-content; max-width:100%; }
     .dashboard-tabs button { border-color:transparent; background:transparent; }
@@ -234,51 +245,52 @@
 <body>
   <header><p class="eyebrow">SMART on FHIR · Clinical team workspace</p><h1>OR/PACU Dashboard</h1><p>A clearer view of perioperative milestones, chart status, and follow-up.</p></header>
   <main>
-    <section id="provider-entry" class="card">
-      <h2>Provider access</h2>
-      <p class="muted">Open this app from your EHR while working in a patient chart. This provider workspace requires an authorized SMART clinician session and chart context.</p>
-      <p><label for="demo-provider">Provider sign-in · training account: </label>
-        <select id="demo-provider">
-          <optgroup label="ER">
-            <option value="mark-greene">Dr. Mark Greene · Emergency Medicine</option>
-            <option value="john-carter">Dr. John Carter · Emergency Medicine</option>
-            <option value="kerry-weaver">Dr. Kerry Weaver · Emergency Medicine</option>
-            <option value="peter-benton">Dr. Peter Benton · Trauma Surgery</option>
-          </optgroup>
-          <optgroup label="Grey's Anatomy">
-            <option value="meredith-grey">Dr. Meredith Grey · General Surgery</option>
-            <option value="miranda-bailey">Dr. Miranda Bailey · General Surgery</option>
-            <option value="derek-shepherd">Dr. Derek Shepherd · Neurosurgery</option>
-            <option value="cristina-yang">Dr. Cristina Yang · Cardiothoracic Surgery</option>
-          </optgroup>
-        </select>
-      </p>
-      <p><label for="demo-character">Select a sample case: </label>
-        <select id="demo-character">
-          <option value="ariel">Ariel</option>
-          <option value="eric">Prince Eric</option>
-          <option value="triton">King Triton</option>
-          <option value="sebastian">Sebastian</option>
-          <option value="flounder">Flounder</option>
-          <option value="ursula">Ursula</option>
-          <option value="scuttle">Scuttle</option>
-          <option value="grimsby">Grimsby</option>
-          <optgroup label="Beauty and the Beast">
-            <option value="belle">Belle</option>
-            <option value="beast">The Beast</option>
-            <option value="lumiere">Lumiere</option>
-            <option value="cogsworth">Cogsworth</option>
-            <option value="mrs-potts">Mrs. Potts</option>
-            <option value="chip">Chip</option>
-            <option value="gaston">Gaston</option>
-            <option value="maurice">Maurice</option>
-            <option value="wardrobe">Madame de la Grande Bouche</option>
-            <option value="plumette">Plumette</option>
-          </optgroup>
-        </select>
-        <button id="load-demo" type="button">Sign in as provider</button> <button id="entry-dashboard" type="button">Preview dashboard</button>
-      </p>
-      <p class="muted">Training sign-in only: selecting a fictional provider does not authenticate a real clinician. Live provider identity is taken from the authorized EHR SMART launch. Demo assignments are saved in this browser only; they do not update the EHR.</p>
+    <section id="provider-entry" class="card sign-in-card">
+      <div class="sign-in-mark" aria-hidden="true">✚</div>
+      <p class="eyebrow">CLINICAL OPERATIONS · TRAINING ACCESS</p>
+      <h2>Sign in to your workspace</h2>
+      <p class="muted">Choose your staff role to open the correct patient dashboard.</p>
+      <div class="sign-in-fields">
+        <label for="demo-role">Staff role
+          <select id="demo-role"><option value="provider">Provider</option><option value="rn">Registered Nurse (RN)</option></select>
+        </label>
+        <label id="provider-login-wrap" for="demo-provider">Provider account
+          <select id="demo-provider">
+            <optgroup label="Emergency / Surgery">
+              <option value="mark-greene">Dr. Mark Greene · Emergency Medicine</option>
+              <option value="john-carter">Dr. John Carter · Emergency Medicine</option>
+              <option value="kerry-weaver">Dr. Kerry Weaver · Emergency Medicine</option>
+              <option value="peter-benton">Dr. Peter Benton · Trauma Surgery</option>
+            </optgroup>
+            <optgroup label="Surgical services">
+              <option value="meredith-grey">Dr. Meredith Grey · General Surgery</option>
+              <option value="miranda-bailey">Dr. Miranda Bailey · General Surgery</option>
+              <option value="derek-shepherd">Dr. Derek Shepherd · Neurosurgery</option>
+              <option value="cristina-yang">Dr. Cristina Yang · Cardiothoracic Surgery</option>
+            </optgroup>
+          </select>
+        </label>
+        <label id="rn-login-wrap" for="demo-rn" hidden>RN account
+          <select id="demo-rn">
+            <option value="marina">Nurse Marina · PACU RN</option>
+            <option value="shelly">Nurse Shelly · Circulating RN</option>
+            <option value="coral">Nurse Coral · PACU RN</option>
+            <option value="finn">Nurse Finn · Recovery RN</option>
+            <option value="dory">Nurse Dory · Float RN</option>
+            <option value="tiana">Nurse Tiana · Charge RN</option>
+          </select>
+        </label>
+        <label for="demo-character">Training chart to open
+          <select id="demo-character">
+            <option value="ariel">Ariel</option><option value="eric">Prince Eric</option><option value="triton">King Triton</option><option value="sebastian">Sebastian</option><option value="flounder">Flounder</option><option value="ursula">Ursula</option><option value="scuttle">Scuttle</option><option value="grimsby">Grimsby</option>
+            <optgroup label="Beauty and the Beast">
+              <option value="belle">Belle</option><option value="beast">The Beast</option><option value="lumiere">Lumiere</option><option value="cogsworth">Cogsworth</option><option value="mrs-potts">Mrs. Potts</option><option value="chip">Chip</option><option value="gaston">Gaston</option><option value="maurice">Maurice</option><option value="wardrobe">Madame de la Grande Bouche</option><option value="plumette">Plumette</option>
+            </optgroup>
+          </select>
+        </label>
+      </div>
+      <button id="load-demo" type="button" class="sign-in-submit">Continue to dashboard</button>
+      <p class="sign-in-note">Demo accounts are fictional and this sign-in is for training only. It does not verify passwords or authenticate real staff. Live users must authenticate through the hospital's authorized EHR SMART single sign-on. Training assignments are saved in this browser only.</p>
     </section>
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Select from the expanded character list to explore synthetic patient charts. Ariel includes deliberately missing and out-of-order times for alert practice. Demo data never changes an EHR chart.</p>
@@ -293,7 +305,7 @@
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients to providers</h3><p class="muted">Choose a provider, select one or more synthetic patients, and save. Assignments are stored in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save patient assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>\n          <div id="dashboard-summary" class="dashboard-summary"></div>
-          <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download monthly report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
           <p id="dashboard-footnote" class="muted">All charts available to this SMART launch are included in the billing handoff export, including charts with documentation issues. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
@@ -331,6 +343,8 @@
     var dashboardMode = "provider";
     var activeProviderResource = null;
     var activeProviderDemoId = null;
+    var activeNurseDemoId = null;
+    var activeDemoRole = "provider";
     var syntheticWorkspace = false;
     var demoProviderIds = ["mark-greene","john-carter","kerry-weaver","peter-benton","meredith-grey","miranda-bailey","derek-shepherd","cristina-yang"];
     var demoAssignmentStorageKey = "or-pacu-demo-provider-assignments-v1";
@@ -349,6 +363,8 @@
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
+    document.getElementById("demo-role").addEventListener("change", updateSignInRole);
+    updateSignInRole();
     document.getElementById("entry-dashboard").addEventListener("click", function(){ loadSyntheticExample(); openDashboard(); });
     document.getElementById("run-daily-report").addEventListener("click", loadDailyReport);
     document.getElementById("download-daily-report").addEventListener("click", downloadDailyReport);
@@ -447,7 +463,18 @@
       if(group.children.length) select.appendChild(group);
     })();
 
+    function updateSignInRole() {
+      var role = document.getElementById("demo-role").value;
+      document.getElementById("provider-login-wrap").hidden = role !== "provider";
+      document.getElementById("rn-login-wrap").hidden = role !== "rn";
+      document.getElementById("load-demo").textContent = role === "rn" ? "Continue to RN dashboard" : "Continue to provider dashboard";
+    }
+
     function loadSyntheticExample() {
+      activeDemoRole = document.getElementById("demo-role").value;
+      activeProviderDemoId = activeDemoRole === "provider" ? document.getElementById("demo-provider").value : null;
+      activeNurseDemoId = activeDemoRole === "rn" ? document.getElementById("demo-rn").value : null;
+      dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
       var scenario = window.SYNTHEA_DEMO_CASES[document.getElementById("demo-character").value] || window.SYNTHEA_DEMO_CASES.ariel;
       var patient = scenario.patient;
       var careTeam = {
@@ -466,8 +493,7 @@
         "derek-shepherd": {name:"Dr. Derek Shepherd", specialty:"Neurosurgery"},
         "cristina-yang": {name:"Dr. Cristina Yang", specialty:"Cardiothoracic Surgery"}
       };
-      var demoProviderId = document.getElementById("demo-provider").value;
-      activeProviderDemoId = demoProviderId;
+      var demoProviderId = activeProviderDemoId || "mark-greene";
       var demoProvider = demoProviders[demoProviderId] || demoProviders["mark-greene"];
       var provider = { resourceType:"Practitioner", id:"demo-practitioner-"+demoProviderId, active:true, name:[{use:"official",text:demoProvider.name}], qualification:[{code:{text:demoProvider.specialty}}] };
       var resources = [scenario.procedure].concat(scenario.observations);
@@ -497,6 +523,7 @@
         applySyntheticTrainingErrors(events,scenario.key);
       }
       showRecord(patient, events, provider, true);
+      openDashboard();
     }
 
     function renderEvents(events) {
@@ -1224,6 +1251,8 @@
       // The charge nurse census must account for every patient returned to this SMART session.
       // Date-specific filtering belongs in the separate daily report, not the area census.
       var charts = dashboardMode === "provider" ? dashboardCharts.filter(chartAssignedToActiveProvider) : dashboardCharts.slice();
+      document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",dashboardMode === "rn");
+      document.getElementById("assigned-provider-heading").hidden = dashboardMode !== "rn";
       var assignmentPanel = document.getElementById("provider-assignment-panel");
       assignmentPanel.hidden = !syntheticWorkspace || dashboardMode !== "provider";
       if (!assignmentPanel.hidden) populateAssignmentPatients();
@@ -1231,16 +1260,16 @@
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
       var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
-      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "Provider chart review" : "Charge nurse area census";
+      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "My assigned patients" : dashboardMode==="rn" ? "RN all-patient overview" : "Charge nurse area census";
       document.getElementById("dashboard-pacu-report").hidden = dashboardMode!=="charge";
       // Keep the charge nurse census focused on its patient rows and actionable alerts.
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patient chart(s) assigned to " + (activeProviderResource ? formatProvider(activeProviderResource) : "the signed-in provider") : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patient chart(s) assigned to " + (activeProviderResource ? formatProvider(activeProviderResource) : "the signed-in provider") : dashboardMode==="rn" ? charts.length + " patient chart(s) across the area · signed in as " + demoNurseNames[activeNurseDemoId] : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
       var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
-      chargeAlert.hidden = dashboardMode !== "charge" || chartsNeedingAttention.length === 0;
+      chargeAlert.hidden = (dashboardMode !== "charge" && dashboardMode !== "rn") || chartsNeedingAttention.length === 0;
       var missingCount = charts.filter(function(chart){return chart.missing > 0;}).length;
       var orderCount = charts.filter(function(chart){return chart.badInterval || chart.outOfOrder;}).length;
       var shortStayCount = charts.filter(function(chart){return chart.shortPacuStayAlert;}).length;
@@ -1250,7 +1279,7 @@
       if (missingCount) alertParts.push(missingCount + " missing times");
       if (shortStayCount) alertParts.push(shortStayCount + " PACU intervals under 30 min");
       if (delayCount) alertParts.push(delayCount + " PACU delays over 30 min");
-      chargeAlert.textContent = dashboardMode === "charge" && chartsNeedingAttention.length ?
+      chargeAlert.textContent = (dashboardMode === "charge" || dashboardMode === "rn") && chartsNeedingAttention.length ?
         chartsNeedingAttention.length + " chart(s) need review · " + alertParts.join(" · ") + ". See patient rows below." : "";
       document.getElementById("dashboard-summary").innerHTML =
         '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Charts in view</span></div>'+
