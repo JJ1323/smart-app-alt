@@ -1223,7 +1223,10 @@
       var selectedDate = document.getElementById("dashboard-date").value || document.getElementById("report-date").value;
       // The charge nurse census must account for every patient returned to this SMART session.
       // Date-specific filtering belongs in the separate daily report, not the area census.
-      var charts = dashboardCharts.slice();
+      var charts = dashboardMode === "provider" ? dashboardCharts.filter(chartAssignedToActiveProvider) : dashboardCharts.slice();
+      var assignmentPanel = document.getElementById("provider-assignment-panel");
+      assignmentPanel.hidden = !syntheticWorkspace || dashboardMode !== "provider";
+      if (!assignmentPanel.hidden) populateAssignmentPatients();
       var complete = charts.filter(function(c){return c.complete;}).length;
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
@@ -1234,7 +1237,7 @@
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " accessible patient chart(s) · provider review" : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patient chart(s) assigned to " + (activeProviderResource ? formatProvider(activeProviderResource) : "the signed-in provider") : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
       var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
       chargeAlert.hidden = dashboardMode !== "charge" || chartsNeedingAttention.length === 0;
