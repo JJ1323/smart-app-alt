@@ -283,7 +283,7 @@
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Select from the expanded character list to explore synthetic patient charts. Ariel includes deliberately missing and out-of-order times for alert practice. Demo data never changes an EHR chart.</p>
       <section class="card" aria-labelledby="daily-report-title">
-        <div class="toolbar"><div><h2 id="daily-report-title">Daily PACU report</h2><p class="muted">Choose an operation date to review the required room and PACU transition times.</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="report-date">Operation date <input id="report-date" type="date"></label><button id="run-daily-report" type="button">Pull report</button><button id="download-daily-report" type="button" disabled>Download CSV</button></div></div>
+        <div class="toolbar"><div><h2 id="daily-report-title">Monthly PACU report</h2><p class="muted">Choose a month to review every accessible patient and the required room and PACU transition times.</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Pull month</button><button id="download-daily-report" type="button" disabled>Download CSV</button></div></div>
         <p id="report-status" class="muted" aria-live="polite">Choose a date and pull the report.</p>
         <div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="daily-report-rows"></tbody></table></div>
       </section>
@@ -293,7 +293,7 @@
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>\n          <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
-          <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected day</h3><p id="dashboard-report-status" class="muted">Daily PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download daily report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
+          <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download daily report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
           <p id="dashboard-footnote" class="muted">All charts available to this SMART launch are included in the billing handoff export, including charts with documentation issues. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
       </section>
@@ -321,6 +321,7 @@
     <p id="error" class="error" hidden role="alert"></p>
   </main>
   <script src="./synthea-demo-data.js"></script>
+  <script src="./december-2026-demo-data.js"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var isSmartLaunch = params.has("code") || params.has("error") || params.has("state") || params.has("iss") || params.has("launch");
@@ -422,6 +423,19 @@
     }
 
     var activePatientSnapshot = null;
+
+    // Add one selectable fictional case for each day in December 2026.
+    (function addDecemberDemoOptions(){
+      var select=document.getElementById("demo-character");
+      var group=document.createElement("optgroup"); group.label="December 2026 · 31 synthetic daily cases";
+      (window.DECEMBER_2026_DEMO_CASE_KEYS||[]).forEach(function(key){
+        var scenario=window.SYNTHEA_DEMO_CASES[key];
+        var option=document.createElement("option"); option.value=key;
+        option.textContent="Dec "+key.slice(-2)+" — "+scenario.alias;
+        group.appendChild(option);
+      });
+      if(group.children.length) select.appendChild(group);
+    })();
 
     function loadSyntheticExample() {
       var scenario = window.SYNTHEA_DEMO_CASES[document.getElementById("demo-character").value] || window.SYNTHEA_DEMO_CASES.ariel;
@@ -891,6 +905,14 @@
       var pacuIn=eventFor("In PACU");
       var criteria=eventFor("D/C Criteria Met-PACU/Higher Level of Care");
       var pacuEnd=eventFor("PACU End");
+      if (caseKey.indexOf("december-2026-")===0) {
+        var day=Number(caseKey.slice(-2));
+        if (day % 6 === 1) removeTime("Patient OUT of Room");
+        else if (day % 6 === 2) removeTime("D/C Criteria Met-PACU/Higher Level of Care");
+        else if (day % 6 === 4 && criteria && !Number.isNaN(criteria.time)) setTime("PACU End",criteria.time-10*60*1000);
+        else if (day % 6 === 5 && criteria && !Number.isNaN(criteria.time)) setTime("PACU End",criteria.time+50*60*1000);
+        return events;
+      }
       switch(caseKey) {
         case "eric":
           removeTime("Patient OUT of Room");
@@ -944,7 +966,7 @@
       statuses.forEach(function(status){status.textContent="Loading charts available to this session…";});
       reportSources().then(function(charts) {
         dailyReportRows=charts.map(function(chart) {
-          if(chartOperationDate(chart)!==selectedDate)return null;
+          if(chartOperationDate(chart).slice(0,7)!==selectedDate)return null;
           var eventsByLabel={};
           reportRequiredMilestones.forEach(function(label){eventsByLabel[label]=reportEvent(chart.events,label);});
           var nurses=[];
@@ -988,7 +1010,7 @@
       var rows=[["Timeline status","Nurse name","Patient name","MRN","Out of room time","In PACU time","DC met time","Out of PACU time"]].concat(dailyReportRows.map(function(row){return [row.status,row.nurse,row.patient,row.mrn,row.outRoom,row.inPacu,row.dcMet,row.outPacu];}));
       var csv=rows.map(function(row){return row.map(function(value){var text=String(value==null?"":value);if(/^[=+@\\-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
       var url=URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF),csv],{type:"text/csv;charset=utf-8;"}));
-      var link=document.createElement("a");link.href=url;link.download="daily-pacu-report-"+document.getElementById("report-date").value+".csv";
+      var link=document.createElement("a");link.href=url;link.download="monthly-pacu-report-"+document.getElementById("report-date").value+".csv";
       document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
     }
 
@@ -1187,7 +1209,7 @@
     function performerText(resource) { var list=resource.performer||resource.performerRole||[]; if (!Array.isArray(list)) list=[list]; var p=list[0]; return p ? ((p.actor&&p.actor.display)||p.actorDisplay||p.display||(p.function&&codeText(p.function))||"") : ""; }
     function formatProvider(resource) { var type=resource.resourceType; if (type==="Practitioner") { var qualifications=(resource.qualification||[]).map(function(q){return codeText(q.code);}).filter(Boolean); return [formatName(resource)].concat(qualifications).join(" · "); } if (type==="PractitionerRole") return [resource.code&&codeText(resource.code[0]),resource.practitioner&&resource.practitioner.display,resource.organization&&resource.organization.display].filter(Boolean).join(" · ")||"Practitioner role"; return resource.name||type||"Provider"; }
     function formatName(resource) { var names=resource.name||[]; if (!Array.isArray(names)) names=[names]; var n=names.filter(function(x){return x.use==="official";})[0]||names[0]; if (!n) return "Name not recorded"; if (n.text) return n.text; return ((n.given||[]).join(" ")+" "+(n.family||"")).trim()||"Name not recorded"; }
-    function formatDate(value) { var date=new Date(value); return Number.isNaN(date.getTime())?"Unrecognized time":new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"medium"}).format(date); }
+    function formatDate(value) { var date=new Date(value); return Number.isNaN(date.getTime())?"Unrecognized time":new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date); }
     function showError(error) { var node=document.getElementById("error"); node.hidden=false; node.textContent=(error&&error.message)||String(error); }
   </script>
 </body>
