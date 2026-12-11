@@ -10,6 +10,7 @@ A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, ane
 | `health.html` | Static hosting smoke check. |
 | `synthea-demo-data.js` | Synthetic Patient, Procedure, and perioperative event examples. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
+| `docs/SMART-APP-REGISTRATION.md` | SMART on FHIR scopes, EHR registration checklist, and access limitations. |
 
 ## Launch and publish
 
