@@ -1142,6 +1142,73 @@
       return valid.length ? valid[0].time : null;
     }
 
+    function readDemoAssignments() {
+      try {
+        var stored = JSON.parse(localStorage.getItem(demoAssignmentStorageKey) || "null");
+        if (stored && typeof stored === "object") return stored;
+      } catch (error) {}
+      var defaults = {};
+      Object.keys(window.SYNTHEA_DEMO_CASES || {}).forEach(function(key,index) {
+        var scenario = window.SYNTHEA_DEMO_CASES[key];
+        defaults[scenario.patient.id] = demoProviderIds[index % demoProviderIds.length];
+      });
+      return defaults;
+    }
+
+    function populateAssignmentPatients() {
+      var select = document.getElementById("assignment-patients");
+      if (!select) return;
+      select.textContent = "";
+      dashboardCharts.forEach(function(chart) {
+        var option = document.createElement("option");
+        option.value = chart.id;
+        option.textContent = chart.name + " · " + (chart.operationDate || "Date not recorded");
+        select.appendChild(option);
+      });
+    }
+
+    function saveDemoAssignments() {
+      if (!syntheticWorkspace) return;
+      var providerId = document.getElementById("assignment-provider").value;
+      var select = document.getElementById("assignment-patients");
+      var chosen = Array.from(select.selectedOptions).map(function(option){return option.value;});
+      if (!chosen.length) { document.getElementById("assignment-status").textContent = "Select at least one patient to assign."; return; }
+      var assignments = readDemoAssignments();
+      chosen.forEach(function(patientId){assignments[patientId]=providerId;});
+      try {
+        localStorage.setItem(demoAssignmentStorageKey,JSON.stringify(assignments));
+        document.getElementById("assignment-status").textContent = chosen.length + " patient(s) assigned to " + document.getElementById("assignment-provider").selectedOptions[0].textContent + ".";
+        renderDashboard();
+      } catch (error) { document.getElementById("assignment-status").textContent = "Could not save assignments in this browser."; }
+    }
+
+    function providerReferenceSet(provider) {
+      var refs = [];
+      if (!provider) return refs;
+      if (provider.id) refs.push(provider.resourceType + "/" + provider.id);
+      if (provider.resourceType === "PractitionerRole" && provider.practitioner && provider.practitioner.reference) refs.push(provider.practitioner.reference);
+      return refs;
+    }
+
+    function chartAssignedToActiveProvider(chart) {
+      if (syntheticWorkspace && activeProviderDemoId) return readDemoAssignments()[chart.id] === activeProviderDemoId;
+      var refs = providerReferenceSet(activeProviderResource);
+      if (!refs.length) return false;
+      function matches(reference) { return !!reference && refs.indexOf(reference) >= 0; }
+      var encounters = chart.encounters || [];
+      for (var i=0;i<encounters.length;i++) {
+        var encounter = encounters[i];
+        var participants = (encounter.participant || []).map(function(item){return item.individual && item.individual.reference;});
+        var careTeam = (encounter.careTeam || []).reduce(function(all,team){return all.concat((team.participant||[]).map(function(item){return item.member && item.member.reference;}));},[]);
+        if (participants.concat(careTeam).some(matches)) return true;
+      }
+      return (chart.events || []).some(function(event) {
+        var performers = event.resource && event.resource.performer || [];
+        if (!Array.isArray(performers)) performers = [performers];
+        return performers.some(function(item){return matches(item.actor && item.actor.reference);});
+      }) || ((chart.patient && chart.patient.generalPractitioner) || []).some(function(item){return matches(item.reference);});
+    }
+
     function setDashboardMode(mode) {
       dashboardMode = mode;
       document.getElementById("provider-view").setAttribute("aria-pressed", mode==="provider" ? "true":"false");
