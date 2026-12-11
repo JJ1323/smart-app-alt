@@ -348,8 +348,8 @@
     document.getElementById("download-dashboard-report").addEventListener("click", downloadDailyReport);
     document.getElementById("report-date").value = localDateValue(new Date());
     document.getElementById("dashboard-date").value = document.getElementById("report-date").value;
-    document.getElementById("report-date").addEventListener("change", function(){document.getElementById("dashboard-date").value=this.value;if(dashboardMode==="charge")loadDailyReport();});
-    document.getElementById("dashboard-date").addEventListener("change", function(){document.getElementById("report-date").value=this.value;renderDashboard();if(dashboardMode==="charge")loadDailyReport();});
+    document.getElementById("report-date").addEventListener("change", function(){if(dashboardMode==="charge")loadDailyReport();});
+    document.getElementById("dashboard-date").addEventListener("change", function(){renderDashboard();});
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
 
     function loadRecord(client) {
@@ -717,7 +717,7 @@
 
     function openDashboard() {
       document.getElementById("dashboard-modal").hidden = false;
-      document.getElementById("dashboard-date").value = document.getElementById("report-date").value || localDateValue(new Date());
+      document.getElementById("dashboard-date").value = localDateValue(new Date());
       loadDashboardData(true);
       if (dashboardMode==="charge") loadDailyReport();
       if (dashboardRefreshTimer) clearInterval(dashboardRefreshTimer);
