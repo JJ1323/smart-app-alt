@@ -284,7 +284,7 @@
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Select from the expanded character list to explore synthetic patient charts. Ariel includes deliberately missing and out-of-order times for alert practice. Demo data never changes an EHR chart.</p>
       <section class="card" aria-labelledby="daily-report-title">
         <div class="toolbar"><div><h2 id="daily-report-title">Monthly PACU report</h2><p class="muted">Choose a month to review every accessible patient and the required room and PACU transition times.</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Pull month</button><button id="download-daily-report" type="button" disabled>Download CSV</button></div></div>
-        <p id="report-status" class="muted" aria-live="polite">Choose a date and pull the report.</p>
+        <p id="report-status" class="muted" aria-live="polite">Choose a month and pull the report.</p>
         <div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="daily-report-rows"></tbody></table></div>
       </section>
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
@@ -293,7 +293,7 @@
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>\n          <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Chart completion</th><th>Timeline</th><th>PACU delay</th><th>Action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
-          <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download daily report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
+          <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download monthly report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
           <p id="dashboard-footnote" class="muted">All charts available to this SMART launch are included in the billing handoff export, including charts with documentation issues. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
       </section>
@@ -962,7 +962,7 @@
       bodies.forEach(function(body){body.textContent="";});
       dailyReportRows=[];
       [document.getElementById("download-daily-report"),document.getElementById("download-dashboard-report")].forEach(function(button){button.disabled=true;});
-      if(!selectedDate){statuses.forEach(function(status){status.textContent="Choose an operation date first.";});return;}
+      if(!selectedDate){statuses.forEach(function(status){status.textContent="Choose an operation month first.";});return;}
       statuses.forEach(function(status){status.textContent="Loading charts available to this session…";});
       reportSources().then(function(charts) {
         dailyReportRows=charts.map(function(chart) {
