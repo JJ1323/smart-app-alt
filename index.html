@@ -217,6 +217,9 @@
     tbody tr:hover { filter:brightness(.985); }
     .kind,.required-badge { background:#f1e8f0; color:#6c4c69; }
     .status-chip { font-size:.76rem; letter-spacing:.01em; }
+    .open-patient-chart { white-space:nowrap; color:#fff; background:linear-gradient(135deg,#76556f,#55405a); border-color:#76556f; }
+    #back-to-census { margin-bottom:14px; }
+    #chart-review-context { font-size:.88rem; }
     .status-chip.good { background:#e4f1e9; color:#28664c; }
     .status-chip.warning { background:#f7edda; color:#88632d; }
     .status-chip.overdue { background:#f7e2e7; color:#9f3d52; }
@@ -407,12 +410,13 @@
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
           <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or MRN" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
-          <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th id="assigned-rn-heading" hidden>Assigned RN(s)</th><th>Chart completion</th><th>Compliance status</th><th>PACU timing</th><th>Next action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th id="assigned-rn-heading" hidden>Assigned RN(s)</th><th>Chart completion</th><th>Compliance status</th><th>PACU timing</th><th>Next action</th><th>Patient chart</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download monthly report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
           <p id="dashboard-footnote" class="muted">All charts available to this SMART launch are included in the billing handoff export, including charts with documentation issues. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
       </section>
-      <section class="card">
+      <section class="card" id="patient-chart-summary">
+        <div class="toolbar"><button id="back-to-census" type="button">← Back to dashboard</button><span class="muted" id="chart-review-context">Patient chart review</span></div>
         <div class="patient-row"><div><h2>Patient chart</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Chart resources</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
         <div class="provider"><strong>Reviewing clinician:</strong> <span id="provider-name">SMART clinician context unavailable</span></div>
         <div id="nurse-alert" class="nurse-alert" hidden role="alert" aria-live="assertive"></div>
@@ -461,6 +465,7 @@
     document.getElementById("open-dashboard").addEventListener("click", openDashboard);
     var dashboardRefreshTimer = null;
     document.getElementById("close-dashboard").addEventListener("click", closeDashboard);
+    document.getElementById("back-to-census").addEventListener("click", returnToDashboard);
     document.getElementById("refresh-dashboard").addEventListener("click", function(){ loadDashboardData(true); });
     document.getElementById("export-billing").addEventListener("click", exportBillingSpreadsheet);
     document.getElementById("save-assignments").addEventListener("click", saveDemoAssignments);
@@ -575,6 +580,7 @@
     }
 
     function loadSyntheticExample() {
+      showPatientChart(true);
       activeDemoRole = document.getElementById("demo-role").value;
       activeProviderDemoId = activeDemoRole === "provider" ? document.getElementById("demo-provider").value : null;
       activeNurseDemoId = activeDemoRole === "rn" ? document.getElementById("demo-rn").value : null;
@@ -858,6 +864,9 @@
 
 
     function openDashboard() {
+      showPatientChart(false);
+      document.getElementById("provider-entry").hidden = true;
+      document.getElementById("app").hidden = false;
       document.getElementById("dashboard-modal").hidden = false;
       document.getElementById("dashboard-date").value = localDateValue(new Date());
       loadDashboardData(true);
@@ -871,6 +880,54 @@
     function closeDashboard() {
       document.getElementById("dashboard-modal").hidden = true;
       if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
+      // Closing the dashboard returns to the app's home/sign-in screen, never to
+      // whichever patient (including the Ariel training example) was last reviewed.
+      showPatientChart(false);
+      document.getElementById("app").hidden = true;
+      document.getElementById("provider-entry").hidden = false;
+      document.getElementById("error").hidden = true;
+    }
+
+    function showPatientChart(show) {
+      ["patient-chart-summary","patient-workflow-card","patient-status-card","patient-events-card","patient-review-card"].forEach(function(id) {
+        var node=document.getElementById(id); if(node) node.hidden=!show;
+      });
+    }
+
+    function returnToDashboard() {
+      showPatientChart(false);
+      document.getElementById("dashboard-modal").hidden=false;
+      loadDashboardData(false);
+      if (dashboardRefreshTimer) clearInterval(dashboardRefreshTimer);
+      dashboardRefreshTimer=setInterval(function(){
+        if(!document.getElementById("dashboard-modal").hidden) loadDashboardData(false);
+      },60000);
+    }
+
+    function openPatientChart(chart) {
+      if(!chart || !chart.patient) return;
+      document.getElementById("dashboard-modal").hidden=true;
+      if(dashboardRefreshTimer){clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
+      showPatientChart(true);
+      document.getElementById("chart-review-context").textContent="Reviewing "+chart.name+" · MRN "+getMRN(chart.patient);
+      var patient=chart.patient;
+      var events=(chart.events||[]).slice();
+      if(clientContext) {
+        Promise.all([
+          clientContext.request("Patient/"+encodeURIComponent(patient.id)).catch(function(){return patient;}),
+          search(clientContext,"Procedure",patient.id),
+          search(clientContext,"Observation",patient.id)
+        ]).then(function(result){
+          var currentEvents=result[1].map(function(resource){return eventFromResource("Procedure",resource);})
+            .concat(result[2].map(function(resource){return eventFromResource("Observation",resource);}));
+          showRecord(result[0]||patient,currentEvents,activeProviderResource,false);
+          document.getElementById("chart-review-context").textContent="Reviewing "+chart.name+" · MRN "+getMRN(result[0]||patient);
+          showPatientChart(true);
+        }).catch(function(error){showError(error);});
+      } else {
+        showRecord(patient,events,activePatientSnapshot&&activePatientSnapshot.provider,true);
+        showPatientChart(true);
+      }
     }
 
     function loadDashboardData(showLoading) {
@@ -1443,7 +1500,7 @@
       if (dashboardMode === "provider" && charts.length === 0) {
         var emptyRow=document.createElement("tr");
         var emptyCell=document.createElement("td");
-        emptyCell.colSpan=dashboardMode === "provider" ? 5 : 8;
+        emptyCell.colSpan=dashboardMode === "provider" ? 6 : 9;
         emptyCell.textContent=syntheticWorkspace ? "No patients are assigned to this training provider. Use Assign training patients to providers above." : "No patient charts with a matching provider assignment were returned by this EHR session. Confirm Encounter participants, care-team references, Procedure performers, and your EHR access.";
         emptyRow.appendChild(emptyCell);
         rows.appendChild(emptyRow);
@@ -1496,7 +1553,13 @@
         } else if(chart.shortPacuStayAlert) action.textContent="Review PACU interval under 30 minutes";
         else if(chart.missing) action.textContent=chart.missing+" required PACU time(s) missing — review chart";
         else action.textContent=chart.complete ? "No action" : "Review chart";
-        tr.append(comp,timeline,delay,action); rows.appendChild(tr);
+        tr.append(comp,timeline,delay,action);
+        var openCell=document.createElement("td");
+        var openButton=document.createElement("button");
+        openButton.type="button";openButton.className="open-patient-chart";openButton.textContent="Review / Open chart";
+        openButton.setAttribute("aria-label","Review and open chart for "+chart.name);
+        openButton.addEventListener("click",function(){openPatientChart(chart);});
+        openCell.appendChild(openButton);tr.appendChild(openCell);rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
         "Charge nurse area census lists every patient chart returned to this SMART session, regardless of procedure date. Active Encounter and accessible Patient results are combined; patients outside your EHR permissions or not returned by the FHIR server cannot be displayed. Use the separate daily report for date-specific reporting. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." :
