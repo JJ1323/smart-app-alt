@@ -367,7 +367,7 @@
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
     document.getElementById("demo-role").addEventListener("change", updateSignInRole);
     updateSignInRole();
-    document.getElementById("entry-dashboard").addEventListener("click", function(){ loadSyntheticExample(); openDashboard(); });
+
     document.getElementById("run-daily-report").addEventListener("click", loadDailyReport);
     document.getElementById("download-daily-report").addEventListener("click", downloadDailyReport);
     document.getElementById("download-dashboard-report").addEventListener("click", downloadDailyReport);
@@ -1255,6 +1255,8 @@
       var charts = dashboardMode === "provider" ? dashboardCharts.filter(chartAssignedToActiveProvider) : dashboardCharts.slice();
       document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",dashboardMode === "rn");
       document.getElementById("assigned-provider-heading").hidden = dashboardMode !== "rn";
+      document.getElementById("charge-view").hidden = syntheticWorkspace && dashboardMode !== "charge";
+      document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "rn";
       var assignmentPanel = document.getElementById("provider-assignment-panel");
       assignmentPanel.hidden = !syntheticWorkspace || dashboardMode !== "provider";
       if (!assignmentPanel.hidden) populateAssignmentPatients();
