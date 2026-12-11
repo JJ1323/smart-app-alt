@@ -1422,7 +1422,7 @@
         else if(!chart.complete || chart.shortPacuStayAlert || chart.delayAlert) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · MRN "+getMRN(chart.patient);
-        if (dashboardMode === "rn") {
+        if (dashboardMode !== "provider") {
           var roomCell=document.createElement("td");
           roomCell.textContent=[chart.roomNumber,chart.roomName].filter(Boolean).join(" · ") || "Room not recorded";
           var assignedProvider=document.createElement("td");
