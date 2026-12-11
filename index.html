@@ -412,24 +412,7 @@
           }
         };
       </script>
-      <button id="connect-ehr" type="button">Connect to an EHR</button>
-      <div class="sign-in-fields" id="ehr-connect-fields" hidden>
-        <p><strong>Connect using SMART on FHIR (R4)</strong></p>
-        <p class="muted">Use the base FHIR server address, not the authorization/token endpoint. For example: https://ehr.example.org/fhir</p>
-        <p class="muted">Register this exact redirect address with the EHR: <code id="ehr-redirect-display"></code></p>
-        <label for="ehr-issuer">EHR FHIR server URL (issuer)
-          <input id="ehr-issuer" type="url" inputmode="url" placeholder="https://ehr.example.org/fhir" autocomplete="url">
-        </label>
-        <label for="ehr-client-id">Registered application client ID
-          <input id="ehr-client-id" type="text" autocomplete="off" placeholder="Enter the client ID issued by your EHR">
-        </label>
-        <label for="ehr-scopes">Requested SMART permissions (scopes)
-          <input id="ehr-scopes" type="text" value="launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read patient/Encounter.read user/Patient.read user/Procedure.read user/Observation.read user/Encounter.read user/Practitioner.read user/PractitionerRole.read" autocomplete="off">
-        </label>
-        <button id="authorize-ehr" type="button" class="sign-in-submit">Continue with EHR sign-in</button>
-        <p class="sign-in-note">The EHR will handle staff authentication and consent. This app requests read-only FHIR access. Your EHR administrator must register this app's exact redirect URL and approve the requested scopes. EHRs that do not support SMART on FHIR R4 or have not registered this app cannot connect automatically.</p>
-      </div>
-      <p class="sign-in-note">Synthetic training access uses fictional staff and patient records only; it does not authenticate real staff. Use “Connect to an EHR” for an EHR-hosted sign-in. Training assignments are saved in this browser only.</p>
+      <p class="sign-in-note">For live patient data, launch this application from your hospital EHR using its approved SMART on FHIR workflow. The EHR handles staff sign-in and supplies the patient and user context. Your EHR administrator must register and authorize this application. Synthetic training access uses fictional staff and patient records only; it does not authenticate real staff. Training assignments are saved in this browser only.</p>
     </section>
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> Select from the expanded character list to explore synthetic patient charts. Ariel includes deliberately missing and out-of-order times for alert practice. Demo data never changes an EHR chart.</p>
@@ -522,13 +505,6 @@
     // The sign-in button uses a direct inline handler as a fallback so an earlier
     // optional UI listener failure cannot leave the primary training action inert.
     document.getElementById("demo-role").addEventListener("change", updateSignInRole);
-    document.getElementById("connect-ehr").addEventListener("click", function(){
-      var fields=document.getElementById("ehr-connect-fields");
-      fields.hidden=!fields.hidden;
-      document.getElementById("connect-ehr").textContent=fields.hidden?"Connect to an EHR":"Hide EHR connection";
-      document.getElementById("ehr-redirect-display").textContent=location.origin+location.pathname;
-    });
-    document.getElementById("authorize-ehr").addEventListener("click", authorizeEHR);
     updateSignInRole();
 
     document.getElementById("run-daily-report").addEventListener("click", loadDailyReport);
@@ -627,44 +603,6 @@
       });
       if(group.children.length) select.appendChild(group);
     })();
-
-    function authorizeEHR() {
-      if (!window.FHIR || !FHIR.oauth2 || typeof FHIR.oauth2.authorize !== "function") {
-        showError(new Error("The EHR sign-in library is unavailable. Synthetic training sign-in should still work. Check your internet connection and reload the page to retry EHR sign-in."));
-        return;
-      }
-      var issuer=document.getElementById("ehr-issuer").value.trim().replace(/\\/$/,"");
-      var clientId=document.getElementById("ehr-client-id").value.trim();
-      var scopes=document.getElementById("ehr-scopes").value.trim();
-      if(!issuer || !clientId) {
-        showError(new Error("Enter the EHR FHIR server URL and the client ID registered by your EHR administrator."));
-        return;
-      }
-      try {
-        var parsedIssuer=new URL(issuer);
-        if(parsedIssuer.protocol!=="https:" && parsedIssuer.hostname!=="localhost") throw new Error("For security, the EHR FHIR server must use HTTPS.");
-        if(!/^https?:$/.test(parsedIssuer.protocol)) throw new Error("Enter a valid HTTPS FHIR server URL.");
-      } catch(error) { showError(error); return; }
-      if(!scopes) { showError(new Error("Enter the SMART permissions approved by your EHR administrator.")); return; }
-      var redirectUri=location.origin+location.pathname;
-      var button=document.getElementById("authorize-ehr");
-      button.disabled=true; button.textContent="Connecting to EHR…";
-      try {
-        FHIR.oauth2.authorize({
-          iss:issuer,
-          clientId:clientId,
-          scope:scopes,
-          redirectUri:redirectUri,
-          pkceMode:"ifSupported"
-        }).catch(function(error){
-          button.disabled=false; button.textContent="Continue with EHR sign-in";
-          showError(new Error("EHR authorization could not start: "+(error && error.message ? error.message : String(error))+". Confirm the FHIR server URL, client ID, redirect URL, and approved SMART scopes with your EHR administrator."));
-        });
-      } catch(error) {
-        button.disabled=false; button.textContent="Continue with EHR sign-in";
-        showError(new Error("EHR authorization could not start: "+(error.message || String(error))));
-      }
-    }
 
     function updateSignInRole() {
       var role = document.getElementById("demo-role").value;
