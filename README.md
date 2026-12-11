@@ -1,6 +1,6 @@
 # OR/PACU Dashboard
 
-A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, anesthesiology, and PACU staff to review operation event times in an EHR patient chart. Live mode reads Patient, Procedure, Observation, and Encounter resources from the authenticated FHIR server and uses SMART clinician context when available. Searches follow every result page; failed reads are shown as unavailable rather than treated as missing events. Bundled Synthea cases are used only after a staff member explicitly enters the training preview.
+A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, anesthesiology, and PACU staff to review operation event times in an EHR patient chart. Live mode reads Patient, Procedure, Observation, and Encounter resources from the authenticated FHIR server and uses SMART clinician context when available. Searches follow every result page. Bundled Synthea cases are used only after a staff member explicitly enters the training preview.
 
 ## Files
 
