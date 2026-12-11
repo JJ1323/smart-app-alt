@@ -392,7 +392,7 @@
         </label>
         <select id="demo-character" hidden><option value="ariel">Ariel</option></select>
       </div>
-      <button id="load-demo" type="button" class="sign-in-submit">Continue to dashboard</button>
+      <button id="load-demo" type="button" class="sign-in-submit" onclick="loadSyntheticExample()">Continue to dashboard</button>
       <button id="connect-ehr" type="button">Connect to an EHR</button>
       <div class="sign-in-fields" id="ehr-connect-fields" hidden>
         <p><strong>Connect using SMART on FHIR (R4)</strong></p>
@@ -500,7 +500,8 @@
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("unit-view").addEventListener("click", function(){ setDashboardMode("unit"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
-    document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
+    // The sign-in button uses a direct inline handler as a fallback so an earlier
+    // optional UI listener failure cannot leave the primary training action inert.
     document.getElementById("demo-role").addEventListener("change", updateSignInRole);
     document.getElementById("connect-ehr").addEventListener("click", function(){
       var fields=document.getElementById("ehr-connect-fields");
