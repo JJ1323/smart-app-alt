@@ -405,7 +405,7 @@
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
           <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export daily billing spreadsheet</button><button id="close-dashboard" type="button">Close</button></div></div>
-          <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
+          <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients to providers</h3><p class="muted">Choose a provider, select one or more synthetic patients, and save. Assignments are stored in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save patient assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
           <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or MRN" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
@@ -470,6 +470,7 @@
     document.getElementById("export-billing").addEventListener("click", exportBillingSpreadsheet);
     document.getElementById("save-assignments").addEventListener("click", saveDemoAssignments);
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
+    document.getElementById("unit-view").addEventListener("click", function(){ setDashboardMode("unit"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
     document.getElementById("demo-role").addEventListener("change", updateSignInRole);
@@ -1414,7 +1415,7 @@
     }
 
     function chartAssignedToActiveProvider(chart) {
-      if (syntheticWorkspace && activeProviderDemoId) return readDemoAssignments()[chart.id] === activeProviderDemoId;
+      if (syntheticWorkspace && activeProviderDemoId) return (readDemoAssignments()[chart.id] || demoProviderIds[Object.keys(window.SYNTHEA_DEMO_CASES||{}).indexOf(chart.id)%demoProviderIds.length]) === activeProviderDemoId || chart.assignedProvider === demoProviderNames[activeProviderDemoId];
       var refs = providerReferenceSet(activeProviderResource);
       if (!refs.length) return false;
       function matches(reference) { return !!reference && refs.indexOf(reference) >= 0; }
@@ -1435,6 +1436,7 @@
     function setDashboardMode(mode) {
       dashboardMode = mode;
       document.getElementById("provider-view").setAttribute("aria-pressed", mode==="provider" ? "true":"false");
+      document.getElementById("unit-view").setAttribute("aria-pressed", mode==="unit" ? "true":"false");
       document.getElementById("charge-view").setAttribute("aria-pressed", mode==="charge" ? "true":"false");
       renderDashboard();
       if (mode==="charge") loadDailyReport();
@@ -1462,6 +1464,7 @@
       document.getElementById("assigned-rn-heading").hidden = dashboardMode === "provider";
       document.getElementById("room-heading").hidden = dashboardMode === "provider";
       document.getElementById("charge-view").hidden = syntheticWorkspace && dashboardMode !== "charge";
+      document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "rn";
       document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "rn";
       var assignmentPanel = document.getElementById("provider-assignment-panel");
       assignmentPanel.hidden = !syntheticWorkspace || dashboardMode !== "provider";
@@ -1470,16 +1473,16 @@
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
       var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
-      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "My assigned patients" : dashboardMode==="rn" ? "RN all-patient overview" : "Charge nurse area census";
+      document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "My assigned patients" : dashboardMode==="unit" ? "All patients assigned to the unit" : dashboardMode==="rn" ? "RN all-patient overview" : "Charge nurse area census";
       document.getElementById("dashboard-pacu-report").hidden = dashboardMode!=="charge";
       // Keep the charge nurse census focused on its patient rows and actionable alerts.
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patient chart(s) assigned to " + (activeProviderResource ? formatProvider(activeProviderResource) : "the signed-in provider") : dashboardMode==="rn" ? charts.length + " patient chart(s) across the area · signed in as " + demoNurseNames[activeNurseDemoId] : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patient chart(s) assigned to " + (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider")) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patient chart(s) across the area · signed in as " + demoNurseNames[activeNurseDemoId] : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
       var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
-      chargeAlert.hidden = (dashboardMode !== "charge" && dashboardMode !== "rn") || chartsNeedingAttention.length === 0;
+      chargeAlert.hidden = (dashboardMode !== "charge" && dashboardMode !== "rn" && dashboardMode !== "unit") || chartsNeedingAttention.length === 0;
       var missingCount = charts.filter(function(chart){return chart.missing > 0;}).length;
       var orderCount = charts.filter(function(chart){return chart.badInterval || chart.outOfOrder;}).length;
       var shortStayCount = charts.filter(function(chart){return chart.shortPacuStayAlert;}).length;
@@ -1489,7 +1492,7 @@
       if (missingCount) alertParts.push(missingCount + " missing times");
       if (shortStayCount) alertParts.push(shortStayCount + " PACU intervals under 30 min");
       if (delayCount) alertParts.push(delayCount + " PACU delays over 30 min");
-      chargeAlert.textContent = (dashboardMode === "charge" || dashboardMode === "rn") && chartsNeedingAttention.length ?
+      chargeAlert.textContent = (dashboardMode === "charge" || dashboardMode === "rn" || dashboardMode === "unit") && chartsNeedingAttention.length ?
         chartsNeedingAttention.length + " chart(s) need review · " + alertParts.join(" · ") + ". See patient rows below." : "";
       document.getElementById("dashboard-summary").innerHTML =
         '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Charts in view</span></div>'+
@@ -1562,7 +1565,8 @@
         openCell.appendChild(openButton);tr.appendChild(openCell);rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (dashboardMode==="charge" ?
-        "Charge nurse area census lists every patient chart returned to this SMART session, regardless of procedure date. Active Encounter and accessible Patient results are combined; patients outside your EHR permissions or not returned by the FHIR server cannot be displayed. Use the separate daily report for date-specific reporting. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." :
+        "Charge nurse area census lists every patient chart returned to this SMART session, regardless of procedure date. Active Encounter and accessible Patient results are combined; patients outside your EHR permissions or not returned by the FHIR server cannot be displayed. Use the separate daily report for date-specific reporting. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." : dashboardMode==="unit" ?
+        "Unit-wide view includes all patient charts returned by the current EHR session, across providers. Patient access remains limited by the signed-in user’s EHR permissions and available FHIR scopes." :
         "Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
     }
     function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
