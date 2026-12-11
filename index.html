@@ -329,6 +329,11 @@
     var clientContext;
     var dashboardCharts = [];
     var dashboardMode = "provider";
+    var activeProviderResource = null;
+    var activeProviderDemoId = null;
+    var syntheticWorkspace = false;
+    var demoProviderIds = ["mark-greene","john-carter","kerry-weaver","peter-benton","meredith-grey","miranda-bailey","derek-shepherd","cristina-yang"];
+    var demoAssignmentStorageKey = "or-pacu-demo-provider-assignments-v1";
     FHIR.oauth2.ready().then(function (client) {
       clientContext = client;
       return loadRecord(client);
@@ -340,6 +345,7 @@
     document.getElementById("close-dashboard").addEventListener("click", closeDashboard);
     document.getElementById("refresh-dashboard").addEventListener("click", function(){ loadDashboardData(true); });
     document.getElementById("export-billing").addEventListener("click", exportBillingSpreadsheet);
+    document.getElementById("save-assignments").addEventListener("click", saveDemoAssignments);
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
     document.getElementById("load-demo").addEventListener("click", loadSyntheticExample);
@@ -408,7 +414,10 @@
     }
 
     function showRecord(patient, events, provider, synthetic) {
-    document.getElementById("provider-entry").hidden = true;
+      activeProviderResource = provider || null;
+      syntheticWorkspace = !!synthetic;
+      if (!synthetic) activeProviderDemoId = null;
+      document.getElementById("provider-entry").hidden = true;
       document.getElementById("app").hidden = false;
       document.getElementById("demo-note").hidden = !synthetic;
       document.getElementById("patient-name").textContent = formatName(patient);
@@ -458,6 +467,7 @@
         "cristina-yang": {name:"Dr. Cristina Yang", specialty:"Cardiothoracic Surgery"}
       };
       var demoProviderId = document.getElementById("demo-provider").value;
+      activeProviderDemoId = demoProviderId;
       var demoProvider = demoProviders[demoProviderId] || demoProviders["mark-greene"];
       var provider = { resourceType:"Practitioner", id:"demo-practitioner-"+demoProviderId, active:true, name:[{use:"official",text:demoProvider.name}], qualification:[{code:{text:demoProvider.specialty}}] };
       var resources = [scenario.procedure].concat(scenario.observations);
