@@ -326,7 +326,28 @@
       .card { padding:17px; border-radius:10px; }
       .dashboard-panel { border-radius:11px; }
     }
-  </style>
+  
+    /* Hospital-style census board */
+    .census-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0 10px;padding:12px 14px;background:#f4f7fa;border:1px solid #dbe4eb;border-radius:10px}
+    .census-controls label{display:flex;flex-direction:column;gap:5px;font-size:.78rem;font-weight:700;color:#405466;min-width:170px}
+    .census-controls input,.census-controls select{min-height:40px;border:1px solid #c7d3dd;border-radius:7px;padding:8px 10px;background:#fff;color:#172b3a;font:inherit}
+    #census-visible-count{margin-left:auto;font-size:.82rem;padding-bottom:9px}
+    .dashboard-panel .table-wrap{border:1px solid #d9e2e9;border-radius:10px;background:#fff;max-height:62vh;overflow:auto}
+    .dashboard-panel table{border-collapse:separate;border-spacing:0;min-width:1120px;width:100%}
+    .dashboard-panel thead th{position:sticky;top:0;z-index:2;background:#edf3f7;color:#31485a;font-size:.72rem;letter-spacing:.035em;text-transform:uppercase;padding:13px 12px;border-bottom:1px solid #ccd8e1;white-space:nowrap}
+    .dashboard-panel tbody td{padding:13px 12px;border-bottom:1px solid #e6edf2;vertical-align:middle;font-size:.84rem}
+    .dashboard-panel tbody tr:hover{background:#f5f9fc}
+    .dashboard-panel tbody tr.row-good td:first-child{border-left:4px solid #26835d}
+    .dashboard-panel tbody tr.row-warning td:first-child{border-left:4px solid #d49a28}
+    .dashboard-panel tbody tr.row-overdue td:first-child{border-left:4px solid #c64b4b}
+    .dashboard-panel .status-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:6px;font-size:.75rem;font-weight:750;white-space:nowrap}
+    .dashboard-panel .status-chip.good{background:#e4f3eb;color:#17613f}
+    .dashboard-panel .status-chip.warning{background:#fff3d8;color:#805600}
+    .dashboard-panel .status-chip.overdue{background:#fde8e7;color:#922f2c}
+    .dashboard-panel .summary-tile{border:1px solid #dbe4eb;border-radius:9px;box-shadow:none}
+    .dashboard-panel .summary-tile strong{font-size:1.55rem;color:#173b56}
+    @media(max-width:720px){.census-controls{align-items:stretch}.census-controls label{width:100%}#census-visible-count{margin-left:0}.dashboard-panel .table-wrap{max-height:65vh}}
+</style>
 </head>
 <body>
   <header><p class="eyebrow">PERIOPERATIVE SERVICES · SECURE CLINICAL WORKSPACE</p><h1>OR / PACU Operations</h1><p>Patient flow, recovery milestones, and documentation compliance.</p></header>
@@ -384,6 +405,7 @@
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">Provider charts</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients to providers</h3><p class="muted">Choose a provider, select one or more synthetic patients, and save. Assignments are stored in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save patient assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
+          <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or MRN" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th id="assigned-rn-heading" hidden>Assigned RN(s)</th><th>Chart completion</th><th>Compliance status</th><th>PACU timing</th><th>Next action</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download monthly report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
@@ -1368,6 +1390,16 @@
       // The charge nurse census must account for every patient returned to this SMART session.
       // Date-specific filtering belongs in the separate daily report, not the area census.
       var charts = dashboardMode === "provider" ? dashboardCharts.filter(chartAssignedToActiveProvider) : dashboardCharts.slice();
+      var censusQuery = (document.getElementById("census-search") && document.getElementById("census-search").value || "").trim().toLowerCase();
+      var censusFilter = document.getElementById("census-status-filter") && document.getElementById("census-status-filter").value || "all";
+      var visibleCharts = charts.filter(function(chart) {
+        var matchesText = !censusQuery || (chart.name+" "+getMRN(chart.patient)+" "+(chart.roomNumber||"")+" "+(chart.assignedProvider||"")+" "+((chart.assignedRNs||[]).join(" "))).toLowerCase().indexOf(censusQuery)>=0;
+        var needsAttention = chart.missing>0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert;
+        var matchesStatus = censusFilter==="all" || (censusFilter==="attention" && needsAttention) || (censusFilter==="missing" && chart.missing>0) || (censusFilter==="out-of-order" && (chart.badInterval||chart.outOfOrder)) || (censusFilter==="compliant" && chart.complete && !chart.shortPacuStayAlert && !chart.delayAlert);
+        return matchesText && matchesStatus;
+      });
+      var visibleCount = document.getElementById("census-visible-count");
+      if (visibleCount) visibleCount.textContent = "Showing "+visibleCharts.length+" of "+charts.length+" patients";
       document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",dashboardMode === "rn");
       document.getElementById("assigned-provider-heading").hidden = dashboardMode === "provider";
       document.getElementById("assigned-rn-heading").hidden = dashboardMode === "provider";
@@ -1416,7 +1448,7 @@
         emptyRow.appendChild(emptyCell);
         rows.appendChild(emptyRow);
       }
-      charts.forEach(function(chart) {
+      visibleCharts.forEach(function(chart) {
         var tr=document.createElement("tr");
         if(chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
         else if(!chart.complete || chart.shortPacuStayAlert || chart.delayAlert) tr.className="row-warning";
