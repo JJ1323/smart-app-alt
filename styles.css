@@ -93,6 +93,7 @@ h3 { margin: 0; color: #24566b; font-size: .94rem; }
 .sign-in-fields [hidden] { display: none !important; }
 .sign-in-fields select { width: 100%; min-height: 44px; }
 .sign-in-note { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.launch-status { width: fit-content; margin: 20px auto; padding: 14px 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
 .sign-in-submit { width: 100%; min-height: 48px; }
 button, select, input {
   border: 1px solid #cbd9e0;

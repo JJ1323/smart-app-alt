@@ -8,6 +8,7 @@ A clinician-facing SMART on FHIR R4 workspace for procedure teams to review oper
 | --- | --- |
 | `index.html` | EHR SMART redirect target and provider-facing OR/PACU dashboard. |
 | `styles.css` | Responsive visual styles for the dashboard and training workspace. |
+| `smart-config.js` | Public SMART client ID, redirect URI, and requested scopes for EHR launch. |
 | `health.html` | Static hosting smoke check. |
 | `synthea-demo-data.js` | Synthetic Patient, Procedure, and perioperative event examples. |
 | `december-2026-demo-data.js` | 31 fictional daily OR/PACU training cases dated December 1–31, 2026. |
@@ -16,7 +17,7 @@ A clinician-facing SMART on FHIR R4 workspace for procedure teams to review oper
 
 ## Launch and publish
 
-Launch the app from an authorized EHR clinician session with a patient chart in context. The app has no patient sign-in, patient portal, or patient self-service workflow. Configure the EHR app registration for `launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read patient/Encounter.read user/Patient.read user/Procedure.read user/Observation.read user/Encounter.read user/Practitioner.read user/PractitionerRole.read`. The `patient/` scopes support the active chart; the `user/` scopes let provider and charge-nurse dashboards search across charts. Without user-level chart scopes, the dashboard can show only charts available to the active SMART session. Register the app with the EHR authorization server and use its registered client ID and redirect URL.
+Launch the app from an authorized EHR clinician session with a patient chart in context. The app has no patient sign-in, patient portal, or patient self-service workflow. Set the EHR-issued public client ID in `smart-config.js`, and register the `redirectUri` shown there with the EHR. The app starts OAuth authorization from the EHR's `iss` and `launch` parameters, then completes the callback with the same redirect URL. Configure the EHR app registration for `launch launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read patient/Encounter.read user/Patient.read user/Procedure.read user/Observation.read user/Encounter.read user/Practitioner.read user/PractitionerRole.read`. The `launch` scope requests EHR launch context; `launch/patient` requests patient context. The `patient/` scopes support the active chart; the `user/` scopes let provider and charge-nurse dashboards search across charts. Without user-level chart scopes, the dashboard can show only charts available to the active SMART session. Never put a client secret in this static application.
 
 To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch**, then choose `main` and `/(root)`. The default project site URLs are:
 
