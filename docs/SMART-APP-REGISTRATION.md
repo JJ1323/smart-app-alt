@@ -7,6 +7,7 @@ Configure the OR/PACU Dashboard as a clinician-facing SMART on FHIR R4 applicati
 Use the following scopes in the EHR app registration:
 
 ```text
+launch
 launch/patient
 openid
 fhirUser
@@ -25,6 +26,7 @@ user/PractitionerRole.read
 ## Why both patient and user scopes are requested
 
 - **Patient-level scopes** allow the dashboard to read the active patient chart supplied by the SMART launch.
+- **`launch`** requests context for an EHR launch; **`launch/patient`** requests patient context.
 - **User-level scopes** allow an authorized clinician to search across the patient population and support PACU census views, OR schedules, cross-chart searches, charge-nurse dashboards, and multi-patient operational monitoring.
 - **Practitioner** and **PractitionerRole** read scopes support identifying clinicians and their roles for provider-facing views and attribution.
 
@@ -37,7 +39,10 @@ All listed clinical scopes are read-only. The app does not request FHIR write pe
 3. Add every scope listed above, subject to the EHR's supported SMART capabilities and local approval.
 4. Set the redirect URL to the deployed app URL registered with the EHR.
 5. Use the client ID issued by the EHR.
-6. Confirm the EHR grants the user-level scopes needed for population-wide dashboards. If it grants only patient-level scopes, the app's live view may be limited to the active chart.
+6. Put the public client ID in `smart-config.js`. The file supplies the matching redirect URI and requested scopes to the app's SMART authorization flow.
+7. Confirm the EHR grants the user-level scopes needed for population-wide dashboards. If it grants only patient-level scopes, the app's live view may be limited to the active chart.
+
+The app is a static public client. Do not place a client secret in `smart-config.js` or any browser-delivered file. The EHR's registered launch URL and redirect URL must match the deployed Pages URL exactly, including its repository path and trailing slash.
 
 ## Important access limitation
 

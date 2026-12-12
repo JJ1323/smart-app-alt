@@ -1,12 +1,14 @@
 # OR/PACU Dashboard
 
-A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, anesthesiology, and PACU staff to review operation event times in an EHR patient chart. Live mode reads Patient, Procedure, Observation, and Encounter resources from the authenticated FHIR server and uses SMART clinician context when available. Searches follow every result page. Bundled Synthea cases are used only after a staff member explicitly enters the training preview.
+A clinician-facing SMART on FHIR R4 workspace for procedure teams to review operation event times in an EHR patient chart. Live mode reads Patient, Procedure, Observation, and Encounter resources from the authenticated FHIR server and uses SMART clinician context when available. Searches follow every result page. Bundled Synthea cases are used only after a staff member explicitly enters the training preview.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `index.html` | EHR SMART redirect target and provider-facing OR/PACU dashboard. |
+| `styles.css` | Responsive visual styles for the dashboard and training workspace. |
+| `smart-config.js` | Public SMART client ID, redirect URI, and requested scopes for EHR launch. |
 | `health.html` | Static hosting smoke check. |
 | `synthea-demo-data.js` | Synthetic Patient, Procedure, and perioperative event examples. |
 | `december-2026-demo-data.js` | 31 fictional daily OR/PACU training cases dated December 1–31, 2026. |
@@ -15,7 +17,7 @@ A provider-only SMART on FHIR R4 workspace for nurses, procedure clinicians, ane
 
 ## Launch and publish
 
-Launch the app from an authorized EHR clinician session with a patient chart in context. The app has no patient sign-in, patient portal, or patient self-service workflow. Configure the EHR app registration for `launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read patient/Encounter.read user/Patient.read user/Procedure.read user/Observation.read user/Encounter.read user/Practitioner.read user/PractitionerRole.read`. The `patient/` scopes support the active chart; the `user/` scopes let provider and charge-nurse dashboards search across charts. Without user-level chart scopes, the dashboard can show only charts available to the active SMART session. Register the app with the EHR authorization server and use its registered client ID and redirect URL.
+Launch the app from an authorized EHR clinician session with a patient chart in context. The app has no patient sign-in, patient portal, or patient self-service workflow. Set the EHR-issued public client ID in `smart-config.js`, and register the `redirectUri` shown there with the EHR. The app starts OAuth authorization from the EHR's `iss` and `launch` parameters, then completes the callback with the same redirect URL. Configure the EHR app registration for `launch launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read patient/Encounter.read user/Patient.read user/Procedure.read user/Observation.read user/Encounter.read user/Practitioner.read user/PractitionerRole.read`. The `launch` scope requests EHR launch context; `launch/patient` requests patient context. The `patient/` scopes support the active chart; the `user/` scopes let provider and charge-nurse dashboards search across charts. Without user-level chart scopes, the dashboard can show only charts available to the active SMART session. Never put a client secret in this static application.
 
 To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch**, then choose `main` and `/(root)`. The default project site URLs are:
 
@@ -24,6 +26,9 @@ To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch
 | App | `https://<owner>.github.io/<repo>/` |
 | Health check | `https://<owner>.github.io/<repo>/health.html` |
 
+## Run locally
+
+From the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000/`. Training mode works with the bundled synthetic data; live SMART launches require the app to be registered with an EHR.
 
 ## Provider and RN staff sign-in
 
@@ -36,6 +41,8 @@ This front-end training sign-in is not production authentication: it has no pass
 The app uses the authorized SMART on FHIR launch to identify a live clinician; the fictional provider selector is a training-only sign-in and does not authenticate a real user. In a live provider dashboard, charts are filtered to patients associated with the signed-in Practitioner or PractitionerRole through Encounter participants/care-team members, Procedure performers, or Patient.generalPractitioner references. Charts without a matching provider assignment are not shown in that provider view. The charge-nurse area census remains unfiltered so it can account for all patients returned to the SMART session.
 
 In synthetic training mode, each case receives a default provider assignment. The **Assign training patients to providers** panel lets the user select a provider and one or more patient records and save those assignments in browser-local storage. Signing in as a different fictional provider changes the provider dashboard to that provider's assigned patients. These demo assignments are local to the browser and do not write to the EHR. Persistent assignment management for live patients must be performed in the EHR or a separately authorized backend; this static app does not create or modify live Encounter care-team assignments.
+
+Training users can add or correct milestone times in the patient chart. These edits are kept in the current browser session for synthetic cases only; live EHR charts remain read-only, and no edits are written to the EHR.
 
 ## Time display and December 2026 training month
 
@@ -53,7 +60,7 @@ The daily report includes nurse name, patient name, MRN, out-of-room time, in-PA
 
 ## Synthetic anesthesia example
 
-Select a fictional clinician and sample case, then choose **Enter provider demo** to preview one of eight fictional cases without launching SMART or accessing an EHR chart. Demo clinicians include characters from *ER* and *Grey’s Anatomy*. This selector is not an authentication system: it collects no password and grants no access to real records. Live access still requires an authorized EHR SMART launch. Patient and Procedure records are curated from Synthea 4.0.0 FHIR R4 output generated with seed `8141725` and population setting `200`; Little Mermaid names are display aliases.
+Select a training role and patient, then choose **Continue to dashboard** to preview a synthetic case without launching SMART or accessing an EHR chart. The selector includes the eight curated Synthea examples and additional fictional training scenarios. Demo clinicians include characters from *ER* and *Grey’s Anatomy*. This selector is not an authentication system: it collects no password and grants no access to real records. Live access still requires an authorized EHR SMART launch. Patient and Procedure records are curated from Synthea 4.0.0 FHIR R4 output generated with seed `8141725` and population setting `200`; Little Mermaid names are display aliases.
 
 | Demo patient | Synthea procedure |
 | --- | --- |
