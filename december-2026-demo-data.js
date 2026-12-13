@@ -53,7 +53,7 @@
       observation(10,"Out of PACU", index % 6 === 3 ? "12:45" : "12:20","Nurse Marina · PACU RN")
     ];
     cases[key] = {key:key,alias:name,anchor:anchor,patient:patient,procedure:procedure,observations:observations,
-      monthlyDemo:true,source:{generator:"OR/PACU synthetic training generator",month:"2026-12",day:day}};
+      monthlyDemo:true,source:{generator:"PeriopPulse synthetic training generator",month:"2026-12",day:day}};
   });
   window.SYNTHEA_DEMO_CASES = Object.assign({}, window.SYNTHEA_DEMO_CASES || {}, cases);
   window.DECEMBER_2026_DEMO_CASE_KEYS = Object.keys(cases);

@@ -1,6 +1,6 @@
 # SMART App Registration Requirements
 
-Configure the OR/PACU Dashboard as a clinician-facing SMART on FHIR R4 application.
+Configure PeriopPulse as a clinician-facing SMART on FHIR R4 application.
 
 ## Requested scopes
 
