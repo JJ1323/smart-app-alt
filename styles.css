@@ -153,6 +153,12 @@ select, input { padding: 9px 11px; }
 }
 .dashboard-tabs { display: flex; width: fit-content; max-width: 100%; gap: 6px; margin: 16px 0; padding: 5px; border-radius: 9px; background: #eef4f6; flex-wrap: wrap; }
 .dashboard-tabs button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+.app-tabs { display: flex; gap: 6px; margin: 0 0 16px; padding: 5px; border: 1px solid var(--line); border-radius: 9px; background: #eaf1f4; }
+.app-tabs button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+.report-controls { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.report-controls label { display: grid; gap: 4px; color: #405466; font-size: .8rem; font-weight: 700; }
+.report-subheading { margin: 18px 0 10px; }
+.eyebrow { margin: 0 0 4px; color: #397487; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
 .census-controls { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 14px 0 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; background: #f4f7f9; }
 .census-controls label { display: flex; min-width: 170px; flex-direction: column; gap: 5px; color: #405466; font-size: .8rem; font-weight: 700; }
 #census-visible-count { margin-left: auto; padding-bottom: 9px; font-size: .84rem; }
@@ -220,6 +226,10 @@ td.time { white-space: nowrap; }
   .dashboard-panel > .toolbar { align-items: flex-start; }
   .dashboard-panel > .toolbar > div:last-child { width: 100%; flex-wrap: wrap; }
   .dashboard-panel > .toolbar button { flex: 1 1 auto; }
+  .report-controls { width: 100%; }
+  .report-controls label, .report-controls button { flex: 1 1 150px; }
+  .app-tabs { width: 100%; }
+  .app-tabs button { flex: 1; }
   .census-controls { align-items: stretch; }
   .census-controls label { width: 100%; }
   #census-visible-count { margin-left: 0; }

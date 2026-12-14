@@ -85,22 +85,45 @@
     </section>
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> This chart uses fictional patient data. Some cases intentionally include missing or out-of-order times for alert-review practice. Training edits stay in this browser session and are never sent to an EHR.</p>
-      <section class="card" aria-labelledby="daily-report-title">
-        <div class="toolbar"><div><h2 id="daily-report-title">Monthly PACU report</h2><p class="muted">Choose a month to review every accessible patient and the required room and PACU transition times.</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Pull month</button><button id="download-daily-report" type="button" disabled>Download CSV</button></div></div>
-        <p id="report-status" class="muted" aria-live="polite">Choose a month and pull the report.</p>
-        <div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="daily-report-rows"></tbody></table></div>
+      <nav class="app-tabs" aria-label="Workspace sections">
+        <button id="clinical-tab" type="button" aria-pressed="true">Dashboard</button>
+        <button id="reports-tab" type="button" aria-pressed="false">Reports</button>
+      </nav>
+      <section id="reports-panel" hidden aria-labelledby="reports-title">
+        <section class="card">
+          <div class="toolbar"><div><p class="eyebrow">PACU OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily arrivals and departures by hour, monthly patient transitions, and nurse-level PACU patient-time review.</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Export daily Excel report</button><button id="download-daily-report" type="button" disabled>Download monthly CSV</button></div></div>
+          <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
+        </section>
+        <section class="card" aria-labelledby="hourly-report-title">
+          <div class="toolbar"><div><h2 id="hourly-report-title">Daily PACU flow by hour</h2><p class="muted">Arrival uses In PACU time; departure uses PACU End time.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Hour</th><th>PACU arrivals</th><th>PACU departures</th></tr></thead><tbody id="hourly-report-rows"></tbody></table></div>
+        </section>
+        <section class="card" aria-labelledby="daily-patient-report-title">
+          <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily patient productivity</h2><p class="muted">Patient-level arrival, departure, and elapsed PACU time for the selected operation day.</p></div></div>
+          <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Status</th><th>Nurse</th><th>Patient</th><th>MRN</th><th>In PACU</th><th>PACU End</th><th>PACU time</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
+        </section>
+        <section class="card" aria-labelledby="monthly-report-title">
+          <div class="toolbar"><div><h2 id="monthly-report-title">Monthly PACU transitions</h2><p class="muted">All accessible patient transitions during the selected operation month.</p></div></div>
+          <div class="table-wrap"><table style="min-width:1120px"><thead><tr><th>Date</th><th>Status</th><th>Nurse</th><th>Patient</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th><th>PACU time</th></tr></thead><tbody id="daily-report-rows"></tbody></table></div>
+        </section>
+        <section class="card" aria-labelledby="nurse-productivity-title">
+          <div class="toolbar"><div><h2 id="nurse-productivity-title">Nurse productivity review</h2><p class="muted">PACU patient-time is elapsed time from In PACU to PACU End, not a measure of hands-on nursing time. Average uses cases with both times recorded. Only one clearly attributable nurse is counted per patient; ambiguous or missing assignments are not split between staff.</p></div><label for="nurse-report-filter">Review nurse <select id="nurse-report-filter"><option value="">All nurses</option></select></label></div>
+          <div class="table-wrap"><table><thead><tr><th>Nurse</th><th>Patients</th><th>Total PACU patient-time</th><th>Average per patient</th></tr></thead><tbody id="nurse-summary-rows"></tbody></table></div>
+          <h3 class="report-subheading">Individual patient review</h3>
+          <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Nurse</th><th>Patient</th><th>MRN</th><th>In PACU</th><th>PACU End</th><th>PACU time</th><th>Attribution</th></tr></thead><tbody id="nurse-detail-rows"></tbody></table></div>
+        </section>
       </section>
+      <div id="clinical-tab-panel">
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
-          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="export-billing" type="button">Export daily billing spreadsheet</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients</h3><p class="muted">Every synthetic patient receives a provider and RN assignment by default. Select patients below to change assignments. Changes are saved in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-rn">Assign to RN <select id="assignment-rn"><option value="marina">Nurse Marina · PACU RN</option><option value="shelly">Nurse Shelly · Circulating RN</option><option value="coral">Nurse Coral · PACU RN</option><option value="finn">Nurse Finn · Recovery RN</option><option value="dory">Nurse Dory · Float RN</option><option value="tiana">Nurse Tiana · Charge RN</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save provider assignments</button><button id="save-nurse-assignments" type="button">Save RN assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
           <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or MRN" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th id="assigned-rn-heading" hidden>Assigned RN(s)</th><th>Chart completion</th><th>Compliance status</th><th>PACU timing</th><th>Next action</th><th>Patient chart</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
-          <section id="dashboard-pacu-report" hidden style="margin-top:22px"><div class="toolbar"><div><h3>All patients for the selected month</h3><p id="dashboard-report-status" class="muted">Monthly PACU transition report.</p></div><button id="download-dashboard-report" type="button" disabled>Download monthly report CSV</button></div><div class="table-wrap"><table style="min-width:940px"><thead><tr><th>Status</th><th>Nurse name</th><th>Patient name</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th></tr></thead><tbody id="dashboard-daily-report-rows"></tbody></table></div></section>
-          <p id="dashboard-footnote" class="muted">All charts available to this SMART launch are included in the billing handoff export, including charts with documentation issues. Room details appear when returned in Encounter location data. Refresh to update.</p>
+          <p id="dashboard-footnote" class="muted">Patient access remains limited to charts returned by the current SMART session. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
       </section>
       <section class="card" id="patient-chart-summary">
@@ -124,6 +147,7 @@
       </section>
       <section class="card" id="patient-review-card"><h2>Review key</h2><div class="legend"><span>🟢 🙂 Complete times, ordered</span><span>🟡 😐 Missing or ambiguous time</span><span>🔴 ☹️ Conflicting chronology</span></div><p class="muted">Always verify alerts against the source clinical record before taking action.</p></section>
       <p><a href="./" id="sign-out">End session</a></p>
+      </div>
     </section>
     <p id="error" class="error" hidden role="alert"></p>
   </main>
@@ -142,6 +166,7 @@
     var activeDemoRole = "provider";
     var syntheticWorkspace = false;
     var syntheticEditsByPatient = {};
+    var reportSourceCharts = [];
     var demoProviderIds = ["mark-greene","john-carter","kerry-weaver","peter-benton","meredith-grey","miranda-bailey","derek-shepherd","cristina-yang"];
     var demoProviderNames = {"mark-greene":"Dr. Mark Greene","john-carter":"Dr. John Carter","kerry-weaver":"Dr. Kerry Weaver","peter-benton":"Dr. Peter Benton","meredith-grey":"Dr. Meredith Grey","miranda-bailey":"Dr. Miranda Bailey","derek-shepherd":"Dr. Derek Shepherd","cristina-yang":"Dr. Cristina Yang"};
     var demoNurseNames = {"marina":"Nurse Marina · PACU RN","shelly":"Nurse Shelly · Circulating RN","coral":"Nurse Coral · PACU RN","finn":"Nurse Finn · Recovery RN","dory":"Nurse Dory · Float RN","tiana":"Nurse Tiana · Charge RN"};
@@ -206,9 +231,16 @@
     initializeSmartLaunch();
 
     document.getElementById("refresh").addEventListener("click", function () { if (clientContext) loadRecord(clientContext).catch(showError); });
+    document.getElementById("clinical-tab").addEventListener("click", function(){ selectAppTab("clinical"); openDashboard(); });
+    document.getElementById("reports-tab").addEventListener("click", function(){ selectAppTab("reports"); });
     document.getElementById("open-dashboard").addEventListener("click", openDashboard);
     var dashboardRefreshTimer = null;
     document.getElementById("close-dashboard").addEventListener("click", closeDashboard);
+    document.getElementById("open-reports-from-dashboard").addEventListener("click", function(){
+      document.getElementById("dashboard-modal").hidden=true;
+      if(dashboardRefreshTimer){clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
+      selectAppTab("reports");
+    });
     document.getElementById("back-to-census").addEventListener("click", returnToDashboard);
     document.getElementById("refresh-dashboard").addEventListener("click", function(){ loadDashboardData(true); });
     document.getElementById("export-billing").addEventListener("click", exportBillingSpreadsheet);
@@ -224,12 +256,28 @@
 
     document.getElementById("run-daily-report").addEventListener("click", loadDailyReport);
     document.getElementById("download-daily-report").addEventListener("click", downloadDailyReport);
-    document.getElementById("download-dashboard-report").addEventListener("click", downloadDailyReport);
     document.getElementById("report-date").value = localDateValue(new Date()).slice(0, 7);
+    document.getElementById("report-day").value = localDateValue(new Date());
     document.getElementById("dashboard-date").value = localDateValue(new Date());
-    document.getElementById("report-date").addEventListener("change", function(){if(dashboardMode==="charge")loadDailyReport();});
+    document.getElementById("report-date").addEventListener("change", loadDailyReport);
+    document.getElementById("report-day").addEventListener("change", renderProductivityReports);
+    document.getElementById("nurse-report-filter").addEventListener("change", renderNurseDetails);
     document.getElementById("dashboard-date").addEventListener("change", function(){renderDashboard();});
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
+
+    function selectAppTab(tab) {
+      var reports = tab === "reports";
+      document.getElementById("clinical-tab-panel").hidden = reports;
+      document.getElementById("reports-panel").hidden = !reports;
+      document.getElementById("clinical-tab").setAttribute("aria-pressed", reports ? "false" : "true");
+      document.getElementById("reports-tab").setAttribute("aria-pressed", reports ? "true" : "false");
+      if (reports) {
+        document.getElementById("dashboard-modal").hidden = true;
+        if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
+        showPatientChart(false);
+        loadDailyReport();
+      }
+    }
 
     function loadRecord(client) {
       var patientId = client.patient && client.patient.id;
@@ -700,13 +748,13 @@
 
 
     function openDashboard() {
+      selectAppTab("clinical");
       showPatientChart(false);
       document.getElementById("provider-entry").hidden = true;
       document.getElementById("app").hidden = false;
       document.getElementById("dashboard-modal").hidden = false;
       document.getElementById("dashboard-date").value = localDateValue(new Date());
       loadDashboardData(true);
-      if (dashboardMode==="charge") loadDailyReport();
       if (dashboardRefreshTimer) clearInterval(dashboardRefreshTimer);
       dashboardRefreshTimer = setInterval(function() {
         if (!document.getElementById("dashboard-modal").hidden) loadDashboardData(false);
@@ -1000,60 +1048,155 @@
 
     function loadDailyReport() {
       var selectedDate=document.getElementById("report-date").value;
-      var statuses=[document.getElementById("report-status"),document.getElementById("dashboard-report-status")];
-      var bodies=[document.getElementById("daily-report-rows"),document.getElementById("dashboard-daily-report-rows")];
-      bodies.forEach(function(body){body.textContent="";});
+      var status=document.getElementById("report-status");
+      var body=document.getElementById("daily-report-rows");
+      body.textContent="";
+      document.getElementById("hourly-report-rows").textContent="";
+      document.getElementById("daily-patient-report-rows").textContent="";
+      document.getElementById("nurse-summary-rows").textContent="";
+      document.getElementById("nurse-detail-rows").textContent="";
       dailyReportRows=[];
-      [document.getElementById("download-daily-report"),document.getElementById("download-dashboard-report")].forEach(function(button){button.disabled=true;});
-      if(!selectedDate){statuses.forEach(function(status){status.textContent="Choose an operation month first.";});return;}
-      statuses.forEach(function(status){status.textContent="Loading charts available to this session…";});
+      reportSourceCharts=[];
+      document.getElementById("download-daily-report").disabled=true;
+      document.getElementById("export-billing").disabled=true;
+      if(!selectedDate){status.textContent="Choose an operation month first.";return;}
+      status.textContent="Loading charts available to this session…";
       reportSources().then(function(charts) {
+        reportSourceCharts=charts;
         dailyReportRows=charts.map(function(chart) {
           if(chartOperationDate(chart).slice(0,7)!==selectedDate)return null;
           var eventsByLabel={};
           reportRequiredMilestones.forEach(function(label){eventsByLabel[label]=reportEvent(chart.events,label);});
-          var nurses=[];
-          reportRequiredMilestones.forEach(function(label){
-            var event=eventsByLabel[label],name=event?performerText(event.resource):"";
-            if(name&&nurses.indexOf(name)<0)nurses.push(name);
-          });
+          var nurseInfo=reportNurseForChart(chart,eventsByLabel);
+          var inPacuEvent=eventsByLabel["In PACU"],outPacuEvent=eventsByLabel["PACU End"];
+          var durationMinutes=inPacuEvent&&outPacuEvent&&outPacuEvent.time>=inPacuEvent.time
+            ? Math.round((outPacuEvent.time-inPacuEvent.time)/60000) : null;
           var chronologyIssues=requiredChronologyIssues(chart.events);
           var missingRequired=reportRequiredMilestones.filter(function(label){return !eventsByLabel[label];});
           var status=chronologyIssues.length?"Out of order":missingRequired.length?"Required time missing":"Complete";
-          return {nurse:nurses.join("; ")||"—",patient:formatName(chart.patient),mrn:getMRN(chart.patient),status:status,
+          return {operationDate:chartOperationDate(chart),nurse:nurseInfo.name,attribution:nurseInfo.attribution,patient:formatName(chart.patient),mrn:getMRN(chart.patient),status:status,
             outRoom:eventsByLabel["Patient OUT of Room"]?formatDate(eventsByLabel["Patient OUT of Room"].rawTime):"—",
-            inPacu:eventsByLabel["In PACU"]?formatDate(eventsByLabel["In PACU"].rawTime):"—",
+            inPacu:inPacuEvent?formatDate(inPacuEvent.rawTime):"—",
             dcMet:eventsByLabel["D/C Criteria Met-PACU/Higher Level of Care"]?formatDate(eventsByLabel["D/C Criteria Met-PACU/Higher Level of Care"].rawTime):"—",
-            outPacu:eventsByLabel["PACU End"]?formatDate(eventsByLabel["PACU End"].rawTime):"—",
+            outPacu:outPacuEvent?formatDate(outPacuEvent.rawTime):"—",
+            arrivalTime:inPacuEvent?inPacuEvent.time:NaN,departureTime:outPacuEvent?outPacuEvent.time:NaN,durationMinutes:durationMinutes,
             missingRequired:missingRequired,chronologyIssues:chronologyIssues};
         }).filter(Boolean).sort(function(a,b){return a.patient.localeCompare(b.patient);});
         dailyReportRows.forEach(function(report) {
-          bodies.forEach(function(body){
-            var row=document.createElement("tr");
-            row.className=report.chronologyIssues.length?"row-overdue":report.missingRequired.length?"row-warning":"row-good";
-            if(report.chronologyIssues.length){row.title=report.chronologyIssues.join(" ");}
-            var statusCell=document.createElement("td"),chip=document.createElement("span");
-            chip.className="status-chip "+(report.chronologyIssues.length?"overdue":report.missingRequired.length?"warning":"good");
-            chip.textContent=report.status;statusCell.appendChild(chip);row.appendChild(statusCell);
-            [report.nurse,report.patient,report.mrn,report.outRoom,report.inPacu,report.dcMet,report.outPacu].forEach(function(value){
-              var cell=document.createElement("td");cell.textContent=value;if(value==="—")cell.className="not-documented";row.appendChild(cell);
-            });body.appendChild(row);
-          });
+          appendReportRow(body,[report.operationDate,report.status,report.nurse,report.patient,report.mrn,report.outRoom,report.inPacu,report.dcMet,report.outPacu,formatMinutes(report.durationMinutes)],
+            report.chronologyIssues.length?"row-overdue":report.missingRequired.length?"row-warning":"row-good");
         });
-        [document.getElementById("download-daily-report"),document.getElementById("download-dashboard-report")].forEach(function(button){button.disabled=dailyReportRows.length===0;});
+        document.getElementById("download-daily-report").disabled=dailyReportRows.length===0;
+        document.getElementById("export-billing").disabled=!billingChartsForSelectedDay().length;
+        renderProductivityReports();
         var issues=dailyReportRows.filter(function(row){return row.chronologyIssues.length;}).map(function(row){return row.patient+": "+row.chronologyIssues.join(" ");});
         var missing=dailyReportRows.filter(function(row){return row.missingRequired.length;}).map(function(row){return row.patient+": missing "+row.missingRequired.join(", ")+".";});
         var message=dailyReportScopeNote+(dailyReportRows.length?dailyReportRows.length+" patient report(s) for "+selectedDate+".":"No operations found for "+selectedDate+" in charts available to this session.")+(issues.length?" CHRONOLOGY ALERT — "+issues.join(" "):"")+(missing.length?" Required times to complete — "+missing.join(" "):"");
-        statuses.forEach(function(status){status.textContent=message;});
-      }).catch(function(error){statuses.forEach(function(status){status.textContent="The daily report could not be loaded: "+((error&&error.message)||String(error));});});
+        status.textContent=message;
+      }).catch(function(error){status.textContent="The reports could not be loaded: "+((error&&error.message)||String(error));});
+    }
+
+    function reportNurseForChart(chart, eventsByLabel) {
+      if (syntheticWorkspace && chart.patient && chart.patient.id) {
+        var assignedDemoNurse=demoNurseNames[readDemoNurseAssignments()[chart.patient.id]];
+        if (assignedDemoNurse) return {name:assignedDemoNurse,attribution:"Training assignment"};
+      }
+      var names=[];
+      ["In PACU","PACU End"].forEach(function(label) {
+        var event=eventsByLabel[label];
+        var name=event&&(event.performer||performerText(event.resource));
+        if(name&&names.indexOf(name)<0)names.push(name);
+      });
+      if(!names.length) names=assignedStaffDetails(chart.encounters||[]).nurses;
+      if(names.length===1)return {name:names[0],attribution:"Recorded PACU staff"};
+      if(names.length>1)return {name:"Multiple / review",attribution:"Ambiguous; not attributed"};
+      return {name:"Not recorded",attribution:"No nurse attribution"};
+    }
+
+    function appendReportRow(body, values, rowClass) {
+      var row=document.createElement("tr");
+      if(rowClass)row.className=rowClass;
+      values.forEach(function(value) {
+        var cell=document.createElement("td");
+        cell.textContent=value==null?"—":String(value);
+        if(cell.textContent==="—")cell.className="not-documented";
+        row.appendChild(cell);
+      });
+      body.appendChild(row);
+    }
+
+    function formatMinutes(minutes) {
+      if(minutes==null||Number.isNaN(minutes))return "—";
+      var hours=Math.floor(minutes/60),remaining=minutes%60;
+      return hours ? hours+" h "+remaining+" min" : remaining+" min";
+    }
+
+    function billingChartsForSelectedDay() {
+      var selectedDay=document.getElementById("report-day").value;
+      return reportSourceCharts.filter(function(chart){return chartOperationDate(chart)===selectedDay;});
+    }
+
+    function renderProductivityReports() {
+      var selectedDay=document.getElementById("report-day").value;
+      var dailyRows=dailyReportRows.filter(function(row){return row.operationDate===selectedDay;});
+      var hourly={};
+      for(var hour=0;hour<24;hour++)hourly[hour]={arrivals:0,departures:0};
+      dailyRows.forEach(function(row) {
+        if(!Number.isNaN(row.arrivalTime)&&localDateValue(new Date(row.arrivalTime))===selectedDay)hourly[new Date(row.arrivalTime).getHours()].arrivals++;
+        if(!Number.isNaN(row.departureTime)&&localDateValue(new Date(row.departureTime))===selectedDay)hourly[new Date(row.departureTime).getHours()].departures++;
+      });
+      var hourlyBody=document.getElementById("hourly-report-rows");
+      hourlyBody.textContent="";
+      for(hour=0;hour<24;hour++)appendReportRow(hourlyBody,[String(hour).padStart(2,"0")+":00–"+String(hour).padStart(2,"0")+":59",hourly[hour].arrivals,hourly[hour].departures]);
+      var dailyBody=document.getElementById("daily-patient-report-rows");
+      dailyBody.textContent="";
+      dailyRows.forEach(function(row){appendReportRow(dailyBody,[row.status,row.nurse,row.patient,row.mrn,row.inPacu,row.outPacu,formatMinutes(row.durationMinutes)],
+        row.chronologyIssues.length?"row-overdue":row.missingRequired.length?"row-warning":"row-good");});
+      var assignedRows=dailyReportRows.filter(function(row){return row.nurse!=="Not recorded"&&row.nurse!=="Multiple / review";});
+      var summaries={};
+      var unattributed={cases:0,minutes:0,timedCases:0};
+      assignedRows.forEach(function(row) {
+        if(!summaries[row.nurse])summaries[row.nurse]={cases:0,minutes:0,timedCases:0};
+        summaries[row.nurse].cases++;
+        if(row.durationMinutes!=null){summaries[row.nurse].minutes+=row.durationMinutes;summaries[row.nurse].timedCases++;}
+      });
+      dailyReportRows.filter(function(row){return row.nurse==="Not recorded"||row.nurse==="Multiple / review";}).forEach(function(row) {
+        unattributed.cases++;
+        if(row.durationMinutes!=null){unattributed.minutes+=row.durationMinutes;unattributed.timedCases++;}
+      });
+      var summaryBody=document.getElementById("nurse-summary-rows");
+      summaryBody.textContent="";
+      Object.keys(summaries).sort().forEach(function(name) {
+        var summary=summaries[name];
+        appendReportRow(summaryBody,[name,summary.cases,formatMinutes(summary.timedCases?summary.minutes:null),formatMinutes(summary.timedCases?Math.round(summary.minutes/summary.timedCases):null)]);
+      });
+      if(unattributed.cases)appendReportRow(summaryBody,["Unattributed / ambiguous",unattributed.cases,formatMinutes(unattributed.timedCases?unattributed.minutes:null),formatMinutes(unattributed.timedCases?Math.round(unattributed.minutes/unattributed.timedCases):null)]);
+      if(!Object.keys(summaries).length&&!unattributed.cases)appendReportRow(summaryBody,["No attributed nurses",0,"—","—"]);
+      var filter=document.getElementById("nurse-report-filter");
+      var selected=filter.value;
+      filter.textContent="";
+      var allOption=document.createElement("option");allOption.value="";allOption.textContent="All nurses";filter.appendChild(allOption);
+      Object.keys(summaries).sort().forEach(function(name){var option=document.createElement("option");option.value=name;option.textContent=name;filter.appendChild(option);});
+      filter.value=Object.prototype.hasOwnProperty.call(summaries,selected)?selected:"";
+      renderNurseDetails();
+      document.getElementById("export-billing").disabled=!billingChartsForSelectedDay().length;
+    }
+
+    function renderNurseDetails() {
+      var body=document.getElementById("nurse-detail-rows");
+      body.textContent="";
+      var selected=document.getElementById("nurse-report-filter").value;
+      dailyReportRows.filter(function(row){return !selected||row.nurse===selected;}).forEach(function(row) {
+        appendReportRow(body,[row.nurse,row.patient,row.mrn,row.inPacu,row.outPacu,formatMinutes(row.durationMinutes),row.attribution]);
+      });
     }
 
     function downloadDailyReport() {
       if(!dailyReportRows.length)return;
-      var rows=[["Timeline status","Nurse name","Patient name","MRN","Out of room time","In PACU time","DC met time","Out of PACU time"]].concat(dailyReportRows.map(function(row){return [row.status,row.nurse,row.patient,row.mrn,row.outRoom,row.inPacu,row.dcMet,row.outPacu];}));
+      var rows=[["Operation date","Timeline status","Nurse name","Patient name","MRN","Out of room time","In PACU time","DC met time","Out of PACU time","PACU patient-time"]].concat(dailyReportRows.map(function(row){return [row.operationDate,row.status,row.nurse,row.patient,row.mrn,row.outRoom,row.inPacu,row.dcMet,row.outPacu,formatMinutes(row.durationMinutes)];}));
       var csv=rows.map(function(row){return row.map(function(value){var text=String(value==null?"":value);if(/^[=+@\\-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
       var url=URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF),csv],{type:"text/csv;charset=utf-8;"}));
-      var link=document.createElement("a");link.href=url;link.download="monthly-pacu-report-"+document.getElementById("report-date").value+".csv";
+      var link=document.createElement("a");link.href=url;link.download="monthly-pacu-productivity-"+document.getElementById("report-date").value+".csv";
       document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
     }
 
@@ -1099,22 +1242,20 @@
     }
 
     function exportBillingSpreadsheet() {
-      var selectedDay = document.getElementById("dashboard-date").value;
+      var selectedDay = document.getElementById("report-day").value;
       if (!selectedDay) {
-        showError(new Error("Choose an Operation date before exporting the daily billing spreadsheet."));
+        showError(new Error("Choose an Operation day before exporting the daily Excel report."));
         return;
       }
-      if (!dashboardCharts.length) {
-        showError(new Error("No accessible patient charts are loaded. Refresh the dashboard before exporting."));
+      if (!reportSourceCharts.length) {
+        showError(new Error("No accessible patient charts are loaded. Refresh the reports before exporting."));
         return;
       }
       // Daily billing handoff: include every chart whose operation date matches
       // the selected calendar day, including charts with missing/out-of-order times.
-      var billingCharts = dashboardCharts.filter(function(chart) {
-        return chartOperationDate(chart) === selectedDay;
-      });
+      var billingCharts = billingChartsForSelectedDay();
       if (!billingCharts.length) {
-        showError(new Error("No accessible patient charts were found for " + selectedDay + ". Choose another Operation date or refresh the dashboard."));
+        showError(new Error("No accessible patient charts were found for " + selectedDay + ". Choose another Operation day or refresh the reports."));
         return;
       }
       function eventFor(chart, labels) {
@@ -1159,9 +1300,9 @@
         var transporterEvent = txArrivalEvent || txRecEvent;
         rows.push([
           rnEvent ? rnEvent.performer || "" : "",
-          chart.roomNumber && chart.roomNumber!=="Not recorded" ? chart.roomNumber : (chart.roomName && chart.roomName!=="Not recorded" ? chart.roomName : ""),
+          (function(){var room=roomDetails(chart.encounters||[]);return room.number!=="Not recorded"?room.number:room.name!=="Not recorded"?room.name:"";})(),
           getMRN(patient)==="—" ? "" : getMRN(patient),
-          chart.name || formatName(patient),
+          formatName(patient),
           phase,
           procedure ? procedure.label : "",
           timeFor(chart,["Patient OUT of Room"]),
@@ -1191,8 +1332,7 @@
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      document.getElementById("dashboard-footnote").textContent =
-        "Daily billing handoff for " + selectedDay + ". Includes all " + billingCharts.length + " accessible patient chart(s) for that operation date, including charts with documentation issues. Fields without a matching chart value are left blank; confirm room, RN, designation, appointment/pool, and transport details before using the handoff. Download does not transmit data automatically.";
+      document.getElementById("report-status").textContent += " Daily Excel report for " + selectedDay + " exported with " + billingCharts.length + " accessible patient chart(s). Confirm fields against the source chart; the download does not transmit data.";
     }
 
     function firstMilestoneTime(milestones, label) {
@@ -1305,7 +1445,6 @@
       document.getElementById("unit-view").setAttribute("aria-pressed", mode==="unit" ? "true":"false");
       document.getElementById("charge-view").setAttribute("aria-pressed", mode==="charge" ? "true":"false");
       renderDashboard();
-      if (mode==="charge") loadDailyReport();
     }
 
     function renderDashboard(note) {
@@ -1341,7 +1480,6 @@
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
       var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
       document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "My assigned patients" : dashboardMode==="unit" ? "All patients assigned to the unit" : dashboardMode==="rn" ? "RN all-patient overview" : "Charge nurse area census";
-      document.getElementById("dashboard-pacu-report").hidden = dashboardMode!=="charge";
       // Keep the charge nurse census focused on its patient rows and actionable alerts.
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge";
