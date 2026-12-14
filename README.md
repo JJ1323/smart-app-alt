@@ -52,9 +52,8 @@ The provider demo includes 31 fictional training cases dated December 1–31, 20
 
 ## Status rules
 
-- **Green / happy:** out-of-room, in-PACU, discharge-criteria-met, and out-of-PACU times are present and ordered.
-- **Yellow / neutral:** one or more of those four required times is missing or unusable. Other undocumented milestones stay muted and do not create missing-item alerts.
-- **Red / sad:** a required PACU event is out of order. The alert names the event and displays its time alongside the expected preceding event and time.
+- **Provider view:** shows recorded anesthesia and procedure care-event times for assigned patients. PACU completeness, chronology, and over-30-minute discharge-to-PACU-end warnings are not presented as provider alerts; PACU reports are reserved for RN roles.
+- **RN and charge views:** retain PACU transition alerts and reports. Green means out-of-room, in-PACU, discharge-criteria-met, and out-of-PACU times are present and ordered; yellow means one or more required times is missing or unusable; red means a required PACU event is out of order. Warnings name the affected event and its time.
 
 The daily report includes nurse name, patient name, MRN, out-of-room time, in-PACU time, discharge-criteria-met time, and out-of-PACU time. Choose any operation date to pull or download it as CSV. The charge nurse dashboard includes all charts available to the SMART session with an operation event or encounter on the selected date, including encounter patients with no recorded operation events so their four required transitions show as missing. The date is taken from out-of-room time, then Procedure time, then encounter start if operation times are absent. The dashboard summarizes complete charts, missing required times, out-of-order charts, and PACU intervals over 30 minutes. Broad reports require user-level patient, procedure, observation, and encounter access; without it, the report is limited to charts available to the active SMART session. Confirm the source chart when resolving an alert.
 
