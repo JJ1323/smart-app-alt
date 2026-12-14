@@ -266,7 +266,7 @@
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
 
     function selectAppTab(tab) {
-      var reports = tab === "reports";
+      var reports = tab === "reports" && activeDemoRole === "rn";
       document.getElementById("clinical-tab-panel").hidden = reports;
       document.getElementById("reports-panel").hidden = !reports;
       document.getElementById("clinical-tab").setAttribute("aria-pressed", reports ? "false" : "true");
@@ -341,6 +341,7 @@
       document.getElementById("provider-entry").hidden = true;
       document.getElementById("app").hidden = false;
       document.getElementById("demo-note").hidden = !synthetic;
+      document.getElementById("reports-tab").hidden = activeDemoRole !== "rn";
       document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-meta").textContent = [patient.gender || "Gender not recorded", patient.birthDate ? "DOB " + patient.birthDate : "DOB not recorded", "MRN " + getMRN(patient)].join(" · ");
       document.getElementById("provider-name").textContent = synthetic && activeDemoRole === "rn" && activeNurseDemoId
@@ -480,9 +481,18 @@
     ];
 
     var reportRequiredMilestones = ["Patient OUT of Room","In PACU","D/C Criteria Met-PACU/Higher Level of Care","PACU End"];
+    var providerCareMilestones = ["Anesthesia MD Ready","Equipment Check","Anesthesia Start","Anesthesia Ready","Induction","Procedure Start","Incision","Closing","Procedure End","Extubation/SGA removal","Anesthesia End","In Room/Procedure Room","Sedation Start","Physician Start","1 Hour Procedure End Notice","Physician End","Sedation End","Patient OUT of Room"];
 
     function isRequiredReportEvent(event) {
       return reportRequiredMilestones.indexOf(milestoneLabelForEvent(event.label)) >= 0;
+    }
+
+    function providerCareEventTimes(events) {
+      return events.filter(function(event) {
+        return providerCareMilestones.indexOf(milestoneLabelForEvent(event.label)) >= 0 && !Number.isNaN(event.time);
+      }).map(function(event) {
+        return milestoneLabelForEvent(event.label) + ": " + formatDate(event.rawTime);
+      });
     }
 
     function getMRN(patient) {
@@ -728,6 +738,11 @@
       var chronologyIssues = requiredChronologyIssues(events);
       var alert = document.getElementById("nurse-alert");
       if (!alert) return;
+      if (activeDemoRole !== "rn") {
+        alert.hidden = true;
+        alert.textContent = "";
+        return;
+      }
       alert.hidden = !missing.length && !chronologyIssues.length;
       var notes = [];
       if (missing.length) notes.push("Missing required times: "+missing.map(function(item){return item.label;}).join(", ")+".");
@@ -735,7 +750,20 @@
       alert.textContent = notes.length ? "PACU REPORT ALERT — " + formatName(patient) + ". " + notes.join(" ") : "";
     }
 
+    function assessProviderCareEvents(events) {
+      var times = providerCareEventTimes(events);
+      var box = document.getElementById("patient-status-card");
+      box.dataset.state = times.length ? "green" : "yellow";
+      document.getElementById("face").textContent = times.length ? "🙂" : "😐";
+      document.getElementById("status-title").textContent = "Provider care-event times";
+      document.getElementById("status-detail").textContent = times.length ? times.join(" · ") : "No anesthesia or procedure event times are recorded.";
+    }
+
     function assess(events) {
+      if (activeDemoRole !== "rn") {
+        assessProviderCareEvents(events);
+        return;
+      }
       var missing = getMissingDocumentation(events).milestones;
       var chronologyIssues = requiredChronologyIssues(events);
       var state, face, title, detail;
@@ -1454,16 +1482,18 @@
       // The charge nurse census must account for every patient returned to this SMART session.
       // Date-specific filtering belongs in the separate daily report, not the area census.
       var charts = dashboardMode === "provider" ? dashboardCharts.filter(activeDemoRole === "rn" ? chartAssignedToActiveNurse : chartAssignedToActiveProvider) : dashboardCharts.slice();
+      var providerMode = activeDemoRole !== "rn";
       var censusQuery = (document.getElementById("census-search") && document.getElementById("census-search").value || "").trim().toLowerCase();
       var censusFilter = document.getElementById("census-status-filter") && document.getElementById("census-status-filter").value || "all";
       var visibleCharts = charts.filter(function(chart) {
         var matchesText = !censusQuery || (chart.name+" "+getMRN(chart.patient)+" "+(chart.roomNumber||"")+" "+(chart.assignedProvider||"")+" "+((chart.assignedRNs||[]).join(" "))).toLowerCase().indexOf(censusQuery)>=0;
-        var needsAttention = chart.missing>0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert;
-        var matchesStatus = censusFilter==="all" || (censusFilter==="attention" && needsAttention) || (censusFilter==="missing" && chart.missing>0) || (censusFilter==="out-of-order" && (chart.badInterval||chart.outOfOrder)) || (censusFilter==="compliant" && chart.complete && !chart.shortPacuStayAlert && !chart.delayAlert);
+        var needsAttention = !providerMode && (chart.missing>0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert);
+        var matchesStatus = providerMode || censusFilter==="all" || (censusFilter==="attention" && needsAttention) || (censusFilter==="missing" && chart.missing>0) || (censusFilter==="out-of-order" && (chart.badInterval||chart.outOfOrder)) || (censusFilter==="compliant" && chart.complete && !chart.shortPacuStayAlert && !chart.delayAlert);
         return matchesText && matchesStatus;
       });
       var visibleCount = document.getElementById("census-visible-count");
       if (visibleCount) visibleCount.textContent = "Showing "+visibleCharts.length+" of "+charts.length+" patients";
+      document.getElementById("census-status-filter").parentElement.hidden = providerMode;
       document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",activeDemoRole === "rn" && dashboardMode === "provider");
       var myPatientsMode = dashboardMode === "provider";
       document.getElementById("assigned-provider-heading").hidden = myPatientsMode && activeDemoRole !== "rn";
@@ -1480,14 +1510,15 @@
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
       var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
       document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "My assigned patients" : dashboardMode==="unit" ? "All patients assigned to the unit" : dashboardMode==="rn" ? "RN all-patient overview" : "Charge nurse area census";
+      document.getElementById("open-reports-from-dashboard").hidden = providerMode;
       // Keep the charge nurse census focused on its patient rows and actionable alerts.
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
-      document.getElementById("dashboard-summary").hidden = dashboardMode==="charge";
+      document.getElementById("dashboard-summary").hidden = dashboardMode==="charge" || providerMode;
       document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patient chart(s) assigned to " + (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider")) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patient chart(s) across the area · signed in as " + demoNurseNames[activeNurseDemoId] : charts.length + " accessible patient chart(s) accounted for in the area census · all dates";
-      var chartsNeedingAttention = charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
+      var chartsNeedingAttention = providerMode ? [] : charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
-      chargeAlert.hidden = (dashboardMode !== "charge" && dashboardMode !== "rn" && dashboardMode !== "unit") || chartsNeedingAttention.length === 0;
+      chargeAlert.hidden = activeDemoRole !== "rn" || (dashboardMode !== "charge" && dashboardMode !== "rn" && dashboardMode !== "unit") || chartsNeedingAttention.length === 0;
       var missingCount = charts.filter(function(chart){return chart.missing > 0;}).length;
       var orderCount = charts.filter(function(chart){return chart.badInterval || chart.outOfOrder;}).length;
       var shortStayCount = charts.filter(function(chart){return chart.shortPacuStayAlert;}).length;
@@ -1515,7 +1546,8 @@
       }
       visibleCharts.forEach(function(chart) {
         var tr=document.createElement("tr");
-        if(chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
+        if(providerMode) tr.className="row-good";
+        else if(chart.badInterval || chart.outOfOrder) tr.className="row-overdue";
         else if(!chart.complete || chart.shortPacuStayAlert || chart.delayAlert) tr.className="row-warning";
         else tr.className="row-good";
         var patient=document.createElement("td"); patient.textContent=chart.name+" · MRN "+getMRN(chart.patient);
@@ -1531,10 +1563,12 @@
           tr.appendChild(assignedProvider);
           tr.appendChild(assignedRn);
         } else tr.appendChild(patient);
-        var comp=document.createElement("td"); comp.textContent=chart.present+"/"+chart.expected+" required transition times present ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
+        var careTimes = providerMode ? providerCareEventTimes(chart.events) : [];
+        var comp=document.createElement("td"); comp.textContent=providerMode ? careTimes.length+" provider care-event time(s) recorded" : chart.present+"/"+chart.expected+" required transition times present ("+Math.round(chart.expected ? chart.present/chart.expected*100 : 0)+"%)";
         var timeline=document.createElement("td");
         var chip=document.createElement("span"); chip.className="status-chip";
-        if(chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent="Out of order"; chip.title=chart.orderIssues.join(" "); }
+        if(providerMode) { chip.className += careTimes.length ? " good" : ""; chip.textContent=careTimes.length ? "Care-event times available" : "No care-event times recorded"; }
+        else if(chart.badInterval || chart.outOfOrder) { chip.className += " overdue"; chip.textContent="Out of order"; chip.title=chart.orderIssues.join(" "); }
         else if(chart.delayAlert) { chip.className += " warning"; chip.textContent="Delay >30 min"; }
         else if(chart.shortPacuStayAlert) { chip.className += " warning"; chip.textContent="PACU <30 min"; }
         else if(!chart.complete) { chip.className += " warning"; chip.textContent=chart.missing+" missing"; }
@@ -1544,9 +1578,10 @@
         var timingNotes = [];
         if(chart.pacuToCriteriaMinutes !== null) timingNotes.push("PACU in → D/C criteria: "+chart.pacuToCriteriaMinutes+" min"+(chart.shortPacuStayAlert ? " — REVIEW (<30 min)" : ""));
         if(chart.delayMinutes !== null) timingNotes.push("Criteria → PACU end: "+chart.delayMinutes+" min"+(chart.delayAlert ? " — nurse delay note required" : ""));
-        delay.textContent = timingNotes.length ? timingNotes.join(" · ") : "Not enough timestamps";
+        delay.textContent = providerMode ? (careTimes.length ? careTimes.join(" · ") : "No anesthesia or procedure event times recorded") : (timingNotes.length ? timingNotes.join(" · ") : "Not enough timestamps");
         var action=document.createElement("td");
-        if(chart.delayAlert) {
+        if(providerMode) action.textContent = careTimes.length ? "Review care-event times in patient chart" : "No provider care-event times recorded";
+        else if(chart.delayAlert) {
           var noteInput=document.createElement("input"); noteInput.className="delay-note"; noteInput.placeholder="Enter delay reason"; noteInput.setAttribute("aria-label","Delay reason for "+chart.name);
           var noteButton=document.createElement("button"); noteButton.textContent="Mark noted"; noteButton.type="button"; noteButton.style.marginTop="5px";
           noteButton.addEventListener("click",function(){
