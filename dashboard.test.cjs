@@ -47,3 +47,31 @@ app.activeDemoRole = "rn";
 app.renderDashboard();
 assert.equal(get("timing-heading").textContent,"PACU timing");
 assert.equal(get("dashboard-rows").children.at(-1).className,"row-warning");
+
+require("node:test")("Monthly validation stays inside the collapsed review", async () => {
+  const day = "2026-12-01";
+  get("report-day").value = day;
+  get("report-date").value = "2026-12";
+  app.chartOperationDate = () => day;
+  app.reportNurseForChart = () => ({name:"Test nurse"});
+  const charts = Array.from({length:31}, () => chart);
+  charts[0] = {...chart, events:[event("Patient OUT of Room",100),event("In PACU",50)]};
+  app.reportSources = async () => charts;
+  app.loadDailyReport();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(get("report-status").textContent,"");
+  assert.equal(get("quality-review").open,false);
+  assert.equal(get("quality-review").hidden,false);
+  assert.equal(get("quality-rows").children.length,1);
+  const details = get("quality-rows").children[0].children[3].textContent;
+  assert.match(details,/occurred before/);
+  assert.match(details,/Missing times: .*PACU End/);
+  assert.equal(get("hourly-report-rows").children.length,24);
+  for (const id of ["daily-report-rows","daily-patient-report-rows"]) {
+    assert.equal(get(id).children.length,31);
+    assert.ok(get(id).children.every(row => !row.className));
+  }
+  assert.equal(app.dailyReportRows[0].status,"Out of order");
+  assert.equal(get("download-daily-report").disabled,false);
+  assert.equal(get("export-billing").disabled,false);
+});
