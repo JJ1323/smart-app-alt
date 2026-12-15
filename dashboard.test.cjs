@@ -4,7 +4,9 @@ const html = require("node:fs").readFileSync(__dirname + "/index.html", "utf8");
 const nodes = {};
 function element() {
   return { value:"", dataset:{}, style:{}, classList:{toggle(){},add(){},remove(){}},
-    addEventListener(){}, setAttribute(){}, children:[],
+    listeners:{}, addEventListener(type,fn){this.listeners[type]=fn},
+    set textContent(value){this.text=value;this.children=[]}, get textContent(){return this.text},
+    setAttribute(){}, children:[],
     append(...items){this.children.push(...items)}, appendChild(item){this.append(item)} };
 }
 const get = id => nodes[id] ||= element();
@@ -67,11 +69,60 @@ require("node:test")("Monthly validation stays inside the collapsed review", asy
   assert.match(details,/occurred before/);
   assert.match(details,/Missing times: .*PACU End/);
   assert.equal(get("hourly-report-rows").children.length,24);
-  for (const id of ["daily-report-rows","daily-patient-report-rows"]) {
+  for (const id of ["nurse-detail-rows","daily-patient-report-rows"]) {
     assert.equal(get(id).children.length,31);
     assert.ok(get(id).children.every(row => !row.className));
   }
-  assert.equal(app.dailyReportRows[0].status,"Out of order");
-  assert.equal(get("download-daily-report").disabled,false);
+  assert.equal(app.operationRows[0].status,"Out of order");
+  assert.equal(get("export-nurse").disabled,false);
   assert.equal(get("export-billing").disabled,false);
+});
+
+require("node:test")("Operation day and nurse period work independently across months", async () => {
+  const make = (date,nurse,hour) => {
+    const start = new Date(date+"T00:00:00").getTime()+hour*3600000;
+    return {patient,date,nurse,events:[event("In PACU",start),event("PACU End",start+3600000)]};
+  };
+  const records = [make("2026-12-01","A",9), make("2026-12-02","A",10),
+    make("2027-01-01","A",12),make("2027-01-01","B",14)];
+  app.reportSources = async () => records;
+  app.chartOperationDate = row => row.date;
+  app.reportNurseForChart = row => ({name:row.nurse});
+  get("report-day").value="2026-12-01";
+  get("report-date").value="2026-12";
+  get("nurse-period").value="daily";
+  await app.loadDailyReport();
+  const hourly = (hour,col) => get("hourly-report-rows").children[hour].children[col].textContent;
+  assert.equal(hourly(9,1),"1");
+  get("report-day").value="2027-01-01";
+  get("report-day").listeners.input();
+  assert.equal(get("flow-day").textContent,"2027-01-01 · 2 patients");
+  assert.equal(hourly(9,1),"0");
+  assert.equal(hourly(12,1),"1");
+  assert.equal(hourly(15,2),"1");
+  assert.equal(app.nurseMetrics().length,2);
+  get("nurse-report-filter").value="A";
+  get("nurse-report-filter").listeners.change();
+  assert.equal(app.nurseMetrics()[0][1],1);
+  assert.equal(get("nurse-detail-rows").children.length,1);
+  assert.equal(get("daily-patient-report-rows").children.length,2);
+  let csv;
+  app.Blob=Blob;
+  app.URL={createObjectURL(blob){csv=blob.text();return "blob:test"},revokeObjectURL(){}};
+  app.document.body=element();
+  app.document.createElement=()=>({...element(),click(){},remove(){}});
+  get("export-nurse").listeners.click();
+  assert.match(await csv,/"daily","2027-01-01","A","1"/);
+  get("nurse-period").value="monthly";
+  get("nurse-period").listeners.change();
+  assert.equal(get("nurse-detail-rows").children.length,1);
+  assert.equal(app.nurseMetrics()[0][1],2);
+  get("export-nurse").listeners.click();
+  assert.match(await csv,/"monthly","2026-12","A","2","2 h 0 min","1 h 0 min"/);
+  assert.doesNotMatch(await csv,/MRN|Out of room|PACU End/);
+  get("report-day").value="2027-01-03";
+  get("report-day").listeners.change();
+  assert.equal(get("nurse-detail-rows").children.length,0);
+  assert.equal(hourly(12,1),"0");
+  assert.equal(app.nurseMetrics()[0][1],2);
 });
