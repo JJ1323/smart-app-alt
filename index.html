@@ -63,18 +63,24 @@
           <select id="demo-character"><option value="ariel">Ariel · Synthea training case</option></select>
         </label>
       </div>
+      <label for="training-source">Training patient source
+        <select id="training-source"><option value="sandbox">SMART Health IT sandbox patients</option><option value="local">Local fictional training patients</option></select>
+      </label>
+      <p class="muted">Sandbox mode reads public test patient demographics and adds simulated 2026 perioperative events locally. No data is written to the sandbox.</p>
       <button id="load-demo" type="button" class="sign-in-submit" onclick="window.startTrainingSignIn()">Continue to dashboard</button>
       <p id="signin-status" class="muted" role="status" aria-live="polite">Choose your training role, then continue to the dashboard.</p>
       <script>
         // Keep the tap response independent of the main app script so a startup
         // error is visible instead of leaving the sign-in button apparently inert.
-        window.startTrainingSignIn = function () {
+        window.startTrainingSignIn = async function () {
           var status = document.getElementById("signin-status");
           if (status) status.textContent = "Opening your selected training workspace…";
           try {
             if (typeof window.loadSyntheticExample !== "function") {
               throw new Error("The app did not finish loading. Refresh the page; if this continues, the app script failed to start.");
             }
+            if (document.getElementById("training-source").value === "sandbox") await window.loadSandboxTrainingPatients();
+            else window.restoreLocalTrainingPatients();
             window.loadSyntheticExample();
           } catch (error) {
             if (status) status.textContent = "Could not open the dashboard: " + ((error && error.message) || String(error));
@@ -478,6 +484,42 @@
       document.getElementById("provider-login-wrap").hidden = role === "rn";
       document.getElementById("rn-login-wrap").hidden = role !== "rn";
       document.getElementById("load-demo").textContent = role === "rn" ? "Continue to RN dashboard" : "Continue to provider dashboard";
+    }
+
+    var localTrainingCases = window.SYNTHEA_DEMO_CASES;
+    function restoreLocalTrainingPatients() {
+      window.SYNTHEA_DEMO_CASES = localTrainingCases;
+      document.getElementById("demo-character").replaceChildren(new Option("Ariel · Synthea training case","ariel"));
+    }
+    async function loadSandboxTrainingPatients() {
+      if (clientContext || isSmartLaunch) throw new Error("Sandbox training is separate from authorized EHR sessions.");
+      var status=document.getElementById("signin-status");
+      status.textContent="Loading public SMART Health IT test patients…";
+      var response=await fetch("https://r4.smarthealthit.org/Patient?_count=96",{headers:{Accept:"application/fhir+json"},credentials:"omit"});
+      if(!response.ok) throw new Error("Sandbox returned HTTP "+response.status+". Choose local fictional training patients to continue offline.");
+      var bundle=await response.json();
+      var patients=(bundle.entry||[]).map(function(e){return e.resource;}).filter(function(p){return p&&p.resourceType==="Patient"&&p.id;});
+      var unique=new Map(patients.map(function(p){return [p.id,p];}));
+      patients=Array.from(unique.values());
+      if(patients.length<8) throw new Error("Sandbox returned fewer than eight distinct patients. Choose local training or try again.");
+      var templates=Object.values(localTrainingCases).filter(function(c){return c.key.indexOf("annual-2026-")===0;});
+      if(!templates.length) throw new Error("2026 training timelines are unavailable.");
+      var cases={};
+      patients.slice(0,96).forEach(function(p,i){
+        var c=JSON.parse(JSON.stringify(templates[i%templates.length]));
+        var key="smart-sandbox-"+p.id;
+        c.key=key;
+        c.patient={resourceType:"Patient",id:"sandbox-"+p.id,name:p.name||[],gender:p.gender,birthDate:p.birthDate,identifier:[{type:{text:"Medical record number"},value:"SANDBOX-"+p.id}],meta:{tag:[{code:"sandbox-training"}]}};
+        c.alias=formatName(c.patient);
+        [c.procedure].concat(c.observations).forEach(function(e,j){e.id=key+"-"+j;e.subject={reference:"Patient/"+c.patient.id};});
+        c.source={generator:"SMART Health IT public sandbox demographics; simulated perioperative events",month:c.anchor.slice(0,7)};
+        cases[key]=c;
+      });
+      window.SYNTHEA_DEMO_CASES=cases;
+      var select=document.getElementById("demo-character");
+      select.replaceChildren();
+      Object.keys(cases).forEach(function(k){select.add(new Option(cases[k].alias,k));});
+      status.textContent="Loaded "+Object.keys(cases).length+" sandbox patients with simulated event times.";
     }
 
     function loadSyntheticExample() {
