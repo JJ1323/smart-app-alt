@@ -134,7 +134,10 @@
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients</h3><p class="muted">Every synthetic patient receives a provider and RN assignment by default. Select patients below to change assignments. Changes are saved in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-rn">Assign to RN <select id="assignment-rn"><option value="marina">Nurse Marina · PACU RN</option><option value="shelly">Nurse Shelly · Circulating RN</option><option value="coral">Nurse Coral · PACU RN</option><option value="finn">Nurse Finn · Recovery RN</option><option value="dory">Nurse Dory · Float RN</option><option value="tiana">Nurse Tiana · Charge RN</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save provider assignments</button><button id="save-nurse-assignments" type="button">Save RN assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
-          <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or MRN" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><label id="review-wrap">Review <select id="review" onchange="changeReview(this.value)"><option value="provider">Intra-op procedure</option><option value="anesthesia">Anesthesia</option></select></label><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
+          <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or MRN" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><label id="review-wrap">Review <select id="review" onchange="changeReview(this.value)"><option value="provider">Intra-op procedure</option><option value="anesthesia">Anesthesia</option></select></label><div id="care-report-controls" class="report-controls" hidden>
+            <label>Operation month <input id="care-month" type="month"></label>
+            <button type="button" id="pull-care" disabled>Pull monthly report</button>
+          </div><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
           <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th id="assigned-rn-heading" hidden>Assigned RN(s)</th><th>Chart completion</th><th>Compliance status</th><th id="timing-heading">PACU timing</th><th>Next action</th><th>Patient chart</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <p id="dashboard-footnote" class="muted">Patient access remains limited to charts returned by the current SMART session. Room details appear when returned in Encounter location data. Refresh to update.</p>
@@ -269,6 +272,9 @@
     updateSignInRole();
 
     document.getElementById("run-daily-report").addEventListener("click", loadDailyReport);
+    document.getElementById("care-month").value = localDateValue(new Date()).slice(0,7);
+    document.getElementById("care-month").addEventListener("change", updateCareDownload);
+    document.getElementById("pull-care").addEventListener("click", downloadMonthlyCare);
     document.getElementById("pull-monthly-pacu").addEventListener("click", downloadMonthlyPacu);
     document.getElementById("export-nurse").addEventListener("click", downloadNurseReport);
     document.getElementById("report-date").value = localDateValue(new Date()).slice(0, 7);
@@ -501,8 +507,8 @@
 
     var reportRequiredMilestones = ["Patient OUT of Room","In PACU","D/C Criteria Met-PACU/Higher Level of Care","PACU End"];
     var careReviews = {
-      provider: {title:"Intra-op procedure", labels:["Incision","Closing"]},
-      anesthesia: {title:"Anesthesia", labels:["Anesthesia MD Ready","Anesthesia Start","Induction","Anesthesia End"]}
+      provider: {title:"Intra-op procedure", start:"Incision", end:"Closing", labels:["Incision","Closing"]},
+      anesthesia: {title:"Anesthesia", start:"Anesthesia Start", end:"Anesthesia End", labels:["Anesthesia MD Ready","Anesthesia Start","Induction","Anesthesia End"]}
     };
 
     function changeReview(role) {
@@ -893,6 +899,8 @@
 
     function loadDashboardData(showLoading) {
       if (showLoading) {
+        dashboardCharts=[];
+        updateCareDownload();
         document.getElementById("dashboard-subtitle").textContent = "Refreshing accessible charts…";
         document.getElementById("dashboard-rows").textContent = "";
       }
@@ -1314,26 +1322,81 @@
       downloadCsv(rows,"nurse-productivity-"+mode+"-"+period+".csv");
     }
 
+    function scopedDashboardCharts() {
+      return dashboardMode === "provider"
+        ? dashboardCharts.filter(activeDemoRole === "rn" ? chartAssignedToActiveNurse : chartAssignedToActiveProvider)
+        : dashboardCharts.slice();
+    }
+
+    function careReportDate(chart,review) {
+      if(chart.operationDate)return chart.operationDate;
+      // Some charts contain only the clinician's milestones.
+      var first=reportEvent(chart.events,review.start);
+      if(!first)first=reviewCare(chart.events,review).selected
+        .filter(function(event){return Number.isFinite(event.time)&&!event.incompleteInterval;})
+        .sort(function(a,b){return a.time-b.time;})[0];
+      return first ? localDateValue(new Date(first.time)) : "";
+    }
+
+    function updateCareDownload() {
+      var review=careReviews[activeDemoRole];
+      document.getElementById("care-report-controls").hidden=!review;
+      var button=document.getElementById("pull-care");
+      button.disabled=true;
+      if(!review)return;
+      var month=document.getElementById("care-month").value;
+      var count=month ? scopedDashboardCharts().filter(function(chart){
+        return careReportDate(chart,review).slice(0,7)===month;
+      }).length : 0;
+      button.disabled=!count;
+      button.textContent="Pull monthly "+activeDemoRole+" report ("+count+")";
+    }
+
+    function downloadMonthlyCare() {
+      var review=careReviews[activeDemoRole];
+      var month=document.getElementById("care-month").value;
+      if(!review || !month)return;
+      var patients=[];
+      scopedDashboardCharts().forEach(function(chart) {
+        var date=careReportDate(chart,review);
+        if(date.slice(0,7)!==month)return;
+        var times=review.labels.map(function(label) {
+          var event=reportEvent(chart.events,label);
+          return event ? event.time : NaN;
+        });
+        patients.push({date:date,patient:chart.name,mrn:getMRN(chart.patient),times:times});
+      });
+      exportMonthlyTimes(activeDemoRole,month,patients,review.labels,
+        review.labels.indexOf(review.start),review.labels.indexOf(review.end),
+        ["Starts ("+review.start+")","Ends ("+review.end+")"]);
+    }
+
     function downloadMonthlyPacu() {
       var month=document.getElementById("report-date").value;
       if(activeDemoRole!=="rn" || !month)return;
       var patients=operationRows.filter(function(row){return row.operationDate.slice(0,7)===month;})
-        .sort(function(a,b){return a.operationDate.localeCompare(b.operationDate) ||
-          (Number.isFinite(a.arrivalTime)?a.arrivalTime:Infinity)-(Number.isFinite(b.arrivalTime)?b.arrivalTime:Infinity);});
+        .map(function(row){return {date:row.operationDate,patient:row.patient,mrn:row.mrn,times:[row.arrivalTime,row.departureTime]};});
+      exportMonthlyTimes("pacu",month,patients,["In PACU","PACU End"],0,1,["In PACU arrivals","PACU End departures"]);
+    }
+
+    function exportMonthlyTimes(role,month,patients,labels,startIndex,endIndex,hourLabels) {
       if(!patients.length)return;
-      var rows=[["Operation date","Patient","MRN","In PACU","PACU End"]];
+      function sortTime(row){return Number.isFinite(row.times[startIndex])?row.times[startIndex]:Infinity;}
+      patients.sort(function(a,b){return a.date.localeCompare(b.date)||sortTime(a)-sortTime(b)||a.patient.localeCompare(b.patient);});
+      var rows=[["Operation date","Patient","MRN"].concat(labels)];
       var hours=Array.from({length:24},function(_,h){return [String(h).padStart(2,"0")+":00",0,0];});
-      function timestamp(time,column) {
-        if(!Number.isFinite(time))return "";
-        var date=new Date(time);
-        hours[date.getHours()][column]++;
-        return localDateValue(date)+" "+date.toTimeString().slice(0,5);
-      }
       patients.forEach(function(row){
-        rows.push([row.operationDate,row.patient,row.mrn,timestamp(row.arrivalTime,1),timestamp(row.departureTime,2)]);
+        var timestamps=row.times.map(function(time,index){
+          if(!Number.isFinite(time))return "";
+          var date=new Date(time);
+          if(index===startIndex)hours[date.getHours()][1]++;
+          if(index===endIndex)hours[date.getHours()][2]++;
+          return localDateValue(date)+" "+date.toTimeString().slice(0,5);
+        });
+        rows.push([row.date,row.patient,row.mrn].concat(timestamps));
       });
-      rows.push([],["Hour starting (local)","In PACU arrivals","PACU End departures"]);
-      downloadCsv(rows.concat(hours),"monthly-pacu-"+month+".csv");
+      rows.push([],["Hour starting (local)"].concat(hourLabels));
+      downloadCsv(rows.concat(hours),"monthly-"+role+"-"+month+".csv");
     }
 
     function downloadCsv(rows,filename) {
@@ -1596,7 +1659,8 @@
       var selectedDate = document.getElementById("dashboard-date").value || document.getElementById("report-date").value;
       // The charge nurse census must account for every patient returned to this SMART session.
       // Date-specific filtering belongs in the separate daily report, not the area census.
-      var charts = dashboardMode === "provider" ? dashboardCharts.filter(activeDemoRole === "rn" ? chartAssignedToActiveNurse : chartAssignedToActiveProvider) : dashboardCharts.slice();
+      var charts = scopedDashboardCharts();
+      updateCareDownload();
       var providerMode = activeDemoRole !== "rn";
       var review = careReviews[activeDemoRole];
       document.getElementById("review-wrap").hidden = !providerMode;

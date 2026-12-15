@@ -160,3 +160,52 @@ require("node:test")("Monthly pull includes all nurses, overnight ends and incom
   await app.loadDailyReport();
   assert.equal(get("pull-monthly-pacu").disabled,true);
 });
+
+require("node:test")("Clinician reports count only the role's start and end in their actual local hours", async () => {
+  const at = (label,day,hour,minute) => event(label,new Date(2026,11,day,hour,minute).getTime());
+  const events = [
+    at("Anesthesia MD Ready",31,19,10),at("Anesthesia Start",31,20,5),
+    at("Induction",31,21,10),at("Skin incision",31,22,59),
+    at("Skin closure",31,23,50),at("Anesthesia End",32,0,15),at("In PACU",32,1,10)
+  ];
+  const primary={name:"Assigned",patient,operationDate:"2026-12-31",events};
+  app.dashboardCharts=[primary,{...primary,name:"Other",operationDate:"",events:[at("Incision",8,8,30)]},
+    {...primary,name:"January",operationDate:"2027-01-01"}];
+  app.chartAssignedToActiveProvider=row=>row===primary;
+  app.dashboardMode="provider";
+  get("care-month").value="2026-12";
+  app.Blob=Blob;
+  let data,filename;
+  app.URL={createObjectURL(blob){data=blob.text();return "blob:test"},revokeObjectURL(){}};
+  app.document.body=element();
+  app.document.createElement=()=>({...element(),click(){filename=this.download},remove(){}});
+  const pull=async role=>{
+    app.activeDemoRole=role;
+    get("care-month").listeners.change();
+    assert.equal(get("pull-care").disabled,false);
+    get("pull-care").listeners.click();
+    const csv=await data;
+    assert.equal(filename,"monthly-"+role+"-2026-12.csv");
+    assert.doesNotMatch(csv,/January|PACU/);
+    assert.equal(csv.match(/^"\d\d:00"/gm).length,24);
+    return csv;
+  };
+  const provider=await pull("provider");
+  assert.doesNotMatch(provider,/Other|Anesthesia|Induction/);
+  assert.match(provider,/"22:00","1","0"/);
+  assert.match(provider,/"23:00","0","1"/);
+  const anesthesia=await pull("anesthesia");
+  assert.doesNotMatch(anesthesia,/Other|Incision|Closing/);
+  assert.match(anesthesia,/"Anesthesia MD Ready","Anesthesia Start","Induction","Anesthesia End"/);
+  assert.match(anesthesia,/"20:00","1","0"/);
+  assert.match(anesthesia,/"00:00","0","1"/);
+  assert.equal(anesthesia.match(/^"\d\d:00",.*"1"/gm).length,2);
+  app.dashboardMode="unit";
+  const unit=await pull("provider");
+  assert.match(unit,/"Other".*"2026-12-08 08:30",""/);
+  assert.match(unit,/"08:00","1","0"/);
+  app.activeDemoRole="rn";
+  app.updateCareDownload();
+  assert.equal(get("care-report-controls").hidden,true);
+  assert.equal(get("pull-care").disabled,true);
+});
