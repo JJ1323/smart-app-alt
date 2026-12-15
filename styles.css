@@ -262,3 +262,7 @@ td.time { white-space: nowrap; }
 @media (max-width: 960px) {
   .operations-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+.training-link { display: inline-flex; align-items: center; padding: 9px 12px; border-radius: 7px; background: #155b73; color: white; font-weight: 600; text-decoration: none; }
+.training-link:hover, .training-link:focus-visible { background: #123449; text-decoration: underline; }
+.app-tabs { flex-wrap: wrap; }

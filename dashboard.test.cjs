@@ -249,3 +249,30 @@ require("node:test")("GitHub Pages starts provider authorization without redirec
   assert.equal(calls.length,1);
   assert.equal(calls[0].redirectUri,"https://example.org/smart-app-alt/index.html");
 });
+
+require("node:test")("SMART sandbox keeps the training workspace separate", () => {
+  assert.equal((html.match(/href="\.\/\?training=1" target="_blank" rel="noopener noreferrer"/g)||[]).length,2);
+  app.activeDemoRole="provider";
+  app.clientContext={state:{serverUrl:"https://launch.smarthealthit.org/v/r4/sim/example/fhir"}};
+  app.showRecord(patient,[],null,false);
+  assert.equal(get("chart-training").hidden,false);
+  assert.equal(get("dashboard-training").hidden,false);
+  app.closeDashboard();
+  assert.equal(get("provider-entry").hidden,true);
+  app.loadSyntheticExample();
+  assert.equal(app.syntheticWorkspace,false);
+  app.clientContext.state.serverUrl="https://hospital.example/fhir";
+  app.showRecord(patient,[],null,false);
+  assert.equal(get("chart-training").hidden,true);
+  app.clientContext=null;
+  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/synthea-demo-data.js","utf8"),app);
+  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/december-2026-demo-data.js","utf8"),app);
+  assert.equal(app.DECEMBER_2026_DEMO_CASE_KEYS.length,31);
+  get("demo-character").value=app.DECEMBER_2026_DEMO_CASE_KEYS[0];
+  get("demo-role").value="rn";
+  app.openDashboard=()=>{};
+  app.loadSyntheticExample();
+  assert.equal(app.syntheticWorkspace,true);
+  assert.equal(get("report-date").value,"2026-12");
+  assert.equal(get("dashboard-source").textContent,"Synthetic training patients");
+});

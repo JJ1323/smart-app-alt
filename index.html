@@ -88,6 +88,7 @@
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>Synthetic training preview.</strong> This chart uses fictional patient data. Some cases intentionally include missing or out-of-order times for alert-review practice. Training edits stay in this browser session and are never sent to an EHR.</p>
       <nav class="app-tabs" aria-label="Workspace sections">
+        <a id="chart-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open synthetic patients ↗</a>
         <button id="clinical-tab" type="button" aria-pressed="true">Dashboard</button>
         <button id="reports-tab" type="button" aria-pressed="false">Reports</button>
       </nav>
@@ -132,7 +133,7 @@
       <div id="clinical-tab-panel">
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
-          <div class="toolbar"><div><p class="eyebrow" style="color:#61717e">CLINICAL OPERATIONS</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button id="refresh-dashboard" type="button">Refresh now</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <div class="toolbar"><div><p id="dashboard-source" class="eyebrow" style="color:#61717e">Clinical operations</p><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><a id="dashboard-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open synthetic patients ↗</a><button id="refresh-dashboard" type="button">Refresh now</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <section id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><h3>Assign training patients</h3><p class="muted">Every synthetic patient receives a provider and RN assignment by default. Select patients below to change assignments. Changes are saved in this browser for training only.</p><div class="toolbar"><label for="assignment-provider">Assign to provider <select id="assignment-provider"><option value="mark-greene">Dr. Mark Greene</option><option value="john-carter">Dr. John Carter</option><option value="kerry-weaver">Dr. Kerry Weaver</option><option value="peter-benton">Dr. Peter Benton</option><option value="meredith-grey">Dr. Meredith Grey</option><option value="miranda-bailey">Dr. Miranda Bailey</option><option value="derek-shepherd">Dr. Derek Shepherd</option><option value="cristina-yang">Dr. Cristina Yang</option></select></label><label for="assignment-rn">Assign to RN <select id="assignment-rn"><option value="marina">Nurse Marina · PACU RN</option><option value="shelly">Nurse Shelly · Circulating RN</option><option value="coral">Nurse Coral · PACU RN</option><option value="finn">Nurse Finn · Recovery RN</option><option value="dory">Nurse Dory · Float RN</option><option value="tiana">Nurse Tiana · Charge RN</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save provider assignments</button><button id="save-nurse-assignments" type="button">Save RN assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></section>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
@@ -376,6 +377,12 @@
       document.getElementById("provider-entry").hidden = true;
       document.getElementById("app").hidden = false;
       document.getElementById("demo-note").hidden = !synthetic;
+      var server = clientContext && clientContext.state && clientContext.state.serverUrl;
+      var sandbox = !synthetic && !!server && server.startsWith("https://launch.smarthealthit.org/");
+      document.getElementById("chart-training").hidden = !sandbox;
+      document.getElementById("dashboard-training").hidden = !sandbox;
+      document.getElementById("close-dashboard").textContent = clientContext ? "Return to chart" : "Close";
+      document.getElementById("dashboard-source").textContent = synthetic ? "Synthetic training patients" : sandbox ? "SMART Health IT sandbox" : "Clinical operations";
       document.getElementById("reports-tab").hidden = activeDemoRole !== "rn";
       document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-meta").textContent = [patient.gender || "Gender not recorded", patient.birthDate ? "DOB " + patient.birthDate : "DOB not recorded", "MRN " + getMRN(patient)].join(" · ");
@@ -413,7 +420,10 @@
         option.textContent="Dec "+key.slice(-2)+" — "+scenario.alias;
         group.appendChild(option);
       });
-      if(group.children.length) select.appendChild(group);
+      if(group.children.length) {
+        select.appendChild(group);
+        if (params.has("training")) select.value=window.DECEMBER_2026_DEMO_CASE_KEYS[0];
+      }
     })();
 
     function updateSignInRole() {
@@ -424,6 +434,7 @@
     }
 
     function loadSyntheticExample() {
+      if (clientContext) return;
       try {
       if (!window.SYNTHEA_DEMO_CASES || !Object.keys(window.SYNTHEA_DEMO_CASES).length) {
         throw new Error("Synthetic patient data did not load. Refresh the page and try again.");
@@ -435,6 +446,12 @@
       dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
       var scenario = window.SYNTHEA_DEMO_CASES[document.getElementById("demo-character").value] || window.SYNTHEA_DEMO_CASES.ariel;
       var patient = scenario.patient;
+      var date = operationDateFromEvents(syntheticCaseEvents(scenario));
+      if (date) {
+        document.getElementById("report-day").value = date;
+        document.getElementById("report-date").value = date.slice(0,7);
+        document.getElementById("care-month").value = date.slice(0,7);
+      }
       var careTeam = {
         anesthesia: { resource:{resourceType:"Practitioner",id:"synthetic-anesthesiologist",name:[{use:"official",text:"Dr. Avery Morgan"}]}, display:"Dr. Avery Morgan · Anesthesiologist (synthetic)" },
         surgeon: { resource:{resourceType:"Practitioner",id:"synthetic-procedure-surgeon",name:[{use:"official",text:"Dr. Coral Reef"}]}, display:"Dr. Coral Reef · Procedure Surgeon (synthetic)" },
@@ -858,6 +875,10 @@
     function closeDashboard() {
       document.getElementById("dashboard-modal").hidden = true;
       if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
+      if (clientContext) {
+        showPatientChart(true);
+        return;
+      }
       // Closing the dashboard returns to the app's home/sign-in screen, never to
       // whichever patient (including the Ariel training example) was last reviewed.
       showPatientChart(false);
