@@ -22,7 +22,7 @@
     <p><button id="browse" type="button">Browse patients</button></p>
     <p id="status"></p>
     <p id="error" class="error"></p>
-    <p><a href="./">Back to the app</a></p>
+    <p><a href="./?training=1">Open training mode</a></p>
   </main>
   <script>
     document.getElementById("authorize").addEventListener("click", function(){authorize("");});
@@ -140,6 +140,10 @@
     function showError(message) {
       if(message)document.getElementById("status").textContent = "";
       document.getElementById("error").textContent = message;
+    }
+
+    if (new URL(location.href).searchParams.get("start") === "provider") {
+      authorize("");
     }
   </script>
 </body>

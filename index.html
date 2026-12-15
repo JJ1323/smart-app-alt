@@ -165,7 +165,7 @@
         <p id="empty-events" class="empty" hidden>No Procedure or Observation resources were found for this patient.</p>
       </section>
       <section class="card" id="patient-review-card"><h2>Review key</h2><div class="legend"><span>🟢 🙂 Complete times, ordered</span><span>🟡 😐 Missing or ambiguous time</span><span>🔴 ☹️ Conflicting chronology</span></div><p class="muted">Always verify alerts against the source clinical record before taking action.</p></section>
-      <p><a href="./" id="sign-out">End session</a></p>
+      <p><a href="./?training=1" id="sign-out">End session</a></p>
       </div>
     </section>
     <p id="error" class="error" hidden role="alert"></p>
@@ -192,7 +192,16 @@
     var demoAssignmentStorageKey = "or-pacu-demo-provider-assignments-v1";
     var demoNurseAssignmentStorageKey = "or-pacu-demo-nurse-assignments-v1";
     function initializeSmartLaunch() {
-      if (!isSmartLaunch) return;
+      if (!isSmartLaunch) {
+        // Only bare site launches start the sandbox. Never redirect OAuth callbacks.
+        if (location.protocol === "https:" && location.pathname.endsWith("/") &&
+            !params.has("training") && !(window.SMART_CONFIG && window.SMART_CONFIG.clientId)) {
+          document.getElementById("provider-entry").hidden = true;
+          document.getElementById("smart-launch-status").hidden = false;
+          location.replace("./launch.html?start=provider");
+        }
+        return;
+      }
       document.getElementById("provider-entry").hidden = true;
       document.getElementById("smart-launch-status").hidden = false;
       if (params.has("error")) {
@@ -289,7 +298,7 @@
     document.getElementById("nurse-report-filter").addEventListener("change", renderProductivityReports);
     document.getElementById("nurse-period").addEventListener("change", renderProductivityReports);
     document.getElementById("dashboard-date").addEventListener("change", function(){renderDashboard();});
-    document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
+    document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./?training=1"; });
 
     function selectAppTab(tab) {
       var reports = tab === "reports" && activeDemoRole === "rn";
