@@ -219,7 +219,7 @@ require("node:test")("Sandbox launches use a separate public client and callback
   sandbox.window=sandbox;
   vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],sandbox);
   get("authorize").listeners.click();
-  assert.equal(options.iss,"https://launch.smarthealthit.org/v/r4/fhir");
+  assert.equal(options.iss,"https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir");
   assert.equal(options.redirectUri,"https://example.org/app/index.html");
   assert.match(options.scope,/launch\/patient/);
   assert.doesNotMatch(options.scope,/user\/|write/);

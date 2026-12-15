@@ -105,7 +105,8 @@
         showError("The SMART library did not load. Reload this page to try again.");
         return;
       }
-      var sandboxIss = "https://launch.smarthealthit.org/v/r4/fhir";
+      // SMART Launcher R4 provider standalone preset with login and consent enabled.
+      var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir";
       if (patientId) {
         var encoded = btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replaceAll("+", "-").replaceAll("/", "_");
         sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/" + encoded + "/fhir";
