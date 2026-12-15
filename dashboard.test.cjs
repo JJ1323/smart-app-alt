@@ -226,3 +226,26 @@ require("node:test")("Sandbox launches use a separate public client and callback
   sandbox.authorize("sample");
   assert.match(options.iss,/^https:\/\/launch\.smarthealthit\.org\/v\/r4\/sim\/.+\/fhir$/);
 });
+
+require("node:test")("GitHub Pages starts provider authorization without redirecting training or callbacks", () => {
+  const redirects=[];
+  const location={protocol:"https:",pathname:"/smart-app-alt/",search:"",replace:url=>redirects.push(url)};
+  function open(search) {
+    const page={document:app.document,location:{...location,search},URLSearchParams,console,SMART_CONFIG:{clientId:""}};
+    page.window=page;
+    vm.runInNewContext(html.split("<script>").pop().split("</script>")[0],page);
+  }
+  open("");
+  open("?training=1");
+  open("?error=access_denied&state=demo");
+  open("?iss=https%3A%2F%2Fexample.org&launch=demo");
+  assert.deepEqual(redirects,["./launch.html?start=provider"]);
+  const source=require("node:fs").readFileSync(__dirname+"/launch.html","utf8");
+  const calls=[];
+  const page={document:app.document,URL,btoa,location:{href:new URL(redirects[0],"https://example.org/smart-app-alt/").href},
+    FHIR:{oauth2:{authorize(options){calls.push(options);return Promise.resolve();}}}};
+  page.window=page;
+  vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],page);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].redirectUri,"https://example.org/smart-app-alt/index.html");
+});
