@@ -54,6 +54,8 @@ The provider demo includes 31 fictional training cases dated December 1–31, 20
 
 - **Provider** checks Incision and Closing. **Anesthesia** checks Anesthesia MD Ready, Anesthesia Start, Induction and Anesthesia End. Choose the role at demo login or switch the dashboard Review selector. SMART sessions default to Provider. Both views exclude recovery milestones. Yellow indicates missing or incomplete times and red indicates reversed intervals or out-of-order times within the selected review.
 
+On the clinical dashboard, choose **Review** and **Operation month**, then pull the monthly CSV. The download uses the current dashboard scope before search and status filters. It lists the first usable timestamp for each review milestone per chart. Provider hourly totals count Incision and Closing. Anesthesia totals count Anesthesia Start and Anesthesia End. MD Ready and Induction appear only in patient details. Each endpoint counts independently in its local hour, including overnight ends. Missing endpoints stay blank. If no operation date is available, the report uses the role’s start date or earliest usable role milestone.
+
 Run `node dashboard.test.cjs` to check role-specific timing and RN delay behavior.
 
 - **RN and charge views:** retain PACU transition alerts and reports. Green means out-of-room, in-PACU, discharge-criteria-met, and out-of-PACU times are present and ordered; yellow means one or more required times is missing or unusable; red means a required PACU event is out of order. Warnings name the affected event and its time.
