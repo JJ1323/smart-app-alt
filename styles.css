@@ -245,3 +245,19 @@ td.time { white-space: nowrap; }
 #quality-review summary { padding: 12px 0 2px; cursor: pointer; font-weight: 600; color: #155b73; }
 #quality-review .table-wrap { margin-top: 10px; max-height: 22rem; overflow: auto; }
 #quality-review td:last-child { white-space: normal; min-width: 18rem; line-height: 1.5; }
+
+/* Keep report controls and column headings accessible while reviewing long lists. */
+.operations-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
+#reports-panel .card { min-width: 0; padding: 15px 17px; margin-bottom: 14px; }
+#reports-panel .card > .table-wrap { max-height: min(38vh, 22rem); }
+#reports-panel .card > .table-wrap table { min-width: 0; }
+#reports-panel .card > .table-wrap :is(th, td) { padding: 7px 9px; }
+#reports-panel .card > .table-wrap th { position: sticky; top: 0; z-index: 1; }
+#reports-panel .report-controls select { max-width: 100%; min-height: 36px; }
+#reports-panel .report-controls label { min-width: 0; max-width: 100%; }
+#reports-panel .report-subheading { margin-top: 0; }
+.operations-grid .muted { margin: 8px 0; font-size: .86rem; }
+.operations-grid td:first-child { overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .operations-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
