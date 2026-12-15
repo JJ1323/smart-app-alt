@@ -93,6 +93,13 @@
         <section class="card">
           <div class="toolbar"><div><p class="eyebrow">PACU OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily arrivals and departures by hour, monthly patient transitions, and nurse-level PACU patient-time review.</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Export daily Excel report</button><button id="download-daily-report" type="button" disabled>Download monthly CSV</button></div></div>
           <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
+          <details id="quality-review" hidden>
+            <summary>Data Quality Review</summary>
+            <div class="table-wrap"><table aria-label="Monthly timing issues">
+              <thead><tr><th>Operation date</th><th>Patient</th><th>MRN</th><th>Timing details</th></tr></thead>
+              <tbody id="quality-rows"></tbody>
+            </table></div>
+          </details>
         </section>
         <section class="card" aria-labelledby="hourly-report-title">
           <div class="toolbar"><div><h2 id="hourly-report-title">Daily PACU flow by hour</h2><p class="muted">Arrival uses In PACU time; departure uses PACU End time.</p></div></div>
@@ -100,11 +107,11 @@
         </section>
         <section class="card" aria-labelledby="daily-patient-report-title">
           <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily patient productivity</h2><p class="muted">Patient-level arrival, departure, and elapsed PACU time for the selected operation day.</p></div></div>
-          <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Status</th><th>Nurse</th><th>Patient</th><th>MRN</th><th>In PACU</th><th>PACU End</th><th>PACU time</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
+          <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Nurse</th><th>Patient</th><th>MRN</th><th>In PACU</th><th>PACU End</th><th>PACU time</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
         </section>
         <section class="card" aria-labelledby="monthly-report-title">
           <div class="toolbar"><div><h2 id="monthly-report-title">Monthly PACU transitions</h2><p class="muted">All accessible patient transitions during the selected operation month.</p></div></div>
-          <div class="table-wrap"><table style="min-width:1120px"><thead><tr><th>Date</th><th>Status</th><th>Nurse</th><th>Patient</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th><th>PACU time</th></tr></thead><tbody id="daily-report-rows"></tbody></table></div>
+          <div class="table-wrap"><table style="min-width:1120px"><thead><tr><th>Date</th><th>Nurse</th><th>Patient</th><th>MRN</th><th>Out of room</th><th>In PACU</th><th>DC criteria met</th><th>Out of PACU</th><th>PACU time</th></tr></thead><tbody id="daily-report-rows"></tbody></table></div>
         </section>
         <section class="card" aria-labelledby="nurse-productivity-title">
           <div class="toolbar"><div><h2 id="nurse-productivity-title">Nurse productivity review</h2><p class="muted">PACU patient-time is elapsed time from In PACU to PACU End, not a measure of hands-on nursing time. Average uses cases with both times recorded. Only one clearly attributable nurse is counted per patient; ambiguous or missing assignments are not split between staff.</p></div><label for="nurse-report-filter">Review nurse <select id="nurse-report-filter"><option value="">All nurses</option></select></label></div>
@@ -1108,6 +1115,11 @@
     function loadDailyReport() {
       var selectedDate=document.getElementById("report-date").value;
       var status=document.getElementById("report-status");
+      var review=document.getElementById("quality-review");
+      var qualityRows=document.getElementById("quality-rows");
+      review.open=false;
+      review.hidden=true;
+      qualityRows.textContent="";
       var body=document.getElementById("daily-report-rows");
       body.textContent="";
       document.getElementById("hourly-report-rows").textContent="";
@@ -1142,16 +1154,16 @@
             missingRequired:missingRequired,chronologyIssues:chronologyIssues};
         }).filter(Boolean).sort(function(a,b){return a.patient.localeCompare(b.patient);});
         dailyReportRows.forEach(function(report) {
-          appendReportRow(body,[report.operationDate,report.status,report.nurse,report.patient,report.mrn,report.outRoom,report.inPacu,report.dcMet,report.outPacu,formatMinutes(report.durationMinutes)],
-            report.chronologyIssues.length?"row-overdue":report.missingRequired.length?"row-warning":"row-good");
+          appendReportRow(body,[report.operationDate,report.nurse,report.patient,report.mrn,report.outRoom,report.inPacu,report.dcMet,report.outPacu,formatMinutes(report.durationMinutes)]);
+          var details=report.chronologyIssues.slice();
+          if(report.missingRequired.length) details.push("Missing times: "+report.missingRequired.join(", ")+".");
+          if(details.length) appendReportRow(qualityRows,[report.operationDate,report.patient,report.mrn,details.join(" ")]);
         });
         document.getElementById("download-daily-report").disabled=dailyReportRows.length===0;
         document.getElementById("export-billing").disabled=!billingChartsForSelectedDay().length;
         renderProductivityReports();
-        var issues=dailyReportRows.filter(function(row){return row.chronologyIssues.length;}).map(function(row){return row.patient+": "+row.chronologyIssues.join(" ");});
-        var missing=dailyReportRows.filter(function(row){return row.missingRequired.length;}).map(function(row){return row.patient+": missing "+row.missingRequired.join(", ")+".";});
-        var message=dailyReportScopeNote+(dailyReportRows.length?dailyReportRows.length+" patient report(s) for "+selectedDate+".":"No operations found for "+selectedDate+" in charts available to this session.")+(issues.length?" CHRONOLOGY ALERT — "+issues.join(" "):"")+(missing.length?" Required times to complete — "+missing.join(" "):"");
-        status.textContent=message;
+        review.hidden=!qualityRows.children.length;
+        status.textContent=dailyReportScopeNote+(dailyReportRows.length?"":"No operations found for "+selectedDate+" in charts available to this session.");
       }).catch(function(error){status.textContent="The reports could not be loaded: "+((error&&error.message)||String(error));});
     }
 
@@ -1209,8 +1221,7 @@
       for(hour=0;hour<24;hour++)appendReportRow(hourlyBody,[String(hour).padStart(2,"0")+":00–"+String(hour).padStart(2,"0")+":59",hourly[hour].arrivals,hourly[hour].departures]);
       var dailyBody=document.getElementById("daily-patient-report-rows");
       dailyBody.textContent="";
-      dailyRows.forEach(function(row){appendReportRow(dailyBody,[row.status,row.nurse,row.patient,row.mrn,row.inPacu,row.outPacu,formatMinutes(row.durationMinutes)],
-        row.chronologyIssues.length?"row-overdue":row.missingRequired.length?"row-warning":"row-good");});
+      dailyRows.forEach(function(row){appendReportRow(dailyBody,[row.nurse,row.patient,row.mrn,row.inPacu,row.outPacu,formatMinutes(row.durationMinutes)]);});
       var assignedRows=dailyReportRows.filter(function(row){return row.nurse!=="Not recorded"&&row.nurse!=="Multiple / review";});
       var summaries={};
       var unattributed={cases:0,minutes:0,timedCases:0};
