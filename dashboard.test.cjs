@@ -209,3 +209,20 @@ require("node:test")("Clinician reports count only the role's start and end in t
   assert.equal(get("care-report-controls").hidden,true);
   assert.equal(get("pull-care").disabled,true);
 });
+
+require("node:test")("Sandbox launches use a separate public client and callback", () => {
+  const source = require("node:fs").readFileSync(__dirname+"/launch.html","utf8");
+  let options;
+  const sandbox = {document:{getElementById:get},URL,btoa,
+    location:{href:"https://example.org/app/launch.html"},
+    FHIR:{oauth2:{authorize(value){options=value;return Promise.resolve();}}}};
+  sandbox.window=sandbox;
+  vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],sandbox);
+  get("authorize").listeners.click();
+  assert.equal(options.iss,"https://launch.smarthealthit.org/v/r4/fhir");
+  assert.equal(options.redirectUri,"https://example.org/app/index.html");
+  assert.match(options.scope,/launch\/patient/);
+  assert.doesNotMatch(options.scope,/user\/|write/);
+  sandbox.authorize("sample");
+  assert.match(options.iss,/^https:\/\/launch\.smarthealthit\.org\/v\/r4\/sim\/.+\/fhir$/);
+});

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose a patient | SMART Patient App</title>
+  <title>SMART sandbox | PeriopPulse</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; line-height: 1.4; }
@@ -13,7 +13,11 @@
 </head>
 <body>
   <main>
-    <h1>Choose a patient</h1>
+    <h1>PeriopPulse</h1>
+    <h2>SMART Health IT sandbox</h2>
+    <p>Use simulated records only. Do not enter hospital credentials or real patient information.</p>
+    <button type="button" id="authorize">Start sandbox authorization</button>
+    <h2>Choose a specific sample patient</h2>
     <p>Search the SMART sandbox and pick one sample patient. This app then signs in as that person.</p>
     <p><button id="browse" type="button">Browse patients</button></p>
     <p id="status"></p>
@@ -21,6 +25,7 @@
     <p><a href="./">Back to the app</a></p>
   </main>
   <script>
+    document.getElementById("authorize").addEventListener("click", function(){authorize("");});
     var pickerOrigin = "https://patient-browser.smarthealthit.org";
 
     document.getElementById("browse").addEventListener("click", choosePatient);
@@ -43,7 +48,7 @@
       showError("");
 
       function onMessage(event) {
-        if (event.origin !== pickerOrigin || !event.data) {
+        if (event.source !== popup || event.origin !== pickerOrigin || !event.data) {
           return;
         }
         if (event.data.type === "ready") {
@@ -96,14 +101,21 @@
         "", "", "", "", "", "", "",
         0, 1, ""
       ];
-      var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-        + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-        + "/fhir";
-
+      if (!window.FHIR || !window.FHIR.oauth2) {
+        showError("The SMART library did not load. Reload this page to try again.");
+        return;
+      }
+      var sandboxIss = "https://launch.smarthealthit.org/v/r4/fhir";
+      if (patientId) {
+        var encoded = btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replaceAll("+", "-").replaceAll("/", "_");
+        sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/" + encoded + "/fhir";
+      }
+      document.getElementById("status").textContent = "Opening SMART sandbox authorization…";
       FHIR.oauth2.authorize({
-        clientId: "my_web_app",
-        scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-        redirectUri: "index.html",
+        clientId: "perioppulse-sandbox",
+        completeInTarget: true,
+        scope: "launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read",
+        redirectUri: new URL("./index.html", location.href).href,
         iss: sandboxIss
       }).catch(function (error) {
         showError(error.message || String(error));
@@ -125,6 +137,7 @@
     }
 
     function showError(message) {
+      if(message)document.getElementById("status").textContent = "";
       document.getElementById("error").textContent = message;
     }
   </script>
