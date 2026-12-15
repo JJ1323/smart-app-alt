@@ -276,3 +276,32 @@ require("node:test")("SMART sandbox keeps the training workspace separate", () =
   assert.equal(get("report-date").value,"2026-12");
   assert.equal(get("dashboard-source").textContent,"Synthetic training patients");
 });
+
+require("node:test")("Approved sandbox opens local RN census before any SMART patient read", async () => {
+  const context={document:app.document,location:{search:""},URLSearchParams,console,
+    setInterval(){return 1},clearInterval(){},localStorage:{getItem(){return null}}};
+  context.window=context;
+  for(const file of ["synthea-demo-data.js","december-2026-demo-data.js"])
+    vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/"+file,"utf8"),context);
+  vm.runInNewContext(html.split("<script>").pop().split("</script>")[0],context);
+  let reads=0;
+  context.loadRecord=async client=>{reads++;context.showRecord(patient,[],null,false)};
+  get("view-smart-chart").disabled=false;
+  context.openAuthorizedWorkspace({state:{serverUrl:"https://launch.smarthealthit.org/v/r4/sim/example/fhir"}});
+  assert.equal(reads,0);
+  assert.equal(context.activeDemoRole,"rn");
+  assert.equal(context.activeNurseDemoId,"tiana");
+  assert.equal(context.dashboardMode,"rn");
+  assert.equal(context.dashboardCharts.filter(chart=>chart.operationDate.startsWith("2026-12")).length,31);
+  assert.equal(get("dashboard-modal").hidden,false);
+  assert.equal(get("reports-tab").hidden,false);
+  assert.equal(get("view-smart-chart").hidden,false);
+  await get("view-smart-chart").onclick();
+  assert.equal(reads,1);
+  assert.equal(context.syntheticWorkspace,false);
+  assert.equal(context.dashboardCharts.length,0);
+  assert.equal(get("view-smart-chart").hidden,true);
+  assert.equal(get("reports-tab").hidden,true);
+  await context.openAuthorizedWorkspace({state:{serverUrl:"https://hospital.example/fhir"}});
+  assert.equal(reads,2);
+});
