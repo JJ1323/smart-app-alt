@@ -91,7 +91,7 @@
       </nav>
       <section id="reports-panel" hidden aria-labelledby="reports-title">
         <section class="card">
-          <div class="toolbar"><div><p class="eyebrow">PACU OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Choose a day for patient flow and a month for monthly nurse totals.</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Export daily Excel report</button></div></div>
+          <div class="toolbar"><div><p class="eyebrow">PACU OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Choose a day for patient flow and a month for monthly nurse totals.</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Export daily Excel report</button><button id="pull-monthly-pacu" type="button" disabled>Pull monthly PACU report</button></div></div>
           <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
           <details id="quality-review" hidden>
             <summary>Data Quality Review</summary>
@@ -269,6 +269,7 @@
     updateSignInRole();
 
     document.getElementById("run-daily-report").addEventListener("click", loadDailyReport);
+    document.getElementById("pull-monthly-pacu").addEventListener("click", downloadMonthlyPacu);
     document.getElementById("export-nurse").addEventListener("click", downloadNurseReport);
     document.getElementById("report-date").value = localDateValue(new Date()).slice(0, 7);
     document.getElementById("report-day").value = localDateValue(new Date());
@@ -1140,6 +1141,7 @@
       document.getElementById("flow-day").textContent="";
       document.getElementById("nurse-scope").textContent="";
       document.getElementById("patient-review-title").textContent="Individual patient review";
+      document.getElementById("pull-monthly-pacu").disabled=true;
       operationRows=[];
       reportSourceCharts=[];
       document.getElementById("export-nurse").disabled=true;
@@ -1170,6 +1172,7 @@
             missingRequired:missingRequired,chronologyIssues:chronologyIssues};
         }).filter(Boolean).sort(function(a,b){return a.patient.localeCompare(b.patient);});
         var monthRows=operationRows.filter(function(row){return row.operationDate.slice(0,7)===selectedDate;});
+        document.getElementById("pull-monthly-pacu").disabled=!monthRows.length;
         monthRows.forEach(function(report) {
           var details=report.chronologyIssues.slice();
           if(report.missingRequired.length) details.push("Missing times: "+report.missingRequired.join(", ")+".");
@@ -1308,9 +1311,35 @@
       var period=document.getElementById(mode==="monthly"?"report-date":"report-day").value;
       var rows=[["Period","Date","Nurse","Patients","Total PACU patient-time","Average per patient"]]
         .concat(metrics.map(function(values){return [mode,period].concat(values);}));
+      downloadCsv(rows,"nurse-productivity-"+mode+"-"+period+".csv");
+    }
+
+    function downloadMonthlyPacu() {
+      var month=document.getElementById("report-date").value;
+      if(activeDemoRole!=="rn" || !month)return;
+      var patients=operationRows.filter(function(row){return row.operationDate.slice(0,7)===month;})
+        .sort(function(a,b){return a.operationDate.localeCompare(b.operationDate) ||
+          (Number.isFinite(a.arrivalTime)?a.arrivalTime:Infinity)-(Number.isFinite(b.arrivalTime)?b.arrivalTime:Infinity);});
+      if(!patients.length)return;
+      var rows=[["Operation date","Patient","MRN","In PACU","PACU End"]];
+      var hours=Array.from({length:24},function(_,h){return [String(h).padStart(2,"0")+":00",0,0];});
+      function timestamp(time,column) {
+        if(!Number.isFinite(time))return "";
+        var date=new Date(time);
+        hours[date.getHours()][column]++;
+        return localDateValue(date)+" "+date.toTimeString().slice(0,5);
+      }
+      patients.forEach(function(row){
+        rows.push([row.operationDate,row.patient,row.mrn,timestamp(row.arrivalTime,1),timestamp(row.departureTime,2)]);
+      });
+      rows.push([],["Hour starting (local)","In PACU arrivals","PACU End departures"]);
+      downloadCsv(rows.concat(hours),"monthly-pacu-"+month+".csv");
+    }
+
+    function downloadCsv(rows,filename) {
       var csv=rows.map(function(row){return row.map(function(value){var text=String(value==null?"":value);if(/^[=+@\\-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
       var url=URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF),csv],{type:"text/csv;charset=utf-8;"}));
-      var link=document.createElement("a");link.href=url;link.download="nurse-productivity-"+mode+"-"+period+".csv";
+      var link=document.createElement("a");link.href=url;link.download=filename;
       document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
     }
 
