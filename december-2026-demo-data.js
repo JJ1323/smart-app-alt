@@ -58,3 +58,30 @@
   window.SYNTHEA_DEMO_CASES = Object.assign({}, window.SYNTHEA_DEMO_CASES || {}, cases);
   window.DECEMBER_2026_DEMO_CASE_KEYS = Object.keys(cases);
 })();
+/* Full-year synthetic cases: eight providers per month, plus a second December roster. */
+(function(){
+  var providers=["Dr. Mark Greene","Dr. John Carter","Dr. Kerry Weaver","Dr. Peter Benton","Dr. Meredith Grey","Dr. Miranda Bailey","Dr. Derek Shepherd","Dr. Cristina Yang"];
+  var nurses=["Nurse Marina · PACU RN","Nurse Shelly · Circulating RN","Nurse Coral · PACU RN","Nurse Finn · Recovery RN","Nurse Dory · Float RN","Nurse Tiana · Charge RN"];
+  var names=["Rose","Ash","Willow","Robin","Hazel","River","Sky","Fern"];
+  var cases={}, existing=Object.keys(window.SYNTHEA_DEMO_CASES).length;
+  for(var month=1;month<=12;month++){
+    for(var i=0;i<8;i++){
+      var index=existing+Object.keys(cases).length;
+      var provider=providers[index%8], nurse=nurses[index%6];
+      var day=month===12?15:12;
+      var date="2026-"+String(month).padStart(2,"0")+"-"+day;
+      var key="annual-2026-"+month+"-"+i, id=key+"-patient";
+      var offset=(month>=4&&month<=10)||(month===3&&day>=8)?"-05:00":"-06:00";
+      var start=360+i*25;
+      function stamp(minutes){var t=start+minutes;return date+"T"+String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")+":00"+offset;}
+      var patient={resourceType:"Patient",id:id,active:true,name:[{use:"official",text:names[i]+" Training "+String(month).padStart(2,"0")}],identifier:[{type:{text:"Medical record number"},value:"DEMO-Y26-"+month+"-"+i}],meta:{tag:[{code:"synthetic"}]}};
+      var procedure={resourceType:"Procedure",id:key+"-procedure",status:"completed",code:{text:"Synthetic outpatient procedure"},subject:{reference:"Patient/"+id},performedPeriod:{start:stamp(105),end:stamp(170)},performer:[{actor:{display:provider}}]};
+      var timeline=[
+        ["In Facility",0,nurse],["In Pre-Procedure",10,nurse],["Nurse Prep Complete",30,nurse],["IR MD Ready",35,provider],["Anesthesia MD Ready",40,provider],["Room Setup Complete",45,nurse],["Pre-Procedure Complete",50,nurse],["Equipment Check",55,provider],["In Room/Procedure Room",60,nurse],["Anesthesia Start",65,provider],["Induction",75,provider],["Anesthesia Ready",85,provider],["Procedure Start",105,provider],["Physician Start",105,provider],["Incision",110,provider],["Closing",160,provider],["Physician End",170,provider],["Procedure End",170,provider],["Extubation/SGA removal",175,provider],["Anesthesia End",180,provider],["Patient OUT of Room",185,nurse],["Room Cleanup Complete",200,nurse],["In PACU",190,nurse],["PACU Ready for Anesthesiologist",200,nurse],["D/C Criteria Met-PACU/Higher Level of Care",235,nurse],["PACU End",250,nurse],["In Phase II",255,nurse],["Phase II Ready for Anesthesiologist",265,nurse],["D/C Criteria Met-Ph II",290,nurse],["Out of Phase II",300,nurse],["PACU Chart Complete",305,nurse]
+      ];
+      var observations=timeline.map(function(e,j){return {resourceType:"Observation",id:key+"-event-"+j,status:"final",code:{text:e[0]},subject:{reference:"Patient/"+id},effectiveDateTime:stamp(e[1]),performer:[{display:e[2]+" (synthetic)"}]};});
+      cases[key]={key:key,alias:patient.name[0].text,anchor:stamp(105),patient:patient,procedure:procedure,observations:observations,monthlyDemo:true,source:{generator:"Full-year fictional training census",month:date.slice(0,7)}};
+    }
+  }
+  window.SYNTHEA_DEMO_CASES=Object.assign({},window.SYNTHEA_DEMO_CASES,cases);
+})();
