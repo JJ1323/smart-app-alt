@@ -50,6 +50,7 @@ header .eyebrow {
   font-weight: 750;
   letter-spacing: .13em;
 }
+header h1 span { color: #ff6978; }
 header h1 { margin: 0; color: #fff; font-size: clamp(1.65rem, 3vw, 2.15rem); letter-spacing: -.03em; }
 header p { margin: 5px 0 0; color: #e0edf1; }
 .brand-lockup { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
