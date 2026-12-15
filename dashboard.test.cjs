@@ -126,3 +126,37 @@ require("node:test")("Operation day and nurse period work independently across m
   assert.equal(hourly(12,1),"0");
   assert.equal(app.nurseMetrics()[0][1],2);
 });
+
+require("node:test")("Monthly pull includes all nurses, overnight ends and incomplete records", async () => {
+  app.activeDemoRole="rn";
+  get("report-date").value="2026-12";
+  get("report-day").value="2027-01-01";
+  get("nurse-report-filter").value="A";
+  const arrival=new Date(2026,11,31,23,45).getTime();
+  const records=[
+    {patient:{name:[{text:"Night"}]},date:"2026-12-31",nurse:"A",events:[event("In PACU",arrival),event("PACU End",arrival+3600000)]},
+    {patient:{name:[{text:"Partial"}]},date:"2026-12-10",nurse:"B",events:[event("In PACU",arrival-21*86400000)]},
+    {patient:{name:[{text:"Excluded"}]},date:"2027-01-01",nurse:"A",events:[]}
+  ];
+  app.reportSources=async()=>records;
+  app.chartOperationDate=row=>row.date;
+  app.reportNurseForChart=row=>({name:row.nurse});
+  await app.loadDailyReport();
+  assert.equal(get("pull-monthly-pacu").disabled,false);
+  let data;
+  app.Blob=Blob;
+  app.URL={createObjectURL(blob){data=blob.text();return "blob:test"},revokeObjectURL(){}};
+  app.document.body=element();
+  app.document.createElement=()=>({...element(),click(){},remove(){}});
+  get("pull-monthly-pacu").listeners.click();
+  const csv=await data;
+  assert.match(csv,/"Partial".*"2026-12-10 23:45",""/);
+  assert.match(csv,/"Night".*"2026-12-31 23:45","2027-01-01 00:45"/);
+  assert.doesNotMatch(csv,/Excluded/);
+  assert.match(csv,/"23:00","2","0"/);
+  assert.match(csv,/"00:00","0","1"/);
+  assert.equal(csv.match(/^"\d\d:00"/gm).length,24);
+  get("report-date").value="2026-11";
+  await app.loadDailyReport();
+  assert.equal(get("pull-monthly-pacu").disabled,true);
+});
