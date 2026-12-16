@@ -25,13 +25,42 @@ async function sandboxRoster() {
   return Array.from(patients.values()).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,365);
 }
 
-// The patient comes from FHIR. All clinical events and staff below are simulations.
+async function sandboxDoctors() {
+  const response=await fetch("https://r4.smarthealthit.org/Practitioner?_sort=given&_count=100&_elements=id,name,active,qualification", {
+    headers:{Accept:"application/fhir+json"}, credentials:"omit", redirect:"error",
+    referrerPolicy:"no-referrer",signal:AbortSignal.timeout(25000)
+  });
+  if(!response.ok)throw Error("SMART doctor lookup returned HTTP "+response.status);
+  const bundle=await response.json();
+  const doctors=new Map(), names=new Set();
+  for(const entry of bundle.entry||[]) {
+    const p=entry.resource;
+    if(!p || p.resourceType!=="Practitioner" || !/^[a-zA-Z0-9.-]{1,64}$/.test(p.id||"") ||
+       p.active===false || doctors.has(p.id))continue;
+    const name=(p.name||[]).find(n=>n.use==="official")||(p.name||[])[0];
+    if(!name)continue;
+    const full=(name.text||[...(name.given||[]),name.family].join(" ")).trim();
+    const title=[...(name.prefix||[]),full].join(" ");
+    const physician=(p.qualification||[]).some(q=>q.code?.coding?.some(c=>["MD","DO"].includes(c.code)));
+    if(!full || (!physician && !/\bDr\.?\s/i.test(title)))continue;
+    const display="Dr. "+full.replace(/^Dr\.?\s+/i,"");
+    if(names.has(display))continue;
+    names.add(display);
+    doctors.set(p.id,{id:p.id,display});
+    if(doctors.size===10)break;
+  }
+  if(doctors.size<2)throw Error("The SMART sandbox did not return enough doctors. Please retry.");
+  return Array.from(doctors.values());
+}
+
+// Patients and doctors come from FHIR. Roles, events and nurse names are simulated.
 function buildTrainingCases(patients) {
   const cases=Object.create(null);
   const nurseIds=Object.keys(demoNurseNames);
   patients.forEach(function(patient,index){
       const id=patient.id, key="sandbox-"+id;
       const provider=demoProviderNames[demoProviderIds[index%demoProviderIds.length]];
+      const anesthesia=demoProviderNames[demoProviderIds[(index+1)%demoProviderIds.length]];
       const nurse=demoNurseNames[nurseIds[index%nurseIds.length]];
       const day=new Date(2026,0,index+1,12);
       const date=localDateValue(day);
@@ -43,11 +72,11 @@ function buildTrainingCases(patients) {
         const pad=n=>String(n).padStart(2,"0");
         return date+"T"+t.toTimeString().slice(0,8)+(zone<0?"-":"+")+pad(Math.floor(Math.abs(zone)/60))+":"+pad(Math.abs(zone)%60);
       }
-      var procedure={resourceType:"Procedure",id:key+"-procedure",status:"completed",code:{text:"Simulated outpatient procedure"},subject:{reference:"Patient/"+id},performedPeriod:{start:stamp(105),end:stamp(170)},performer:[{actor:{display:provider}}]};
+      var procedure={trainingRole:"provider",resourceType:"Procedure",id:key+"-procedure",status:"completed",code:{text:"Simulated outpatient procedure"},subject:{reference:"Patient/"+id},performedPeriod:{start:stamp(105),end:stamp(170)},performer:[{actor:{display:provider}}]};
       var timeline=[
-        ["In Facility",0,nurse],["In Pre-Procedure",10,nurse],["Nurse Prep Complete",30,nurse],["IR MD Ready",35,provider],["Anesthesia MD Ready",40,provider],["Room Setup Complete",45,nurse],["Pre-Procedure Complete",50,nurse],["Equipment Check",55,provider],["In Room/Procedure Room",60,nurse],["Anesthesia Start",65,provider],["Induction",75,provider],["Anesthesia Ready",85,provider],["Procedure Start",105,provider],["Physician Start",105,provider],["Incision",110,provider],["Closing",160,provider],["Physician End",170,provider],["Procedure End",170,provider],["Extubation/SGA removal",175,provider],["Anesthesia End",180,provider],["Patient OUT of Room",185,nurse],["Room Cleanup Complete",200,nurse],["In PACU",190,nurse],["PACU Ready for Anesthesiologist",200,nurse],["D/C Criteria Met-PACU/Higher Level of Care",235,nurse],["PACU End",250,nurse],["In Phase II",255,nurse],["Phase II Ready for Anesthesiologist",265,nurse],["D/C Criteria Met-Ph II",290,nurse],["Out of Phase II",300,nurse],["PACU Chart Complete",305,nurse]
+        ["In Facility",0,nurse],["In Pre-Procedure",10,nurse],["Nurse Prep Complete",30,nurse],["IR MD Ready",35,provider],["Anesthesia MD Ready",40,anesthesia],["Room Setup Complete",45,nurse],["Pre-Procedure Complete",50,nurse],["Equipment Check",55,anesthesia],["In Room/Procedure Room",60,nurse],["Anesthesia Start",65,anesthesia],["Induction",75,anesthesia],["Anesthesia Ready",85,anesthesia],["Procedure Start",105,provider],["Physician Start",105,provider],["Incision",110,provider],["Closing",160,provider],["Physician End",170,provider],["Procedure End",170,provider],["Extubation/SGA removal",175,anesthesia],["Anesthesia End",180,anesthesia],["Patient OUT of Room",185,nurse],["Room Cleanup Complete",200,nurse],["In PACU",190,nurse],["PACU Ready for Anesthesiologist",200,nurse],["D/C Criteria Met-PACU/Higher Level of Care",235,nurse],["PACU End",250,nurse],["In Phase II",255,nurse],["Phase II Ready for Anesthesiologist",265,nurse],["D/C Criteria Met-Ph II",290,nurse],["Out of Phase II",300,nurse],["PACU Chart Complete",305,nurse]
       ];
-      var observations=timeline.map(function(e,j){return {resourceType:"Observation",id:key+"-event-"+j,status:"final",code:{text:e[0]},subject:{reference:"Patient/"+id},effectiveDateTime:stamp(e[1]),performer:[{display:e[2]+" (synthetic)"}]};});
+      var observations=timeline.map(function(e,j){return {trainingRole:e[2]===provider?"provider":e[2]===anesthesia?"anesthesia":null,resourceType:"Observation",id:key+"-event-"+j,status:"final",code:{text:e[0]},subject:{reference:"Patient/"+id},effectiveDateTime:stamp(e[1]),performer:[{display:e[2]+" (synthetic)"}]};});
       cases[key]={key,patient,procedure,observations,anchor:stamp(105)};
   });
   return cases;
