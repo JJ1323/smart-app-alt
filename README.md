@@ -10,8 +10,10 @@ PeriopPulse is a SMART on FHIR R4 workspace for reviewing perioperative event ti
 | `Practitioner` | Identifies clinicians when available and supplies sandbox doctor names for the Surgeon and Anesthesia roles. |
 | `Procedure` | Describes the procedure and supplies its recorded date, time or start and end times. |
 | `Observation` | Supplies timestamped milestones such as incision, closing and PACU arrival when the source records them. |
+| `Encounter` | Identifies active visits for the census and supplies room locations and care team assignments when recorded. |
+| `PractitionerRole` | When SMART returns this resource for the signed-in clinician, PeriopPulse displays the role, practitioner and organization when available. It also uses the linked practitioner reference to match patient assignments. |
 
-When available, `Encounter` provides additional context such as room location and care team assignments. Access depends on the permissions granted by the FHIR server.
+Access depends on the permissions granted by the FHIR server.
 
 The simulation uses patient and doctor names from SMART Health IT. PeriopPulse generates the surgical events, timestamps, nurse names and staff assignments locally. It keeps these separate from the authorized chart.
 
