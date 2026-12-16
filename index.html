@@ -12,7 +12,7 @@
 <body>
   <header>
     <div class="brand-lockup">
-      <img class="brand-logo" src="./assets/pp-logo-red.png" alt="PeriopPulse">
+      <button type="button" id="brand-home" aria-label="PeriopPulse home" title="Return to homepage" style="background:transparent;border:0;padding:0;cursor:pointer;flex-shrink:0"><img class="brand-logo" src="./assets/pp-logo-red.png" alt="PeriopPulse"></button>
       <div>
         <p class="eyebrow">PERIOPERATIVE SERVICES · SMART ON FHIR</p>
         <h1>Periop<span>Pulse</span></h1>
@@ -124,7 +124,7 @@
       <div id="clinical-tab-panel">
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
-          <div class="census-brand"><strong>Periop<span>Pulse</span></strong><span>Perioperative Services</span><span id="dashboard-source" class="source-tag"></span></div>
+          <div class="census-brand"><button type="button" id="census-home" aria-label="PeriopPulse home" title="Return to homepage" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left"><strong>Periop<span>Pulse</span></strong></button><span>Perioperative Services</span><span id="dashboard-source" class="source-tag"></span></div>
           <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button type="button" id="all-dates">All dates</button><a id="dashboard-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open simulation ↗</a><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
           <details><summary>Data storage</summary><p>Charts and edits stay in page memory. SMART sign-in data and tokens use browser session storage. Sandbox assignments stay in local storage until cleared. Downloaded reports remain on your device. End session leaves assignments and downloads in place. No changes are written to FHIR.</p></details>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
@@ -935,6 +935,21 @@
         if (!document.getElementById("dashboard-modal").hidden) loadDashboardData(false);
       }, 60000);
     }
+
+    function goHome() {
+      if(document.getElementById("app").hidden)return;
+      reportRequest++;
+      document.getElementById("error").hidden=true;
+      if(clientContext && !syntheticWorkspace){openDashboard();return;}
+      selectAppTab("clinical");
+      document.getElementById("dashboard-modal").hidden=true;
+      if(dashboardRefreshTimer){clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
+      showPatientChart(false);
+      document.getElementById("app").hidden=true;
+      document.getElementById("provider-entry").hidden=false;
+    }
+    document.getElementById("brand-home").addEventListener("click",goHome);
+    document.getElementById("census-home").addEventListener("click",goHome);
 
     function closeDashboard() {
       document.getElementById("dashboard-modal").hidden = true;
