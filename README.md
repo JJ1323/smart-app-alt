@@ -10,17 +10,17 @@ PeriopPulse is a SMART on FHIR R4 workspace for reviewing perioperative event ti
 4. Explore **Reports** for the simulated workflow. Return to the census and select **View SMART chart** to open the patient chosen at authorization. This step is essential to demonstrate protected FHIR reads. Check the patient identity, returned record counts and role-specific milestones. An empty surgical timeline is possible.
 5. To restart, use **End session** and reopen the starting URL. If authorization was cancelled, reopen the starting URL. The training shortcut bypasses SMART and cannot demonstrate authorization.
 
-## Requirement 1: Working app and clear purpose
+## 1. Working app and clear purpose
 
 Surgeons, anesthesia clinicians and PACU nurses need to identify gaps in perioperative documentation. Beyond a starter patient display, PeriopPulse groups events by workflow, checks timestamp order and shows role-specific reviews. Managers can inspect hourly patient flow and export daily or monthly productivity summaries from the simulation.
 
-## Requirement 2: FHIR data retrieval and use
+## 2. FHIR data retrieval and use
 
 See [index.html](index.html) functions **openAuthorizedWorkspace**, **loadRecord**, **search**, **readProvider** and **eventFromResource**. View SMART chart calls client.patient.read() for Patient/{id} from launch context. The authorized client searches Procedure, Observation and Encounter by subject=Patient/{id} and patient={id}, requesting 100 per page. It combines pages, checks subject references and removes duplicates by resource type and ID. Procedure performed times and Observation effective times become candidate events. Encounter supplies visit context. The available SMART user reference drives client.user.read() for clinician attribution.
 
 The initial simulation uses [sandbox-training.js](sandbox-training.js) to read public Patient and Practitioner samples separately. It never forwards the SMART token there. The sample roster and generated times are independent of the authorized chart. See [resource uses](#fhir-resources).
 
-## Requirement 3: SMART workflow and settings
+## 3. SMART workflow and settings
 
 | Show this code | Explain this step |
 | --- | --- |
@@ -33,15 +33,15 @@ The initial simulation uses [sandbox-training.js](sandbox-training.js) to read p
 
 The optional [EHR configuration](docs/SMART-APP-REGISTRATION.md) is separate. It receives iss and launch from an EHR. It is unnecessary for the reviewer workflow.
 
-## Requirement 4: Accurate and understandable information
+## 4. Accurate and understandable information
 
 The SMART chart distinguishes returned records from events matching the selected role. A failed search can leave partial data. Two failed queries for a type display unavailable. Zero matches only describes the accessible results. Unresolved subjects, unsupported codes and missing or incomplete times can limit the timeline. A missing milestone does not prove care was omitted. The simulation supplies illustrative times only in the separate simulation workspace.
 
-## Requirement 5: Responsible development
+## 5. Responsible development
 
 Use synthetic sandbox records only. Keep secrets, authorization codes, passwords and tokens out of source, screenshots, logs and recordings. Crop out the address bar and never record network headers or browser storage. The public client needs no embedded secret. Simulation assignments do not enforce security. Generated durations and productivity reports cannot establish real staff performance. The prototype has no clinical validation or EHR write-back. Review the storage details below.
 
-## Requirement 6: Not applicable
+## 6. Not applicable
 
 The workflow is for clinical staff. It does not include patient-facing intake or patient-controlled health information sharing.
 
