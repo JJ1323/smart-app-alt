@@ -111,8 +111,8 @@
           <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Nurse</th><th>Patient</th><th>Patient ID</th><th>In PACU</th><th>PACU End</th><th>PACU time</th><th>Attribution</th></tr></thead><tbody id="nurse-detail-rows"></tbody></table></div>
         </section>
         <section class="card" aria-labelledby="daily-patient-report-title">
-          <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily patient productivity</h2><p class="muted">Patient-level arrival, departure, and elapsed PACU time for the selected operation day.</p></div></div>
-          <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Nurse</th><th>Patient</th><th>Patient ID</th><th>In PACU</th><th>PACU End</th><th>PACU time</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
+          <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily PACU report</h2><button type="button" id="export-pacu-daily">Export PACU CSV</button><p class="muted">PACU event times for the selected operation day, including incomplete charts.</p></div></div>
+          <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>DC Met Time</th><th>Pacu End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
         </section>
       </section>
       <div id="clinical-tab-panel">
@@ -1305,6 +1305,25 @@
       return reportSourceCharts.filter(function(chart){return chartOperationDate(chart)===selectedDay;});
     }
 
+    function dailyPacuRows() {
+      return billingChartsForSelectedDay().map(function(chart){
+        var labels=["Patient OUT of Room","In PACU","D/C Criteria Met-PACU/Higher Level of Care","PACU End","PACU Chart Complete"];
+        var events=labels.map(function(label){return reportEvent(chart.events,label);});
+        var byLabel={}; labels.forEach(function(label,i){byLabel[label]=events[i];});
+        var room=roomDetails(chart.encounters||[]);
+        var values=[reportNurseForChart(chart,byLabel).name,room.number!=="Not recorded"?room.number:room.name,getMRN(chart.patient),formatName(chart.patient)];
+        var flags=[];
+        events.forEach(function(event,i){
+          values.push(event?new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(event.time)):"Not Documented");
+          if(!event)flags.push(i+4);
+          if(event&&i>0&&events[i-1]&&event.time<events[i-1].time)flags.push(i+4);
+        });
+        if(events[1]&&events[2]&&events[2].time-events[1].time<1800000)flags.push(6);
+        if(events[2]&&events[3]&&events[3].time-events[2].time>1800000)flags.push(7);
+        return {values:values,flags:flags};
+      });
+    }
+
     function renderProductivityReports() {
       var selectedDay=document.getElementById("report-day").value;
       var dailyRows=operationRows.filter(function(row){return row.operationDate===selectedDay;});
@@ -1322,7 +1341,16 @@
       for(hour=0;hour<24;hour++)appendReportRow(hourlyBody,[String(hour).padStart(2,"0")+":00–"+String(hour).padStart(2,"0")+":59",hourly[hour].arrivals,hourly[hour].departures]);
       var dailyBody=document.getElementById("daily-patient-report-rows");
       dailyBody.textContent="";
-      dailyRows.forEach(function(row){appendReportRow(dailyBody,[row.nurse,row.patient,row.mrn,row.inPacu,row.outPacu,formatMinutes(row.durationMinutes)]);});
+      var pacuRows = dailyPacuRows();
+      pacuRows.forEach(function(item) {
+        appendReportRow(dailyBody,item.values);
+        var cells=dailyBody.lastElementChild.children;
+        item.flags.forEach(function(index){cells[index].style.color="#b91c1c";cells[index].style.fontWeight="bold";});
+      });
+      document.getElementById("export-pacu-daily").disabled=!pacuRows.length;
+      document.getElementById("export-pacu-daily").onclick=function(){
+        downloadCsv([["RN","Room","MRN","Patient Name","Out of Room Time","Start Time","DC Met Time","Pacu End Time","Chart Verify"]].concat(dailyPacuRows().map(function(item){return item.values;})),"daily-pacu-"+selectedDay+".csv");
+      };
       var selected=document.getElementById("nurse-report-filter").value;
       var monthly=document.getElementById("nurse-period").value==="monthly";
       var period=monthly ? document.getElementById("report-date").value : selectedDay;
