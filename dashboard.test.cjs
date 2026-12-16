@@ -185,7 +185,7 @@ require("node:test")("Clinician reports count only the role's start and end in t
     assert.equal(get("pull-care").disabled,false);
     get("pull-care").listeners.click();
     const csv=await data;
-    assert.equal(filename,"monthly-"+role+"-2026-12.csv");
+    assert.equal(filename,"monthly-"+(role==="provider"?"surgeon":role)+"-2026-12.csv");
     assert.doesNotMatch(csv,/January|PACU/);
     assert.equal(csv.match(/^"\d\d:00"/gm).length,24);
     return csv;
@@ -292,6 +292,9 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
     assert.equal(new URL(url).origin,"https://r4.smarthealthit.org");
     assert.equal(options.credentials,"omit");
     assert.equal(options.headers.Authorization,undefined);
+    if(new URL(url).pathname==="/Practitioner")return {ok:true,json:async()=>({resourceType:"Bundle",
+      entry:["Alice","Ben","Alice","Carol"].map((given,i)=>({resource:{id:"doc-"+i,resourceType:"Practitioner",
+        name:[{prefix:i===3?[]:["Dr."],given:[given],family:"Test"}]}}))})};
     const offset=pages++*199;
     return {ok:true,json:async()=>({resourceType:"Bundle",
       link:[{relation:"next",url:"https://r4.smarthealthit.org/?page="+pages}],
@@ -304,6 +307,16 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   await context.openAuthorizedWorkspace({state:{serverUrl:"https://launch.smarthealthit.org/v/r4/sim/example/fhir"}});
   assert.equal(reads,0);
   assert.equal(pages,2);
+  assert.equal(context.demoProviderIds.length,2);
+  assert.equal(get("demo-provider").children[0].textContent,"Dr. Alice Test");
+  assert.equal(get("assignment-provider").children[1].textContent,"Dr. Ben Test");
+  const first=context.dashboardCharts[0];
+  assert.match(first.events.find(e=>e.label==="Incision").performer,/Dr. Alice Test/);
+  assert.match(first.events.find(e=>e.label==="Induction").performer,/Dr. Ben Test/);
+  context.localStorage.getItem=key=>key==="sandbox-surgeon-v1"?JSON.stringify({[first.id]:"doc-1"}):null;
+  context.syncDoctorAssignments();
+  assert.match(context.syntheticCaseEvents(context.trainingCases["sandbox-"+first.id]).find(e=>e.label==="Closing").performer,/Dr. Ben Test/);
+  assert.equal(context.readDemoAssignments("anesthesia")[first.id],"doc-1");
   assert.equal(new Set(context.dashboardCharts.map(c=>c.patient.id)).size,365);
   assert.ok(context.dashboardCharts.every(c=>c.patient.id.startsWith("fhir-")));
   assert.equal(get("report-date").value,"2026-12");
