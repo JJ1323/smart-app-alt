@@ -217,13 +217,18 @@ require("node:test")("Sandbox launches use a separate public client and callback
     location:{href:"https://example.org/app/launch.html"},
     FHIR:{oauth2:{authorize(value){options=value;return Promise.resolve();}}}};
   sandbox.window=sandbox;
+  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/smart-config.js","utf8"),sandbox);
   vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],sandbox);
   get("authorize").listeners.click();
   assert.equal(options.iss,"https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir");
   assert.equal(options.redirectUri,"https://example.org/app/index.html");
   assert.match(options.scope,/launch\/patient/);
-  assert.doesNotMatch(options.scope,/user\/|write/);
+  assert.match(options.scope,/user\/PractitionerRole\.rs/);
+  assert.match(options.scope,/patient\/Encounter\.rs/);
+  assert.match(options.scope,/launch\/encounter/);
+  assert.doesNotMatch(options.scope,/user\/Patient|write|offline_access|online_access|\*/);
   sandbox.authorize("sample");
+  assert.doesNotMatch(options.scope,/user\//);
   assert.match(options.iss,/^https:\/\/launch\.smarthealthit\.org\/v\/r4\/sim\/.+\/fhir$/);
 });
 
@@ -245,6 +250,7 @@ require("node:test")("GitHub Pages starts provider authorization without redirec
   const page={document:app.document,URL,btoa,location:{href:new URL(redirects[0],"https://example.org/smart-app-alt/").href},
     FHIR:{oauth2:{authorize(options){calls.push(options);return Promise.resolve();}}}};
   page.window=page;
+  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/smart-config.js","utf8"),page);
   vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],page);
   assert.equal(calls.length,1);
   assert.equal(calls[0].redirectUri,"https://example.org/smart-app-alt/index.html");
@@ -342,4 +348,25 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   assert.equal(get("reports-tab").hidden,true);
   await context.openAuthorizedWorkspace({state:{serverUrl:"https://hospital.example/fhir"}});
   assert.equal(reads,2);
+});
+
+require("node:test")("SMART discovery limits census and online access", async () => {
+  const context={window:{location:{}}, URL, AbortSignal, fetch:async (url, opts)=>{
+    assert.equal(url.href,"https://example.org/fhir/.well-known/smart-configuration");
+    assert.equal(opts.credentials,"omit");
+    return {ok:true,json:async()=>({capabilities:["permission-v2","permission-online"]})};
+  }};
+  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/smart-config.js","utf8"),context);
+  const config=context.window.SMART_CONFIG;
+  const launch=()=>config.ehrScopes("https://example.org/fhir/");
+  assert.doesNotMatch(await launch(), /user\/Patient|offline_access|write|\*/);
+  config.enableCensus=true;
+  const scope=await launch();
+  assert.match(scope,/online_access/);
+  assert.match(scope,/user\/Patient\.rs/);
+  assert.ok(config.canReadCensus({state:{scope}}));
+  assert.ok(!config.canReadCensus({state:{scope,tokenResponse:{scope:"patient/Patient.rs"}}}));
+  context.fetch=async()=>{throw Error("No discovery")};
+  assert.match(await launch(),/patient\/Patient\.read/);
+  assert.doesNotMatch(await launch(),/online_access/);
 });

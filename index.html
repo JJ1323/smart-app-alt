@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123449">
   <title>PeriopPulse | SMART Procedure Review</title>
   <link rel="icon" href="./assets/pp-logo-red.png" type="image/png">
-  <script src="./smart-config.js"></script>
+  <script src="./smart-config.js?v=2"></script>
   <link rel="stylesheet" href="./styles.css?v=clinical-2">
 </head>
 <body>
@@ -120,6 +120,7 @@
         <div class="dashboard-panel">
           <div class="census-brand"><strong>Periop<span>Pulse</span></strong><span>Perioperative Services</span><span id="dashboard-source" class="source-tag"></span></div>
           <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button type="button" id="all-dates">All dates</button><a id="dashboard-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open simulation ↗</a><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <details><summary>Data storage</summary><p>Charts and edits stay in page memory. SMART sign-in data and tokens use browser session storage. Sandbox assignments stay in local storage until cleared. Downloaded reports remain on your device. End session leaves assignments and downloads in place. No changes are written to FHIR.</p></details>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           <details id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><summary>Care team assignments</summary><p class="muted">Assignments apply to simulated cases in this browser.</p><div class="toolbar"><label for="assignment-provider"><span id="assignment-label">Assign surgeon</span><select id="assignment-provider"></select></label><label for="assignment-rn">Assign nurse <select id="assignment-rn"><option value="marina">Nurse Marina · PACU RN</option><option value="shelly">Nurse Shelly · Circulating RN</option><option value="coral">Nurse Coral · PACU RN</option><option value="finn">Nurse Finn · Recovery RN</option><option value="dory">Nurse Dory · Float RN</option><option value="tiana">Nurse Tiana · Charge RN</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save doctor assignments</button><button id="save-nurse-assignments" type="button">Save nurse assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></details>
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
@@ -213,11 +214,13 @@
           return;
         }
         if (!isAuthorizationResponse) {
-          FHIR.oauth2.authorize({
-            clientId: config.clientId,
-            redirectUri: redirectUri,
-            scope: config.scope,
-            completeInTarget: config.completeInTarget
+          config.ehrScopes(params.get("iss")).then(function(scope) {
+            return FHIR.oauth2.authorize({
+              clientId: config.clientId,
+              redirectUri: redirectUri,
+              scope: scope,
+              completeInTarget: config.completeInTarget
+            });
           }).catch(showError);
           return;
         }
@@ -372,11 +375,13 @@
         client.patient.read(),
         search(client, "Procedure", patientId),
         search(client, "Observation", patientId),
-        readProvider(client)
+        readProvider(client),
+        search(client, "Encounter", patientId).catch(function(){return [];})
       ]).then(function (rows) {
         var events = rows[1].map(function (r) { return eventFromResource("Procedure", r); })
           .concat(rows[2].map(function (r) { return eventFromResource("Observation", r); }));
         showRecord(rows[0], events, rows[3], false);
+        activePatientSnapshot.encounters = rows[4];
       });
     }
 
@@ -987,6 +992,11 @@
         renderDashboard();
         return;
       }
+      if (!window.SMART_CONFIG.canReadCensus(clientContext)) {
+        dashboardCharts = activePatientSnapshot ? [summarizeChart(activePatientSnapshot.patient, activePatientSnapshot.events, activePatientSnapshot.encounters || [])] : [];
+        renderDashboard();
+        return;
+      }
       // Build the unit census from active encounters first, then merge any other
       // patients visible to this SMART session so the board does not depend on one search.
       Promise.all([
@@ -1101,7 +1111,7 @@
           return {patient:demoCase.patient,events:syntheticCaseEvents(demoCase)};
         }));
       }
-      if (!clientContext) return Promise.resolve(activePatientSnapshot?[activePatientSnapshot]:[]);
+      if (!clientContext || !window.SMART_CONFIG.canReadCensus(clientContext)) return Promise.resolve(activePatientSnapshot?[activePatientSnapshot]:[]);
       return clientContext.request("Patient?_count=100",{pageLimit:Infinity}).then(function(bundle) {
         var patients=(bundle.entry||[]).map(function(entry){return entry.resource;}).filter(Boolean);
         if (!patients.length && activePatientSnapshot) return [activePatientSnapshot];
@@ -1363,6 +1373,7 @@
     }
 
     function scopedDashboardCharts() {
+      if (clientContext && !window.SMART_CONFIG.canReadCensus(clientContext)) return dashboardCharts.slice();
       return dashboardMode === "provider"
         ? dashboardCharts.filter(activeDemoRole === "rn" ? chartAssignedToActiveNurse : chartAssignedToActiveProvider)
         : dashboardCharts.slice();

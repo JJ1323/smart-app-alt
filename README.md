@@ -2,6 +2,20 @@
 
 PeriopPulse is a SMART on FHIR R4 workspace for reviewing perioperative event times, tracking patient flow and preparing productivity reports.
 
+## Where data is stored
+
+The public GitHub Pages deployment serves static files and has no application database. Use sample data only on the public site.
+
+| Data | Location and retention |
+| --- | --- |
+| Source records | The SMART FHIR server or EHR retains the original records. The sandbox workspace also reads public sample patients and practitioners from r4.smarthealthit.org. The app does not write changes back. |
+| Charts, simulated surgical times, edits, delay notes and report previews | Browser page memory. Reloading or ending the session discards unsaved work. Simulated times can be generated again. |
+| OAuth state and tokens | The SMART client uses browser session storage for the tab. **End session** clears session storage locally. It does not revoke tokens or sign out of the EHR. |
+| Sandbox assignments | Patient and staff ID mappings for surgeons, anesthesia and nurses persist in browser local storage across sessions until site data is cleared. |
+| Exported reports | Files may include names, identifiers and timestamps. They remain in Downloads or the selected destination until you delete them, including any synced copies. |
+
+Browser storage is shared by origin across site paths. Use a dedicated approved origin for a clinical deployment. Browser recovery, caches and server logs may retain additional information under their own policies.
+
 ## FHIR resources
 
 | Resource | How PeriopPulse uses it |
@@ -39,7 +53,7 @@ The integration is read-only. Staff must correct source records in the EHR. Expo
 
 With the hospital client ID blank, the HTTPS deployment root starts SMART Health IT sandbox practitioner login. After successful SMART Health IT authorization, the synthetic RN overview opens with December 2026 reports. Use **Change training role** for Provider or Anesthesia, or **View SMART chart** to leave training and fetch the authorized sandbox patient. The simulation role has no effect on SMART permissions. Use simulated data only. Visit `./?training=1` for local training or `./launch.html` for manual sandbox launch and sample patient selection.
 
-Launch the app from an authorized EHR clinician session with a patient chart in context. The hospital workflow is clinician-facing. Set the EHR-issued public client ID in `smart-config.js`, and register the `redirectUri` shown there with the EHR. The app starts OAuth authorization from the EHR's `iss` and `launch` parameters, then completes the callback with the same redirect URL. Configure the EHR app registration for `launch launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read patient/Encounter.read user/Patient.read user/Procedure.read user/Observation.read user/Encounter.read user/Practitioner.read user/PractitionerRole.read`. The `launch` scope requests EHR launch context; `launch/patient` requests patient context. The `patient/` scopes support the active chart; the `user/` scopes let provider and charge-nurse dashboards search across charts. Without user-level chart scopes, the dashboard can show only charts available to the active SMART session. Never put a client secret in this static application.
+Launch the app from an authorized EHR clinician session with a patient chart in context. The hospital workflow is clinician-facing. Set the EHR-issued public client ID in `smart-config.js`, and register the `redirectUri` shown there with the EHR. The app starts OAuth authorization from the EHR's `iss` and `launch` parameters, then completes the callback with the same redirect URL. See [SMART registration](docs/SMART-APP-REGISTRATION.md) for read-only scopes. Hospital launches default to one patient. Enable `enableCensus` only for approved multi-patient workflows. Never include a client secret.
 
 To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch**, then choose `main` and `/(root)`. The default project site URLs are:
 
