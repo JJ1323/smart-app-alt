@@ -265,30 +265,50 @@ require("node:test")("SMART sandbox keeps the training workspace separate", () =
   app.showRecord(patient,[],null,false);
   assert.equal(get("chart-training").hidden,true);
   app.clientContext=null;
-  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/synthea-demo-data.js","utf8"),app);
-  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/december-2026-demo-data.js","utf8"),app);
-  assert.equal(app.DECEMBER_2026_DEMO_CASE_KEYS.length,31);
-  get("demo-character").value=app.DECEMBER_2026_DEMO_CASE_KEYS[0];
-  get("demo-role").value="rn";
-  app.openDashboard=()=>{};
-  app.loadSyntheticExample();
-  assert.equal(app.syntheticWorkspace,true);
-  assert.equal(get("report-date").value,"2026-12");
-  assert.equal(get("dashboard-source").textContent,"Synthetic training patients");
 });
 
-require("node:test")("Approved sandbox opens local RN census before any SMART patient read", async () => {
-  const context={document:app.document,location:{search:""},URLSearchParams,console,
+function sandboxTestContext() {
+  const context={document:app.document,location:{search:"?training=1"},URLSearchParams,console,URL,AbortSignal,
     setInterval(){return 1},clearInterval(){},localStorage:{getItem(){return null}}};
   context.window=context;
-  for(const file of ["synthea-demo-data.js","december-2026-demo-data.js"])
-    vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/"+file,"utf8"),context);
   vm.runInNewContext(html.split("<script>").pop().split("</script>")[0],context);
+  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/sandbox-training.js","utf8"),context);
+  return context;
+}
+
+require("node:test")("Sandbox rejects invalid pagination and never fills gaps with local patients",async()=>{
+  const context=sandboxTestContext();
+  context.fetch=async()=>({ok:true,json:async()=>({resourceType:"Bundle",link:[{relation:"next",url:"https://example.org/Patient"}]})});
+  await assert.rejects(context.loadSandboxTrainingPatients(),/pagination/);
+  context.fetch=async()=>({ok:true,json:async()=>({resourceType:"Bundle",entry:[]})});
+  await assert.rejects(context.loadSandboxTrainingPatients(),/eligible/);
+  assert.equal(Object.keys(context.trainingCases).length,0);
+});
+
+require("node:test")("SMART-only census deduplicates pages and labels simulation separately",async()=>{
+  const context=sandboxTestContext();
+  let pages=0;
+  context.fetch=async(url,options)=>{
+    assert.equal(new URL(url).origin,"https://r4.smarthealthit.org");
+    assert.equal(options.credentials,"omit");
+    assert.equal(options.headers.Authorization,undefined);
+    const offset=pages++*199;
+    return {ok:true,json:async()=>({resourceType:"Bundle",
+      link:[{relation:"next",url:"https://r4.smarthealthit.org/?page="+pages}],
+      entry:Array.from({length:200},(_,i)=>({resource:{resourceType:"Patient",id:"fhir-"+(offset+i),
+        name:[{text:"Example "+(offset+i)}],birthDate:"1980-01-01"}}))})};
+  };
   let reads=0;
   context.loadRecord=async client=>{reads++;context.showRecord(patient,[],null,false)};
   get("view-smart-chart").disabled=false;
-  context.openAuthorizedWorkspace({state:{serverUrl:"https://launch.smarthealthit.org/v/r4/sim/example/fhir"}});
+  await context.openAuthorizedWorkspace({state:{serverUrl:"https://launch.smarthealthit.org/v/r4/sim/example/fhir"}});
   assert.equal(reads,0);
+  assert.equal(pages,2);
+  assert.equal(new Set(context.dashboardCharts.map(c=>c.patient.id)).size,365);
+  assert.ok(context.dashboardCharts.every(c=>c.patient.id.startsWith("fhir-")));
+  assert.equal(get("report-date").value,"2026-12");
+  assert.match(get("dashboard-source").textContent,/Simulated/);
+  assert.ok(context.dashboardCharts[0].events.some(e=>e.label==="Incision" && Number.isFinite(e.time)));
   assert.equal(context.activeDemoRole,"rn");
   assert.equal(context.activeNurseDemoId,"tiana");
   assert.equal(context.dashboardMode,"rn");
