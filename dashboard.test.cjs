@@ -370,3 +370,20 @@ require("node:test")("SMART discovery limits census and online access", async ()
   assert.match(await launch(),/patient\/Patient\.read/);
   assert.doesNotMatch(await launch(),/online_access/);
 });
+
+require("node:test")("Authorized searches keep patient context and distinguish unavailable from empty", async () => {
+  const results = {};
+  const record = id => ({resource:{resourceType:"Observation",id,subject:{reference:"Patient/"+id}}});
+  const client={request:async query=>{
+    assert.match(query,/subject=Patient%2FA|patient=A/);
+    return [{resourceType:"Bundle",entry:[record("A"),record("B")]},{resourceType:"Bundle",entry:[record("A")]}];
+  }};
+  assert.equal((await app.search(client,"Observation","A",results)).length,1);
+  assert.equal(results.Observation,"1");
+  client.request=async()=>({resourceType:"Bundle"});
+  await app.search(client,"Procedure","A",results);
+  assert.equal(results.Procedure,"0");
+  client.request=async()=>{throw Error("Denied")};
+  await app.search(client,"Encounter","A",results);
+  assert.equal(results.Encounter,"unavailable");
+});

@@ -136,6 +136,7 @@
       <section class="card" id="patient-chart-summary">
         <div class="toolbar"><button id="back-to-census" type="button">← Back to dashboard</button><span class="muted" id="chart-review-context">Patient chart review</span></div>
         <div class="patient-row"><div><h2>Patient chart</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Chart resources</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
+        <p id="smart-results" class="meta" hidden></p>
         <div class="provider"><strong>Reviewing clinician:</strong> <span id="provider-name">SMART clinician context unavailable</span></div>
         <div id="nurse-alert" class="nurse-alert" hidden role="alert" aria-live="assertive"></div>
       </section>
@@ -150,7 +151,7 @@
       <section class="card" id="patient-events-card">
         <div class="toolbar"><div><h2>Operation events</h2><p class="muted">Source events, shown in clinical time order.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="open-dashboard" type="button">Open dashboards</button><button id="refresh" type="button">Refresh record</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>Event time</th><th>Event</th><th>FHIR resource</th><th>Responsible team member</th></tr></thead><tbody id="events"></tbody></table></div>
-        <p id="empty-events" class="empty" hidden>No Procedure or Observation resources were found for this patient.</p>
+        <p id="empty-events" class="empty" hidden>No matching events are available for this review. Missing data does not establish that an event did not happen.</p>
       </section>
       <section class="card" id="patient-review-card"><h2>Review key</h2><div class="legend"><span>🟢 🙂 Complete times, ordered</span><span>🟡 😐 Missing or ambiguous time</span><span>🔴 ☹️ Conflicting chronology</span></div><p class="muted">Always verify alerts against the source clinical record before taking action.</p></section>
       <p><a href="./?training=1" id="sign-out">End session</a></p>
@@ -195,7 +196,7 @@
       document.getElementById("provider-entry").hidden = true;
       document.getElementById("smart-launch-status").hidden = false;
       if (params.has("error")) {
-        showError(new Error("EHR authorization failed: " + (params.get("error_description") || params.get("error"))));
+        showError(new Error("Authorization was declined or failed. Restart the launch to try again."));
         return;
       }
       var config = window.SMART_CONFIG || {};
@@ -225,7 +226,9 @@
           return;
         }
         try {
-          FHIR.oauth2.ready().then(openAuthorizedWorkspace).catch(showError);
+          FHIR.oauth2.ready().then(openAuthorizedWorkspace).catch(function() {
+            showError(new Error("Could not complete SMART sign-in or read the selected chart. Restart the launch and check access."));
+          });
         } catch (error) {
           showError(new Error("SMART on FHIR could not initialize: " + (error.message || String(error))));
         }
@@ -369,23 +372,31 @@
     }
 
     function loadRecord(client) {
+      var results = {};
       var patientId = client.patient && client.patient.id;
       if (!patientId) throw new Error("No patient is available in this SMART launch. Launch the app from a patient chart.");
       return Promise.all([
         client.patient.read(),
-        search(client, "Procedure", patientId),
-        search(client, "Observation", patientId),
+        search(client, "Procedure", patientId, results),
+        search(client, "Observation", patientId, results),
         readProvider(client),
-        search(client, "Encounter", patientId).catch(function(){return [];})
+        search(client, "Encounter", patientId, results).catch(function(){return [];})
       ]).then(function (rows) {
         var events = rows[1].map(function (r) { return eventFromResource("Procedure", r); })
           .concat(rows[2].map(function (r) { return eventFromResource("Observation", r); }));
         showRecord(rows[0], events, rows[3], false);
         activePatientSnapshot.encounters = rows[4];
+        var summary = document.getElementById("smart-results");
+        summary.hidden = false;
+        summary.textContent = (isSandboxClient(client) ? "SMART sandbox · Synthetic patient" : "SMART chart") +
+          " · Records returned before role filtering: " + ["Procedure","Observation","Encounter"].map(function(type) {
+            return type + " " + results[type];
+          }).join(" · ") + ". Missing or unavailable records cannot rule out an event.";
       });
     }
 
-    function search(client, type, patientId) {
+    function search(client, type, patientId, results) {
+      var failures = 0;
       // FHIR R4 resources use subject as the canonical patient reference.
       // Some EHRs also expose the patient alias, so query both and merge safely.
       var queries = [
@@ -394,18 +405,26 @@
       ];
       function fetchResources(query) {
         return client.request(query, { pageLimit: Infinity }).then(function(bundle) {
-          return (bundle.entry || []).map(function(entry){return entry.resource;}).filter(Boolean);
-        }).catch(function(){ return []; });
+          return [].concat(bundle).flatMap(function(page) {
+            if (!page || page.resourceType !== "Bundle") throw new Error("Expected a FHIR Bundle");
+            return (page.entry || []).map(function(entry){return entry.resource;}).filter(Boolean);
+          });
+        }).catch(function(){ failures++; return []; });
       }
       return fetchResources(queries[0]).then(function(subjectRows) {
         return fetchResources(queries[1]).then(function(patientRows) {
           var seen = {};
-          return subjectRows.concat(patientRows).filter(function(resource) {
+          var matches = subjectRows.concat(patientRows).filter(function(resource) {
+            var ref = resource.subject && resource.subject.reference || "";
+            if (resource.resourceType !== type || !resource.id ||
+                !("/" + ref).replace(/\/_history\/[^/]+$/, "").endsWith("/Patient/" + patientId)) return false;
             var key = resource.resourceType + "/" + resource.id;
             if (seen[key]) return false;
             seen[key] = true;
             return true;
           });
+          if (results) results[type] = failures === 2 ? "unavailable" : matches.length + (failures ? " (one search failed)" : "");
+          return matches;
         });
       });
     }
@@ -425,6 +444,7 @@
     }
 
     function showRecord(patient, events, provider, synthetic) {
+      document.getElementById("smart-results").hidden = true;
       activeProviderResource = provider || null;
       syntheticWorkspace = !!synthetic;
       if (!synthetic) activeProviderDemoId = null;
@@ -448,7 +468,7 @@
       renderEvents(visibleEvents);
       renderMilestones(events);
       updateNurseAlert(patient, events);
-      document.getElementById("procedure-count").textContent = visibleEvents.filter(function (e) { return e.type === "Procedure"; }).length + " procedures · " + visibleEvents.filter(function (e) { return e.type === "Observation"; }).length + " observations";
+      document.getElementById("procedure-count").textContent = "In this review: " + visibleEvents.filter(function (e) { return e.type === "Procedure"; }).length + " procedures · " + visibleEvents.filter(function (e) { return e.type === "Observation"; }).length + " observations";
       assess(events);
       activePatientSnapshot = { patient: patient, events: events, provider: provider, synthetic:synthetic };
     }
