@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SMART sandbox | PeriopPulse</title>
+  <script src="./smart-config.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; line-height: 1.4; }
@@ -14,6 +15,7 @@
 <body>
   <main>
     <h1>PeriopPulse</h1>
+    <p>Use sample data only. Charts and edits stay in page memory. SMART sign-in data and tokens use browser session storage. Sandbox assignments stay in local storage until cleared. Downloaded reports remain on your device. End session leaves assignments and downloads in place. No changes are written to FHIR.</p>
     <h2>SMART Health IT sandbox</h2>
     <p>Use simulated records only. Do not enter hospital credentials or real patient information.</p>
     <button type="button" id="authorize">Start sandbox authorization</button>
@@ -115,7 +117,7 @@
       FHIR.oauth2.authorize({
         clientId: "perioppulse-sandbox",
         completeInTarget: true,
-        scope: "launch/patient openid fhirUser patient/Patient.read patient/Procedure.read patient/Observation.read",
+        scope: window.SMART_CONFIG.sandboxScopes(!patientId),
         redirectUri: new URL("./index.html", location.href).href,
         iss: sandboxIss
       }).catch(function (error) {

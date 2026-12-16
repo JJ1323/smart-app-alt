@@ -4,39 +4,26 @@ Configure PeriopPulse as a clinician-facing SMART on FHIR R4 application.
 
 ## Requested scopes
 
-Use the following scopes in the EHR app registration:
+For EHR launch, register these read-only SMART 2 scopes. The EHR supplies the current patient and any encounter context through `launch`.
 
-```text
-launch
-launch/patient
-openid
-fhirUser
-patient/Patient.read
-patient/Procedure.read
-patient/Observation.read
-patient/Encounter.read
-user/Patient.read
-user/Procedure.read
-user/Observation.read
-user/Encounter.read
-user/Practitioner.read
-user/PractitionerRole.read
-```
+~~~text
+launch openid fhirUser
+patient/Patient.rs patient/Procedure.rs patient/Observation.rs patient/Encounter.rs
+user/Practitioner.rs user/PractitionerRole.rs
+~~~
 
-## Why both patient and user scopes are requested
+- For an approved unit census, set `enableCensus` to true in smart-config.js and also register `user/Patient.rs user/Procedure.rs user/Observation.rs user/Encounter.rs`. A reduced grant keeps the dashboard and reports on the active patient.
+- Servers without advertised permission-v2 support use the legacy .read suffix. Register the matching version.
+- EHR launches request online_access when advertised for session refresh. Set requestOnlineAccess to false to disable it. No offline access, wildcards or writes are requested.
+- The standalone SMART Health IT sandbox uses launch/patient and launch/encounter in place of launch. Patient-only launches omit both practitioner scopes. The sample census uses public sandbox data independently of the chart grant.
 
-- **Patient-level scopes** allow the dashboard to read the active patient chart supplied by the SMART launch.
-- **`launch`** requests context for an EHR launch; **`launch/patient`** requests patient context.
-- **User-level scopes** allow an authorized clinician to search across the patient population and support PACU census views, OR schedules, cross-chart searches, charge-nurse dashboards, and multi-patient operational monitoring.
-- **Practitioner** and **PractitionerRole** read scopes support identifying clinicians and their roles for provider-facing views and attribution.
-
-All listed clinical scopes are read-only. The app does not request FHIR write permissions.
+See [data storage and retention](../README.md#where-data-is-stored) and [SMART scope definitions](https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html).
 
 ## Registration checklist
 
 1. Register the app with the EHR's SMART authorization server.
 2. Select the SMART on FHIR R4 launch type supported by the EHR.
-3. Add every scope listed above, subject to the EHR's supported SMART capabilities and local approval.
+3. Add the scopes for your selected workflow, subject to the EHR's supported SMART capabilities and local approval.
 4. Set the redirect URL to the deployed app URL registered with the EHR.
 5. Use the client ID issued by the EHR.
 6. Put the public client ID in `smart-config.js`. The file supplies the matching redirect URI and requested scopes to the app's SMART authorization flow.
