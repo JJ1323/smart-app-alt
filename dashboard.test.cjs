@@ -325,6 +325,11 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   assert.equal(context.activeDemoRole,"rn");
   assert.equal(context.activeNurseDemoId,"tiana");
   assert.equal(context.dashboardMode,"rn");
+  get("dashboard-date").value="2026-12-10";
+  context.renderDashboard();
+  assert.equal(get("dashboard-rows").children.length,1);
+  get("all-dates").listeners.click();
+  assert.equal(get("dashboard-rows").children.length,365);
   assert.equal(context.dashboardCharts.filter(chart=>chart.operationDate.startsWith("2026-12")).length,31);
   assert.equal(get("dashboard-modal").hidden,false);
   assert.equal(get("reports-tab").hidden,false);

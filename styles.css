@@ -266,3 +266,42 @@ td.time { white-space: nowrap; }
 .training-link { display: inline-flex; align-items: center; padding: 9px 12px; border-radius: 7px; background: #155b73; color: white; font-weight: 600; text-decoration: none; }
 .training-link:hover, .training-link:focus-visible { background: #123449; text-decoration: underline; }
 .app-tabs { flex-wrap: wrap; }
+
+/* Clinical census */
+.dashboard-modal { padding: 0; background: #edf2f6; backdrop-filter: none; }
+.dashboard-panel { max-width: 1720px; min-height: 100vh; padding: 0 22px 18px; border: 0; border-radius: 0; box-shadow: none; }
+.census-brand { display: flex; align-items: center; gap: 16px; margin: 0 -22px 16px; padding: 12px 22px; background: #103047; color: #d3e4ec; font-size: 13px; }
+.census-brand strong { font-size: 21px; letter-spacing: -.65px; color: white; }
+.census-brand strong span { color: #ff7883; }
+.source-tag { margin-left: auto; padding: 3px 9px; border-radius: 5px; background: #24485c; color: #f4fbff; font-size: 12px; }
+#dashboard-title { font-size: 22px; letter-spacing: -.45px; margin: 0; }
+#dashboard-subtitle { margin: 3px 0; font-size: 13px; }
+.dashboard-panel :is(button, input, select) { font-size: 13px; min-height: 34px; padding: 6px 10px; border-radius: 5px; }
+.dashboard-panel label { font-size: 12px; font-weight: 600; }
+.dashboard-tabs { padding: 0; margin: 12px 0; background: transparent; }
+#provider-assignment-panel { padding: 10px 14px; box-shadow: none; }
+#provider-assignment-panel summary { font-weight: 650; color: var(--primary); cursor: pointer; }
+#charge-alert { margin: 10px 0; font-size: 13px; padding: 7px 12px; background: #fff8ed; border-color: #ecd4ad; border-left-color: #bc7914; color: #76450c; }
+.census-controls { margin: 10px 0; padding: 10px 12px; background: #f4f7fa; }
+.dashboard-summary { gap: 8px; margin: 10px 0; }
+.summary-tile { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px; }
+.summary-tile strong { font-size: 20px; }
+.summary-tile span { color: #334e60; font-size: 12px; }
+.dashboard-panel .table-wrap { max-height: 65vh; }
+.dashboard-panel :is(th,td) { padding: 8px 10px; }
+.dashboard-panel thead th { background: #e8eff4; color: #345267; font-size: 11px; }
+.dashboard-panel tbody td { font-size: 13px; line-height: 1.4; }
+.dashboard-panel td:first-child { min-width: 164px; }
+.dashboard-panel td small { display:block; color:#50697b; font-variant-numeric:tabular-nums; font-size:12px; }
+.case-id { max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-id:hover { white-space: normal; overflow-wrap: anywhere; }
+.dashboard-panel .open-patient-chart { white-space: nowrap; background:#e6f4f6; border:1px solid #bfdee4; color:#085c71; }
+.dashboard-panel .open-patient-chart:hover:not(:disabled) { background: var(--primary-dark); color: white; }
+.demo-note { padding: 8px 12px; font-size: 13px; }
+@media(max-width:760px) {
+  .dashboard-panel { padding: 0 12px 12px; }
+  .census-brand { margin: 0 -12px 12px; padding: 11px 12px; gap: 6px; }
+  .census-brand > span:nth-child(2) { display: none; }
+  .dashboard-panel .table-wrap { max-height: 60vh; }
+  .summary-tile { padding: 6px 8px; gap: 6px; }
+}
