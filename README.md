@@ -1,6 +1,25 @@
 # PeriopPulse
 
-A clinician-facing SMART on FHIR R4 workspace for procedure teams to review operation event times in an EHR patient chart. Live mode reads Patient, Procedure, Observation, and Encounter resources from the authenticated FHIR server and uses SMART clinician context when available. Searches follow every result page. Training uses SMART Health IT sandbox demographics with locally simulated procedures, staff and timestamps.
+PeriopPulse is a SMART on FHIR R4 workspace for reviewing perioperative event times, tracking patient flow and preparing productivity reports.
+
+## FHIR resources
+
+| Resource | How PeriopPulse uses it |
+| --- | --- |
+| `Patient` | Identifies the patient and supplies demographics for the census and chart. |
+| `Practitioner` | Identifies clinicians when available and supplies sandbox doctor names for the Surgeon and Anesthesia roles. |
+| `Procedure` | Describes the procedure and supplies its recorded date, time or start and end times. |
+| `Observation` | Supplies timestamped milestones such as incision, closing and PACU arrival when the source records them. |
+
+When available, `Encounter` provides additional context such as room location and care team assignments. Access depends on the permissions granted by the FHIR server.
+
+The simulation uses patient and doctor names from SMART Health IT. PeriopPulse generates the surgical events, timestamps, nurse names and staff assignments locally. It keeps these separate from the authorized chart.
+
+## Reducing manual documentation
+
+PeriopPulse supports the “Kill the Clipboard” goal by reusing available chart data. For example, a nurse can review PACU arrival and departure times, see the calculated stay and export the daily Excel handoff without copying the same times onto a paper worksheet. Missing or out-of-order times remain visible for review.
+
+The integration is read-only. Staff must correct source records in the EHR. Exporting a report downloads a file and does not submit billing data.
 
 ## Files
 
