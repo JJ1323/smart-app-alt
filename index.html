@@ -546,8 +546,9 @@
       activeDemoRole = document.getElementById("demo-role").value;
       activeProviderDemoId = activeDemoRole !== "rn" ? document.getElementById("demo-provider").value : null;
       activeNurseDemoId = activeDemoRole === "rn" ? document.getElementById("demo-rn").value : null;
-      dashboardMode = activeDemoRole === "rn" ? "rn" : "unit";
+      dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
       var scenario = trainingCases[document.getElementById("demo-character").value];
+      if(activeProviderDemoId){var assigned=readDemoAssignments(activeDemoRole);var preferred=Object.values(trainingCases).filter(function(c){return assigned[c.patient.id]===activeProviderDemoId;});var today=localDateValue(new Date());scenario=preferred.find(function(c){return c.anchor.slice(0,10)===today;})||preferred.find(function(c){return c.anchor.slice(0,10)===scenario.anchor.slice(0,10);})||preferred[0]||scenario;}
       var patient = scenario.patient;
       var events=syntheticCaseEvents(scenario);
       var date = operationDateFromEvents(events);
@@ -974,6 +975,7 @@
       document.getElementById("chart-review-context").textContent="Reviewing "+chart.name+" · ID "+getMRN(chart.patient);
       var patient=chart.patient;
       var events=(chart.events||[]).slice();
+      if(syntheticWorkspace){var sample=trainingCases[chart.trainingKey]||Object.values(trainingCases).find(function(c){return c.patient.id===patient.id;});if(!sample){showError(new Error("Selected training chart not found"));return;}patient=sample.patient;events=syntheticCaseEvents(sample).slice();showRecord(patient,events,activeProviderResource,true);activePatientSnapshot.encounters=sample.encounters||[];showPatientChart(true);return;}
       if(clientContext) {
         Promise.all([
           clientContext.request("Patient/"+encodeURIComponent(patient.id)).catch(function(){return patient;}),
@@ -1005,7 +1007,8 @@
           dashboardCharts = Object.keys(trainingCases).map(function(key,caseIndex){
             var sample=trainingCases[key];
             var events=syntheticCaseEvents(sample);
-            var chart=summarizeChart(sample.patient,events,[]);
+            var chart=summarizeChart(sample.patient,events,sample.encounters||[]);
+            chart.trainingKey=key;
 
             chart.roomNumber="PACU-"+String((caseIndex%24)+1).padStart(2,"0");
             chart.roomName="PACU";
@@ -1901,7 +1904,7 @@
     }
 
     function chartAssignedToActiveProvider(chart) {
-      if (syntheticWorkspace && activeProviderDemoId) return chart.doctorId === activeProviderDemoId;
+      if (syntheticWorkspace && activeProviderDemoId) return readDemoAssignments(activeDemoRole)[chart.patient.id] === activeProviderDemoId;
       var refs = providerReferenceSet(activeProviderResource);
       if (!refs.length) return false;
       function matches(reference) { return !!reference && refs.indexOf(reference) >= 0; }
@@ -1939,6 +1942,8 @@
       // The charge nurse census must account for every patient returned to this SMART session.
       // Date-specific filtering belongs in the separate daily report, not the area census.
       var charts = scopedDashboardCharts();
+      document.getElementById("provider-view").setAttribute("aria-pressed",dashboardMode==="provider"?"true":"false");
+      document.getElementById("unit-view").setAttribute("aria-pressed",dashboardMode==="unit"?"true":"false");
       updateCareDownload();
       var providerMode = activeDemoRole !== "rn";
       var review = careReviews[activeDemoRole];
@@ -1985,7 +1990,7 @@
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge" || providerMode;
       document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patient patients · " + (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider")) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patient patients · " + demoNurseNames[activeNurseDemoId] : charts.length + " accessible patient chart(s) accounted for in the area census · "+(selectedDate||"all dates");
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patients · " + (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider")) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patient patients · " + demoNurseNames[activeNurseDemoId] : charts.length + " accessible patient chart(s) accounted for in the area census · "+(selectedDate||"all dates");
       var chartsNeedingAttention = providerMode ? [] : charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
       chargeAlert.hidden = activeDemoRole !== "rn" || (dashboardMode !== "charge" && dashboardMode !== "rn" && dashboardMode !== "unit") || chartsNeedingAttention.length === 0;
