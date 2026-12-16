@@ -165,7 +165,7 @@
     </section>
     <p id="error" class="error" hidden role="alert"></p>
   </main>
-  <script src="./sandbox-training.js?v=e16db6e"></script>
+  <script src="./sandbox-training.js?v=286f104"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var isAuthorizationResponse = params.has("code") || params.has("error") || params.has("state");
@@ -546,7 +546,7 @@
       activeDemoRole = document.getElementById("demo-role").value;
       activeProviderDemoId = activeDemoRole !== "rn" ? document.getElementById("demo-provider").value : null;
       activeNurseDemoId = activeDemoRole === "rn" ? document.getElementById("demo-rn").value : null;
-      dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
+      dashboardMode = activeDemoRole === "rn" ? "rn" : "unit";
       var scenario = trainingCases[document.getElementById("demo-character").value];
       var patient = scenario.patient;
       var events=syntheticCaseEvents(scenario);
