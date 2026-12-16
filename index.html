@@ -89,7 +89,7 @@
             </table></div>
           </details>
         </section>
-        <section class="card" id="executive-report"><div class="toolbar"><div><h2>PeriopPulse Executive Dashboard</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><h3>Documentation completion by department</h3><div id="exec-bars"></div></section>
+        <section class="card"><h2>Daily staff activity report</h2><div class="toolbar"><label>Staff type <select id="staff-report-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesiologist</option><option value="crna">CRNA</option><option value="rn">RN</option></select></label><label>Staff member <select id="staff-report-person"></select></label><button id="staff-report-export" type="button">Export staff CSV</button></div><div class="table-wrap"><table><thead><tr><th>Staff type</th><th>Staff member</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th></tr></thead><tbody id="staff-report-rows"></tbody></table></div></section><section class="card" id="executive-report"><div class="toolbar"><div><h2>PeriopPulse Executive Dashboard</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><h3>Documentation completion by department</h3><div id="exec-bars"></div></section>
 <section class="card"><div class="toolbar"><div><h2>Automated daily billing reconciliation</h2><p class="muted">All accessible charts for the selected date, including deficiencies. Documentation readiness is not claim approval.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section><div class="operations-grid">
         <section class="card" aria-labelledby="hourly-report-title">
           <div class="toolbar"><div><h2 id="hourly-report-title">Daily PACU flow by hour</h2><p class="muted" id="flow-day"></p></div></div>
@@ -303,7 +303,7 @@
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./?training=1"; });
 
     function selectAppTab(tab) {
-      var reports = tab === "reports" && activeDemoRole === "rn";
+      var reports = tab === "reports";
       document.getElementById("clinical-tab-panel").hidden = reports;
       document.getElementById("reports-panel").hidden = !reports;
       document.getElementById("clinical-tab").setAttribute("aria-pressed", reports ? "false" : "true");
@@ -463,7 +463,7 @@
       document.getElementById("dashboard-training").hidden = !sandbox;
       document.getElementById("close-dashboard").textContent = clientContext ? "Return to chart" : "Switch role";
       document.getElementById("dashboard-source").textContent = synthetic ? "SMART sandbox · Simulated data" : sandbox ? "SMART Health IT sandbox" : "Clinical operations";
-      document.getElementById("reports-tab").hidden = activeDemoRole !== "rn";
+      document.getElementById("reports-tab").hidden = false;
       document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-meta").textContent = [patient.gender || "Gender not recorded", patient.birthDate ? "DOB " + patient.birthDate : "DOB not recorded", "Patient ID " + getMRN(patient)].join(" · ");
       document.getElementById("provider-name").textContent = synthetic && activeDemoRole === "rn" && activeNurseDemoId
@@ -1134,7 +1134,7 @@
       if (activePatientSnapshot && activePatientSnapshot.synthetic && trainingCases) {
         return Promise.resolve(Object.keys(trainingCases).map(function(key) {
           var demoCase=trainingCases[key];
-          return {patient:demoCase.patient,events:syntheticCaseEvents(demoCase)};
+          return {patient:demoCase.patient,events:syntheticCaseEvents(demoCase),encounters:demoCase.encounters||[]};
         }));
       }
       if (!clientContext || !window.SMART_CONFIG.canReadCensus(clientContext)) return Promise.resolve(activePatientSnapshot?[activePatientSnapshot]:[]);
@@ -1452,7 +1452,24 @@
     }
     setInterval(function(){var panel=document.getElementById("reports-panel"),app=document.getElementById("app"),toggle=document.getElementById("billing-auto-refresh");if(panel&&!panel.hidden&&app&&!app.hidden&&toggle&&toggle.checked)loadDailyReport();},300000);
 
+    function renderStaffReport(){
+      var role=document.getElementById("staff-report-role"),person=document.getElementById("staff-report-person"),body=document.getElementById("staff-report-rows"),button=document.getElementById("staff-report-export");
+      var type=role.value, previous=person.value, names=new Set();
+      var assignments=syntheticWorkspace&&type!=="crna"?(type==="rn"?readDemoNurseAssignments():readDemoAssignments(type)):null;
+      var rows=billingChartsForSelectedDay().map(function(c){
+        var name=assignments?(type==="rn"?demoNurseNames[assignments[c.patient.id]]:demoProviderNames[assignments[c.patient.id]]):stageStaff(c,type==="provider"?/surgeon/i:type==="anesthesia"?/anesthesiologist/i:type==="crna"?/crna|nurse anesthetist/i:/RN|registered nurse/i);
+        name=name||"Not recorded";names.add(name);
+        var p=(c.events||[]).find(function(e){return e.type==="Procedure";});
+        return [role.options[role.selectedIndex].text,name,formatName(c.patient),getMRN(c.patient),stageRoom(c,/operating room|^OR/i),p?p.label:"Not recorded"];
+      });
+      person.textContent="";["All staff"].concat(Array.from(names).sort()).forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;person.appendChild(o);});if(names.has(previous))person.value=previous;
+      rows=rows.filter(function(r){return person.value==="All staff"||r[1]===person.value;});
+      body.textContent="";rows.forEach(function(r){appendReportRow(body,r);});
+      role.onchange=function(){person.value="All staff";renderStaffReport();};person.onchange=renderStaffReport;
+      button.disabled=!rows.length;button.onclick=function(){downloadCsv([["Staff type","Staff member","Patient","MRN","OR","Procedure"]].concat(rows),"staff-"+type+"-"+document.getElementById("report-day").value+".csv");};
+    }
     function renderProductivityReports() {
+      renderStaffReport();
       renderExecutiveReports();
       renderDailyStageReports();
       var selectedDay=document.getElementById("report-day").value;
@@ -1963,7 +1980,7 @@
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
       var outOfOrderCount = charts.filter(function(c){return c.badInterval||c.outOfOrder;}).length;
       document.getElementById("dashboard-title").textContent = dashboardMode==="provider" ? "My assigned patients" : dashboardMode==="unit" ? "Unit census" : dashboardMode==="rn" ? "PACU patient census" : "Charge nurse census";
-      document.getElementById("open-reports-from-dashboard").hidden = providerMode;
+      document.getElementById("open-reports-from-dashboard").hidden = false;
       // Keep the charge nurse census focused on its patient rows and actionable alerts.
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge" || providerMode;
