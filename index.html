@@ -79,7 +79,7 @@
       </nav>
       <section id="reports-panel" hidden aria-labelledby="reports-title">
         <section class="card">
-          <div class="toolbar"><div><p class="eyebrow">PACU OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily performance and monthly productivity</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Daily Excel ↓</button><button id="pull-monthly-pacu" type="button" disabled>Monthly PACU ↓</button></div></div>
+          <div class="toolbar"><div><p class="eyebrow">PERIOPERATIVE OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily performance and monthly productivity</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Daily Excel ↓</button><button id="pull-monthly-pacu" type="button" disabled>Monthly PACU ↓</button></div></div>
           <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
           <details id="quality-review" hidden>
             <summary>Data Quality Review</summary>
@@ -89,7 +89,7 @@
             </table></div>
           </details>
         </section>
-        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">Staff activity</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
+        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">Staff activity</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
 <div id="report-view-0"><section class="card" id="executive-report"><div class="toolbar"><div><h2>Daily overview</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><div class="report-insights">
   <div><h3>PACU flow by hour</h3><p class="flow-key"><span>Arrivals</span><span>Departures</span></p>
     <div id="flow-plot" aria-label="Hourly PACU counts"></div>
@@ -120,6 +120,16 @@
           <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Nurse</th><th>Patient</th><th>Patient ID</th><th>In PACU</th><th>PACU End</th><th>PACU time</th><th>Attribution</th></tr></thead><tbody id="nurse-detail-rows"></tbody></table></div>
         </section>
         </div>
+<div id="report-view-5" hidden>
+  <section class="card"><div class="toolbar"><div><h2>Daily anesthesia report</h2><p class="muted" id="anes-day"></p></div><button type="button" id="export-anes-daily" disabled>Export daily anesthesia CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Anesthesia Ready</th><th>Induction</th><th>Extubation/SGA Removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows"></tbody></table></div></section>
+  <section class="card">
+    <div class="toolbar">
+      <div><h2>Monthly anesthesia report</h2><p class="muted" id="anes-month"></p></div>
+      <button type="button" id="export-anes-month" disabled>Export monthly anesthesia CSV</button>
+    </div>
+    <p class="muted">Includes patient milestones and hourly counts for Anesthesia Start and Anesthesia End, in local time.</p>
+  </section>
+</div>
 <div id="report-view-2" hidden><section class="card"><h2>Daily staff activity report</h2><div class="toolbar"><label>Staff type <select id="staff-report-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesiologist</option><option value="crna">CRNA</option><option value="rn">RN</option></select></label><label>Staff member <select id="staff-report-person"></select></label><button id="staff-report-export" type="button">Export staff CSV</button></div><div class="table-wrap"><table><thead><tr><th>Staff type</th><th>Staff member</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th></tr></thead><tbody id="staff-report-rows"></tbody></table></div></section></div>
 <div id="report-view-3" hidden><section class="card" aria-labelledby="daily-patient-report-title">
           <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily PACU report</h2><button type="button" id="export-pacu-daily">Export PACU CSV</button><p class="muted">PACU event times for the selected operation day, including incomplete charts.</p></div></div>
@@ -127,7 +137,7 @@
         </section>
 <section class="card"><div class="toolbar"><h2>Daily Pre-Procedure Report</h2><button type="button" id="export-pre-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Pre Op Room</th><th>RN</th><th>Patient Name</th><th>MRN</th><th>Surgeon/Anesthesiologist</th><th>In Facility</th><th>Send for Patient</th><th>In Pre-Procedure</th><th>Preop Nurse Complete</th><th>Pre-Procedure Complete</th><th>OR Ready</th></tr></thead><tbody id="daily-pre-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Daily Intra-Op Report</h2><button type="button" id="export-intra-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Surgeon</th><th>OR</th><th>Procedure</th><th>MRN</th><th>Patient Name</th><th>In Room/Procedure Room</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Patient Out of Room</th><th>Room Cleanup Complete</th></tr></thead><tbody id="daily-intra-rows"></tbody></table></div></section>
-<section class="card"><div class="toolbar"><h2>Daily Anesthesia Report</h2><button type="button" id="export-anes-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Anesthesia Ready</th><th>Induction</th><th>Extubation/SGA Removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows"></tbody></table></div></section>
+
 <section class="card"><div class="toolbar"><h2>Daily Phase II Report</h2><button type="button" id="export-phase-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>Ready for Anesthesiologist</th><th>DC Met Time</th><th>Phase II End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-phase-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Daily Charge Nurse Report</h2><button type="button" id="export-charge-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Recovery Pathway</th><th>Chart Verify</th><th>Documentation Review</th></tr></thead><tbody id="daily-charge-rows"></tbody></table></div></section>
 </div>
@@ -334,6 +344,7 @@
       document.getElementById("clinical-tab").setAttribute("aria-pressed", reports ? "false" : "true");
       document.getElementById("reports-tab").setAttribute("aria-pressed", reports ? "true" : "false");
       if (reports) {
+        selectReport(activeDemoRole==="anesthesia" ? 5 : 0);
         document.getElementById("dashboard-modal").hidden = true;
         if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
         showPatientChart(false);
@@ -1471,11 +1482,24 @@
         return {values:values,flags:flags};
       });
     }
+    function anesthesiaMonthCharts(month) {
+      return month ? reportSourceCharts.filter(function(chart) {
+        return (chartOperationDate(chart) || careReportDate(chart,careReviews.anesthesia)).slice(0,7)===month;
+      }) : [];
+    }
+
     function renderDailyStageReports() {
+      var month=document.getElementById("report-date").value;
+      var monthly=anesthesiaMonthCharts(month);
+      var download=document.getElementById("export-anes-month");
+      download.disabled=!monthly.length;
+      download.onclick=function(){exportCareCharts("anesthesia",month,monthly,true);};
+      document.getElementById("anes-month").textContent=(month||"Select an operation month")+" · "+monthly.length+" accessible charts";
       dailyStageDefinitions.forEach(function(def){
         var body=document.getElementById("daily-"+def.id+"-rows"),button=document.getElementById("export-"+def.id+"-daily");
         body.textContent="";
         var rows=stageReportRows(def);
+        if(def.id==="anes") document.getElementById("anes-day").textContent=(document.getElementById("report-day").value||"Select an operation day")+" · "+(rows.length ? rows.length+" accessible charts" : "No charts for this day. Choose another operation day.");
         rows.forEach(function(item){appendReportRow(body,item.values);item.flags.forEach(function(i){var cell=body.lastElementChild.children[i];if(cell){cell.style.color="#b91c1c";cell.style.fontWeight="bold";}});});
         button.disabled=!rows.length;
         button.onclick=function(){downloadCsv([def.headers.slice()].concat(stageReportRows(def).map(function(item){return item.values;})),"daily-"+def.id+"-"+document.getElementById("report-day").value+".csv");};
@@ -1505,7 +1529,8 @@
       return {values:vals,ready:!issues.length,delay:delay,pacu:p,end:end,hasP:hasP,hasQ:hasQ};
     }
     function selectReport(index) {
-      for (var i=0;i<5;i++) {
+      document.getElementById("pull-monthly-pacu").hidden=index===5 || activeDemoRole!=="rn";
+      for (var i=0;i<6;i++) {
         document.getElementById("report-view-"+i).hidden=i!==index;
         document.getElementById("report-link-"+i).setAttribute("aria-pressed",String(i===index));
       }
@@ -1710,17 +1735,24 @@
       var review=careReviews[activeDemoRole];
       var month=document.getElementById("care-month").value;
       if(!review || !month)return;
+      exportCareCharts(activeDemoRole,month,scopedDashboardCharts().filter(function(chart){
+        return careReportDate(chart,review).slice(0,7)===month;
+      }));
+    }
+
+    function exportCareCharts(role,month,charts,useOperationDate) {
+      var review=careReviews[role];
       var patients=[];
-      scopedDashboardCharts().forEach(function(chart) {
+      charts.forEach(function(chart) {
         var date=careReportDate(chart,review);
-        if(date.slice(0,7)!==month)return;
+        if(useOperationDate)date=chartOperationDate(chart)||date;
         var times=review.labels.map(function(label) {
           var event=reportEvent(chart.events,label);
           return event ? event.time : NaN;
         });
-        patients.push({date:date,patient:chart.name,mrn:getMRN(chart.patient),times:times});
+        patients.push({date:date,patient:chart.name||formatName(chart.patient),mrn:getMRN(chart.patient),times:times});
       });
-      exportMonthlyTimes(roleNames[activeDemoRole].toLowerCase(),month,patients,review.labels,
+      exportMonthlyTimes(roleNames[role].toLowerCase(),month,patients,review.labels,
         review.labels.indexOf(review.start),review.labels.indexOf(review.end),
         ["Starts ("+review.start+")","Ends ("+review.end+")"]);
     }

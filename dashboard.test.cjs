@@ -412,3 +412,27 @@ require("node:test")("Report categories and hourly plot use the selected view an
   assert.equal(get("flow-plot").children[0].children[0].style.height,"88%");
   assert.equal(get("flow-plot").children[0].children[1].style.height,"44%");
 });
+
+require("node:test")("Anesthesia opens its own report and exports the selected month",()=>{
+  const context=sandboxTestContext();
+  context.activeDemoRole="anesthesia";
+  context.loadDailyReport=()=>{};
+  context.selectAppTab("reports");
+  assert.equal(get("report-view-5").hidden,false);
+  assert.equal(get("report-view-0").hidden,true);
+  context.chartOperationDate=c=>c.date;
+  context.reportSourceCharts=["2026-12-01","2027-01-01"].map(date=>({date,patient,events:[]}));
+  get("report-date").value="2026-12";
+  get("report-day").value="2026-12-02";
+  context.renderDailyStageReports();
+  assert.equal(get("export-anes-daily").disabled,true);
+  assert.equal(get("export-anes-month").disabled,false);
+  context.downloadCsv=(rows,file)=>{
+    assert.equal(file,"monthly-anesthesia-2026-12.csv");
+    assert.equal(rows[1][0],"2026-12-01");
+    assert.equal(rows.length,28);
+    assert.match(rows[3][1],/Anesthesia Start/);
+    assert.match(rows[3][2],/Anesthesia End/);
+  };
+  get("export-anes-month").onclick();
+});
