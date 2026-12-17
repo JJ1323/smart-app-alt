@@ -34,3 +34,11 @@ The app is a static public client. Do not place a client secret in `smart-config
 ## Important access limitation
 
 Requesting a scope does not guarantee that an EHR will grant or implement it. Actual access depends on the EHR's SMART capability statement, app registration approval, and the signed-in user's permissions. The app must continue to handle denied or unavailable user-level access gracefully and must not imply that an incomplete cross-chart result represents the full patient population.
+
+## Hospital single sign-on
+
+Use a separate hospital deployment. Set clientId, the registered redirect URI and ehrIssuer (the exact FHIR base URL) in smart-config.js. Launch from a patient chart in the existing EHR session using iss and launch. The EHR controls authentication, consent and additional prompts. No second PeriopPulse password is needed.
+
+Configure workspaceCodes with the hospital's approved PractitionerRole code or specialty system|code keys and values provider (Surgeon), anesthesia or rn (Nurse). The app reads the SMART user. For a Practitioner it searches active PractitionerRole records scoped to that practitioner. Missing, expired, inactive, or ambiguous mappings cannot open a workspace. Test each mapping in the hospital test environment before enabling use.
+
+Workspace selection controls presentation only. The FHIR server enforces access. The public sandbox role picker is independent of EHR authentication. Never configure credentials or API secrets in browser code.

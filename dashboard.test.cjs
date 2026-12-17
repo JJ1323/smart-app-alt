@@ -219,6 +219,8 @@ require("node:test")("Sandbox launches use a separate public client and callback
     location:{href:"https://example.org/app/launch.html"},
     FHIR:{oauth2:{authorize(value){options=value;return Promise.resolve();}}}};
   sandbox.window=sandbox;
+  sandbox.sessionStorage={setItem(key,value){assert.equal(value,"anesthesia")}};
+  get("workspace").value="anesthesia";
   vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/smart-config.js","utf8"),sandbox);
   vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],sandbox);
   get("authorize").listeners.click();
@@ -234,7 +236,7 @@ require("node:test")("Sandbox launches use a separate public client and callback
   assert.match(options.iss,/^https:\/\/launch\.smarthealthit\.org\/v\/r4\/sim\/.+\/fhir$/);
 });
 
-require("node:test")("GitHub Pages starts provider authorization without redirecting training or callbacks", () => {
+require("node:test")("GitHub Pages waits for a workspace before authorization and leaves callbacks alone", () => {
   const redirects=[];
   const location={protocol:"https:",pathname:"/smart-app-alt/",search:"",replace:url=>redirects.push(url)};
   function open(search) {
@@ -246,7 +248,7 @@ require("node:test")("GitHub Pages starts provider authorization without redirec
   open("?training=1");
   open("?error=access_denied&state=demo");
   open("?iss=https%3A%2F%2Fexample.org&launch=demo");
-  assert.deepEqual(redirects,["./launch.html?start=provider"]);
+  assert.deepEqual(redirects,["./launch.html"]);
   const source=require("node:fs").readFileSync(__dirname+"/launch.html","utf8");
   const calls=[];
   const page={document:app.document,URL,btoa,location:{href:new URL(redirects[0],"https://example.org/smart-app-alt/").href},
@@ -254,6 +256,13 @@ require("node:test")("GitHub Pages starts provider authorization without redirec
   page.window=page;
   vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/smart-config.js","utf8"),page);
   vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],page);
+  assert.equal(calls.length,0);
+  get("workspace").value="";
+  get("authorize").listeners.click();
+  assert.equal(calls.length,0);
+  page.sessionStorage={setItem(key,value){assert.equal(key,"perioppulse.sandboxRole");assert.equal(value,"rn")}};
+  get("workspace").value="rn";
+  get("authorize").listeners.click();
   assert.equal(calls.length,1);
   assert.equal(calls[0].redirectUri,"https://example.org/smart-app-alt/index.html");
 });
@@ -309,6 +318,7 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
       entry:Array.from({length:200},(_,i)=>({resource:{resourceType:"Patient",id:"fhir-"+(offset+i),
         name:[{text:"Example "+(offset+i)}],birthDate:"1980-01-01"}}))})};
   };
+  context.sessionStorage={getItem:()=>"rn"};
   let reads=0;
   context.loadRecord=async client=>{reads++;context.showRecord(patient,[],null,false)};
   get("view-smart-chart").disabled=false;
@@ -474,4 +484,38 @@ require("node:test")("All billing areas have independent checks and aligned CSV 
   const result=ctx.executiveBillingRow({patient,events:[],encounters:[]});
   assert.equal(result.values.length,ctx.billingAutoHeaders.length+billingAreas.headers.length);
   assert.equal(result.ready,false);
+});
+
+require("node:test")("SMART sandbox preserves all workspace choices through the callback",async()=>{
+  for(const role of ["provider","anesthesia","rn"]){
+    const ctx=sandboxTestContext();
+    ctx.sessionStorage={getItem:key=>key==="perioppulse.sandboxRole"?role:null};
+    ctx.loadSandboxTrainingPatients=async()=>{};
+    ctx.loadSyntheticExample=()=>{ctx.activeDemoRole=get("demo-role").value};
+    ctx.loadRecord=async()=>assert.equal(ctx.activeDemoRole,role);
+    get("view-smart-chart").disabled=false;
+    await ctx.openAuthorizedWorkspace({state:{serverUrl:"https://launch.smarthealthit.org/v/r4/fhir"}});
+    assert.equal(ctx.activeDemoRole,role);
+    await get("view-smart-chart").onclick();
+    assert.equal(ctx.activeDemoRole,role);
+  }
+});
+require("node:test")("EHR launch uses only unambiguous active mapped roles from its configured issuer",async()=>{
+  const ctx={window:{location:{}}};
+  vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/smart-config.js","utf8"),ctx);
+  const config=ctx.window.SMART_CONFIG;
+  config.ehrIssuer="https://hospital.example/fhir";
+  config.workspaceCodes={"urn:test|A":"anesthesia","urn:test|N":"rn"};
+  const role=code=>({resourceType:"PractitionerRole",active:true,practitioner:{reference:"Practitioner/1"},code:[{coding:[{system:"urn:test",code}]}]});
+  const client={state:{serverUrl:config.ehrIssuer},user:{read:async()=>role("A")}};
+  assert.equal(await config.clinicianWorkspace(client),"anesthesia");
+  client.user.read=async()=>({resourceType:"Practitioner",id:"1"});
+  client.request=async()=>[role("N"),{...role("A"),active:false}];
+  assert.equal(await config.clinicianWorkspace(client),"rn");
+  client.request=async()=>[role("N"),role("A")];
+  assert.equal(await config.clinicianWorkspace(client),null);
+  client.request=async()=>[role("unknown")];
+  assert.equal(await config.clinicianWorkspace(client),null);
+  client.state.serverUrl="https://other.example/fhir";
+  assert.equal(await config.clinicianWorkspace(client),null);
 });

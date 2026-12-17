@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123449">
   <title>PeriopPulse | SMART Procedure Review</title>
   <link rel="icon" href="./assets/pp-logo-red.png" type="image/png">
-  <script src="./smart-config.js?v=2"></script>
+  <script src="./smart-config.js?v=3"></script>
   <link rel="stylesheet" href="./styles.css?v=operations-5">
 </head>
 <body>
@@ -238,12 +238,18 @@
     var demoNurseAssignmentStorageKey = "or-pacu-demo-nurse-assignments-v1";
     function initializeSmartLaunch() {
       if (!isSmartLaunch) {
+        if(window.SMART_CONFIG && window.SMART_CONFIG.clientId){
+          document.getElementById("provider-entry").hidden=true;
+          document.getElementById("smart-launch-status").hidden=false;
+          document.getElementById("smart-launch-status").textContent="Open PeriopPulse from your signed-in EHR patient chart.";
+          return;
+        }
         // Only bare site launches start the sandbox. Never redirect OAuth callbacks.
         if (location.protocol === "https:" && location.pathname.endsWith("/") &&
             !params.has("training") && !(window.SMART_CONFIG && window.SMART_CONFIG.clientId)) {
           document.getElementById("provider-entry").hidden = true;
           document.getElementById("smart-launch-status").hidden = false;
-          location.replace("./launch.html?start=provider");
+          location.replace("./launch.html");
         }
         return;
       }
@@ -269,6 +275,10 @@
           return;
         }
         if (!isAuthorizationResponse) {
+          if(!params.get("launch") || !config.matchesIssuer(params.get("iss"))){
+            showError(new Error("Launch PeriopPulse from the registered EHR."));
+            return;
+          }
           config.ehrScopes(params.get("iss")).then(function(scope) {
             return FHIR.oauth2.authorize({
               clientId: config.clientId,
@@ -348,7 +358,7 @@
       renderDashboard();
     });
     document.getElementById("dashboard-date").addEventListener("change", function(){renderDashboard();});
-    document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./?training=1"; });
+    document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
 
     function selectAppTab(tab) {
       var reports = tab === "reports";
@@ -371,7 +381,16 @@
     }
 
     async function openAuthorizedWorkspace(client) {
-      if (!isSandboxClient(client)) {
+      if(window.SMART_CONFIG && window.SMART_CONFIG.clientId){
+        var mapped=await window.SMART_CONFIG.clinicianWorkspace(client).catch(function(){return null;});
+        if(!mapped){
+          showError(new Error("No single active workspace matches your EHR role. Contact your EHR administrator."));
+          return;
+        }
+        activeDemoRole=mapped;
+        dashboardMode=mapped==="rn"?"rn":"provider";
+      }
+      if (!isSandboxClient(client) || (window.SMART_CONFIG && window.SMART_CONFIG.clientId)) {
         clientContext=client;
         return loadRecord(client);
       }
@@ -397,9 +416,8 @@
         if (dashboardRefreshTimer) {clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
         document.getElementById("app").hidden=true;
         document.getElementById("smart-launch-status").hidden=false;
-        activeDemoRole="provider";
         activeNurseDemoId=null;
-        dashboardMode="provider";
+        dashboardMode=activeDemoRole==="rn"?"rn":"provider";
         dashboardCharts=[];
         reportRequest++;
         operationRows=[];
@@ -419,7 +437,8 @@
           showError(error);
         });
       };
-      document.getElementById("demo-role").value="rn";
+      var selected=window.sessionStorage && sessionStorage.getItem("perioppulse.sandboxRole");
+      document.getElementById("demo-role").value=["provider","anesthesia","rn"].includes(selected)?selected:"provider";
       document.getElementById("demo-rn").value="tiana";
 
       updateSignInRole();
@@ -682,7 +701,7 @@
     };
 
     function changeReview(role) {
-      if (activeDemoRole === "rn" || !careReviews[role]) return;
+      if ((window.SMART_CONFIG && window.SMART_CONFIG.clientId) || activeDemoRole === "rn" || !careReviews[role]) return;
       activeDemoRole = role;
       if(syntheticWorkspace && activeProviderDemoId)loadDashboardData(false);
       var snapshot = activePatientSnapshot;
@@ -2188,7 +2207,7 @@
       updateCareDownload();
       var providerMode = activeDemoRole !== "rn";
       var review = careReviews[activeDemoRole];
-      document.getElementById("review-wrap").hidden = !providerMode;
+      document.getElementById("review-wrap").hidden = !providerMode || !!(window.SMART_CONFIG && window.SMART_CONFIG.clientId);
       document.getElementById("review").value = activeDemoRole;
       document.getElementById("timing-heading").textContent = providerMode ? review.title + " times" : "PACU timing";
       if (providerMode) charts = charts.map(function(chart) {
