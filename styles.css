@@ -305,3 +305,76 @@ td.time { white-space: nowrap; }
   .dashboard-panel .table-wrap { max-height: 60vh; }
   .summary-tile { padding: 6px 8px; gap: 6px; }
 }
+
+/* Operations workspace */
+:root{--canvas:#f2f5fa;--ink:#162d47;--muted:#52677e;--line:#dbe4ee;--primary:#096d72;--primary-dark:#07565f;--shadow:0 3px 12px #203c5b08}
+header,.dashboard-panel .census-brand{background:linear-gradient(112deg,#102942,#124961 72%,#09656c)}
+header{padding:14px max(22px,calc((100% - 1380px)/2))}
+header .brand-logo{width:58px;height:58px;flex-basis:58px;border-radius:13px}
+header h1{font-size:26px;line-height:1.15}
+header .eyebrow{font-size:10px;letter-spacing:.17em}
+header p:last-child{font-size:13px;margin:2px 0 0}
+main{width:min(1380px,96%);margin-top:16px}
+.card,.dashboard-panel,.summary-tile{border-color:var(--line);box-shadow:var(--shadow)}
+button,input,select{font:inherit}
+button{font-size:13px;font-weight:650;border-radius:8px;transition:background-color .15s}
+button:focus-visible,summary:focus-visible{outline:3px solid #368ad9;outline-offset:2px}
+.app-tabs,.report-nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.app-tabs{border:0;background:none;padding:0;margin-bottom:12px}
+.app-tabs button,.report-nav button{background:transparent;color:#415a74;border:1px solid transparent;padding:8px 16px}
+.app-tabs button:hover:not(:disabled),.report-nav button:hover:not(:disabled){background:#e1edf3;color:#163858}
+.report-nav{margin-bottom:14px;border-bottom:1px solid #c9d6e4}
+.report-nav button{border-radius:0;border-bottom:3px solid transparent;min-height:43px}
+.report-nav button[aria-pressed=true]{border-bottom-color:var(--primary);color:var(--primary)}
+#reports-panel{font-variant-numeric:tabular-nums}
+#reports-panel .card{padding:20px;border-radius:15px}
+#reports-panel h2,#reports-panel h3,#patient-chart-summary h2{letter-spacing:-.025em;color:#162f4c;margin:0 0 6px}
+#reports-panel h2{font-size:19px}
+#reports-panel h3{font-size:16px}
+#reports-panel #reports-title{font-size:clamp(22px,2vw,29px);line-height:1.2}
+#reports-panel .toolbar{align-items:center;gap:12px;flex-wrap:wrap}
+#reports-panel .muted,#reports-panel label{font-size:12px;color:var(--muted);line-height:1.5}
+#reports-panel .muted{margin:4px 0}
+#reports-panel .eyebrow{color:var(--primary);font-size:11px;letter-spacing:.15em;margin:0 0 4px}
+#reports-panel .report-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:9px}
+#reports-panel :is(select,input:not([type=checkbox]),button:not(.report-nav button)){min-height:38px;font-size:13px}
+#reports-panel :is(select,input:not([type=checkbox])){background:#fff;color:#203b57;border:1px solid #c7d5e3;padding:7px 10px;border-radius:8px;max-width:100%}
+#reports-panel button[id*="export"],#pull-monthly-pacu{background:#eff8f8;color:#075e64;border:1px solid #b6dcdc}
+#reports-panel button[id*="export"]:hover:not(:disabled),#pull-monthly-pacu:hover:not(:disabled){background:#d4f0ed}
+#reports-panel #executive-report{background:transparent;border:0;box-shadow:none;padding:0}
+#exec-kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important;margin:15px 0}
+.metric,.report-insights>div{background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;min-width:0;padding:16px}
+#exec-kpis .metric:first-child{background:#143656;border-color:#143656}
+#exec-kpis .metric:first-child *{color:white}
+#exec-kpis .metric .muted:first-child{font-weight:650;margin:0}
+#exec-kpis .metric h2{font-size:clamp(23px,2vw,32px);margin:6px 0;line-height:1.3}
+#exec-kpis .metric:nth-child(2) h2,#exec-kpis .metric:last-child h2{color:#067469}
+#exec-kpis .metric:nth-child(5) h2{color:#a44817}
+.report-insights{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.report-insights>div{padding:20px}
+#exec-bars p{display:flex;justify-content:space-between;font-size:13px;margin:13px 0 5px}
+#exec-bars>div>div{background:linear-gradient(90deg,#08787f,#19aca0)!important;border-radius:8px}
+.flow-key{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:8px 0}
+.flow-key span:before{content:"";display:inline-block;width:9px;height:9px;background:#087f83;border-radius:3px;margin-right:5px}
+.flow-key span+span:before,#flow-plot i+i{background:#6284e1}
+#flow-plot{display:flex;height:165px;border-bottom:1px solid #c8d5e1;background:repeating-linear-gradient(to top,transparent 0 39px,#edf2f6 39px 40px);margin:6px 0 21px}
+#flow-plot>div{flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative;gap:1px}
+#flow-plot>div:hover{background:#ecf5fa}
+#flow-plot i{width:40%;max-width:14px;background:#087f83;border-radius:3px 3px 0 0;position:relative}
+#flow-plot small,#flow-plot i:before{position:absolute;color:#435b76;font:11px system-ui;bottom:-19px}
+#flow-plot i:before{content:attr(data-total);bottom:100%;left:50%;transform:translateX(-50%);font-size:10px}
+#reports-panel .text-link{background:none;color:var(--primary);border:0;padding:0}
+#reports-panel .card>.table-wrap,#smart-source .table-wrap{margin-top:14px;border:1px solid var(--line);border-radius:10px;max-height:54vh;overflow:auto}
+#reports-panel .card>.table-wrap :is(th,td),#smart-source :is(th,td){padding:10px 12px;font-size:13px;line-height:1.45}
+#reports-panel .card>.table-wrap th,#smart-source th,.dashboard-panel thead th{background:#eaf0f6;color:#344e6b;font-size:12px;font-weight:650;position:sticky;top:0}
+#reports-panel tbody tr:nth-child(even):not([class]),#smart-source tr:nth-child(even){background:#f7fafd}
+#reports-panel tbody tr:hover,#smart-source tbody tr:hover{background:#eef8fa}
+#smart-source{margin-top:18px}
+#smart-source .table-wrap{max-height:295px}
+#smart-source table{min-width:620px}
+#smart-source h3{margin:0}
+#smart-source p{font-size:13px;color:var(--muted);margin:6px 0}
+@media(max-width:1160px){#exec-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}#flow-plot i:before{display:none}}
+@media(max-width:850px){.report-insights{grid-template-columns:1fr}.report-nav button{padding:6px 9px}#reports-panel .card{padding:14px}.report-controls label{flex:1 1 145px}.report-controls input{width:100%}}
+@media(max-width:600px){main{width:94%}#exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.metric{padding:12px}.report-nav{gap:0}.report-nav button{font-size:12px}header p:last-child{display:none}.report-insights>div{padding:14px}}
+@media print{.app-tabs,.report-nav,#reports-panel button{display:none}#reports-panel .card>.table-wrap{max-height:none;overflow:visible}.metric,.report-insights>div{break-inside:avoid}}

@@ -3,7 +3,7 @@ async function sandboxRoster() {
   const origin="https://r4.smarthealthit.org";
   let url=origin+"/Patient?_count=250&_elements=id,name,gender,birthDate,deceased,active";
   const patients=new Map(), visited=new Set();
-  while(url && patients.size<365) {
+  while(url && patients.size<372) {
     if(new URL(url).origin!==origin || visited.has(url) || visited.size>=12) throw Error("Unexpected sandbox pagination.");
     visited.add(url);
     const response=await fetch(url,{headers:{Accept:"application/fhir+json"},credentials:"omit",
@@ -22,7 +22,7 @@ async function sandboxRoster() {
     url=next ? new URL(next.url,url).href : "";
   }
   if(!patients.size)throw Error("No eligible SMART sandbox patients returned.");
-  return Array.from(patients.values()).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,365);
+  return Array.from(patients.values()).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,372);
 }
 
 async function sandboxDoctors() {
@@ -59,7 +59,6 @@ function buildTrainingCases(patients) {
   const nurseIds=Object.keys(demoNurseNames);
   if(!patients.length)throw Error("No sandbox patients available");
   const roster=patients.slice(0,372);
-  while(roster.length<372){const index=roster.length;const original=patients[index%patients.length];roster.push({resourceType:"Patient",id:"training-dec-2026-"+index,name:[{text:"Synthetic Training Patient "+(index+1)}],gender:original.gender,birthDate:original.birthDate});}
   roster.forEach(function(patient,index){
       const id=patient.id, key="sandbox-"+id;
       const provider=demoProviderNames[demoProviderIds[index%demoProviderIds.length]];

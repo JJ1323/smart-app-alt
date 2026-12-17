@@ -7,7 +7,7 @@
   <title>PeriopPulse | SMART Procedure Review</title>
   <link rel="icon" href="./assets/pp-logo-red.png" type="image/png">
   <script src="./smart-config.js?v=2"></script>
-  <link rel="stylesheet" href="./styles.css?v=clinical-2">
+  <link rel="stylesheet" href="./styles.css?v=operations-4">
 </head>
 <body>
   <header>
@@ -79,7 +79,7 @@
       </nav>
       <section id="reports-panel" hidden aria-labelledby="reports-title">
         <section class="card">
-          <div class="toolbar"><div><p class="eyebrow">PACU OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Choose a day for patient flow and a month for monthly nurse totals.</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Export daily Excel report</button><button id="pull-monthly-pacu" type="button" disabled>Pull monthly PACU report</button></div></div>
+          <div class="toolbar"><div><p class="eyebrow">PACU OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily performance and monthly productivity</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Daily Excel ↓</button><button id="pull-monthly-pacu" type="button" disabled>Monthly PACU ↓</button></div></div>
           <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
           <details id="quality-review" hidden>
             <summary>Data Quality Review</summary>
@@ -89,8 +89,16 @@
             </table></div>
           </details>
         </section>
-        <section class="card"><h2>Daily staff activity report</h2><div class="toolbar"><label>Staff type <select id="staff-report-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesiologist</option><option value="crna">CRNA</option><option value="rn">RN</option></select></label><label>Staff member <select id="staff-report-person"></select></label><button id="staff-report-export" type="button">Export staff CSV</button></div><div class="table-wrap"><table><thead><tr><th>Staff type</th><th>Staff member</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th></tr></thead><tbody id="staff-report-rows"></tbody></table></div></section><section class="card" id="executive-report"><div class="toolbar"><div><h2>PeriopPulse Executive Dashboard</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><h3>Documentation completion by department</h3><div id="exec-bars"></div></section>
-<section class="card"><div class="toolbar"><div><h2>Automated daily billing reconciliation</h2><p class="muted">All accessible charts for the selected date, including deficiencies. Documentation readiness is not claim approval.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section><div class="operations-grid">
+        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">Staff activity</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
+<div id="report-view-0"><section class="card" id="executive-report"><div class="toolbar"><div><h2>Daily overview</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><div class="report-insights">
+  <div><h3>PACU flow by hour</h3><p class="flow-key"><span>Arrivals</span><span>Departures</span></p>
+    <div id="flow-plot" aria-label="Hourly PACU counts"></div>
+    <button type="button" class="text-link" onclick="selectReport(1)">View hourly table →</button>
+  </div>
+  <div><h3>Documentation completion</h3><div id="exec-bars"></div></div>
+</div></section>
+</div>
+<div id="report-view-1" hidden><div class="operations-grid">
         <section class="card" aria-labelledby="hourly-report-title">
           <div class="toolbar"><div><h2 id="hourly-report-title">Daily PACU flow by hour</h2><p class="muted" id="flow-day"></p></div></div>
           <div class="table-wrap"><table><thead><tr><th>Hour</th><th>PACU arrivals</th><th>PACU departures</th></tr></thead><tbody id="hourly-report-rows"></tbody></table></div>
@@ -111,7 +119,9 @@
           <h3 class="report-subheading" id="patient-review-title">Individual patient review</h3>
           <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Nurse</th><th>Patient</th><th>Patient ID</th><th>In PACU</th><th>PACU End</th><th>PACU time</th><th>Attribution</th></tr></thead><tbody id="nurse-detail-rows"></tbody></table></div>
         </section>
-        <section class="card" aria-labelledby="daily-patient-report-title">
+        </div>
+<div id="report-view-2" hidden><section class="card"><h2>Daily staff activity report</h2><div class="toolbar"><label>Staff type <select id="staff-report-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesiologist</option><option value="crna">CRNA</option><option value="rn">RN</option></select></label><label>Staff member <select id="staff-report-person"></select></label><button id="staff-report-export" type="button">Export staff CSV</button></div><div class="table-wrap"><table><thead><tr><th>Staff type</th><th>Staff member</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th></tr></thead><tbody id="staff-report-rows"></tbody></table></div></section></div>
+<div id="report-view-3" hidden><section class="card" aria-labelledby="daily-patient-report-title">
           <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily PACU report</h2><button type="button" id="export-pacu-daily">Export PACU CSV</button><p class="muted">PACU event times for the selected operation day, including incomplete charts.</p></div></div>
           <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>DC Met Time</th><th>Pacu End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
         </section>
@@ -120,6 +130,8 @@
 <section class="card"><div class="toolbar"><h2>Daily Anesthesia Report</h2><button type="button" id="export-anes-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Anesthesia Ready</th><th>Induction</th><th>Extubation/SGA Removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Daily Phase II Report</h2><button type="button" id="export-phase-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>Ready for Anesthesiologist</th><th>DC Met Time</th><th>Phase II End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-phase-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Daily Charge Nurse Report</h2><button type="button" id="export-charge-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Recovery Pathway</th><th>Chart Verify</th><th>Documentation Review</th></tr></thead><tbody id="daily-charge-rows"></tbody></table></div></section>
+</div>
+<div id="report-view-4" hidden><section class="card"><div class="toolbar"><div><h2>Automated daily billing reconciliation</h2><p class="muted">All accessible charts for the selected date, including deficiencies. Documentation readiness is not claim approval.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section></div>
       </section>
       <div id="clinical-tab-panel">
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
@@ -142,7 +154,20 @@
       <section class="card" id="patient-chart-summary">
         <div class="toolbar"><button id="back-to-census" type="button">← Back to dashboard</button><span class="muted" id="chart-review-context">Patient chart review</span></div>
         <div class="patient-row"><div><h2>Patient chart</h2><p id="patient-name" class="patient-name">Loading…</p><p id="patient-meta" class="meta"></p></div><div><h3>Chart resources</h3><p id="procedure-count" class="meta">Loading operation events…</p></div></div>
-        <p id="smart-results" class="meta" hidden></p>
+        <div id="smart-source" hidden>
+          <div class="toolbar"><h3>SMART chart history</h3>
+            <label>Show <select id="source-type" onchange="renderSourceHistory()">
+              <option value="">All records</option><option value="Procedure">Procedures</option>
+              <option value="Observation">Observations</option><option value="Encounter">Encounters</option>
+            </select></label>
+          </div>
+          <p id="smart-results" class="meta" hidden></p>
+          <p id="source-context"></p>
+          <div class="table-wrap"><table aria-label="Authorized patient history">
+            <thead><tr><th>Recorded date</th><th>Record type</th><th>Description</th><th>Result or visit reason</th><th>Status</th></tr></thead>
+            <tbody id="source-history"></tbody>
+          </table></div>
+        </div>
         <div class="provider"><strong>Reviewing clinician:</strong> <span id="provider-name">SMART clinician context unavailable</span></div>
         <div id="nurse-alert" class="nurse-alert" hidden role="alert" aria-live="assertive"></div>
       </section>
@@ -165,7 +190,7 @@
     </section>
     <p id="error" class="error" hidden role="alert"></p>
   </main>
-  <script src="./sandbox-training.js?v=286f104"></script>
+  <script src="./sandbox-training.js?v=372"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var isAuthorizationResponse = params.has("code") || params.has("error") || params.has("state");
@@ -390,7 +415,7 @@
       ]).then(function (rows) {
         var events = rows[1].map(function (r) { return eventFromResource("Procedure", r); })
           .concat(rows[2].map(function (r) { return eventFromResource("Observation", r); }));
-        showRecord(rows[0], events, rows[3], false);
+        showRecord(rows[0], events, rows[3], false, rows[4]);
         activePatientSnapshot.encounters = rows[4];
         var summary = document.getElementById("smart-results");
         summary.hidden = false;
@@ -449,7 +474,31 @@
       return { type:type, resource:resource, rawTime:raw, periodStart:period && period.start, periodEnd:period && period.end, time:raw ? Date.parse(raw) : NaN, endTime:end, incompleteInterval:!!period && (!period.start || !period.end), label:codeText(resource.code) || type, performer:performerText(resource) };
     }
 
-    function showRecord(patient, events, provider, synthetic) {
+    function renderSourceHistory() {
+      var snapshot=activePatientSnapshot;
+      if (!snapshot || snapshot.synthetic) return;
+      var type=document.getElementById("source-type").value;
+      var body=document.getElementById("source-history");
+      body.textContent="";
+      var items=snapshot.events.map(function(e){return e.resource;}).concat(snapshot.encounters || []);
+      var rows=items.filter(function(r){return r && (!type || r.resourceType===type);}).map(function(r){
+        var isVisit=r.resourceType==="Encounter";
+        var name=isVisit ? codeText((r.type||[])[0]) || codeText({coding:[r.class || {}]}) : codeText(r.code);
+        var date=r.performedDateTime || r.effectiveDateTime || r.effectiveInstant ||
+          (r.period || r.performedPeriod || r.effectivePeriod || {}).start || "";
+        var q=r.valueQuantity;
+        var result=q && q.value!=null ? (q.comparator||"")+q.value+" "+(q.unit||q.code||"") :
+          codeText(r.valueCodeableConcept) || r.valueString || r.valueBoolean;
+        if(isVisit) result=codeText((r.reasonCode||[])[0]);
+        if(activeDemoRole!=="rn" && /pacu|post.anesthesia care|phase ii|dc criteria|discharge criteria/i.test(name))date="";
+        return {date:date,values:[date ? (date.includes("T")?formatDate(date):date) : "—",r.resourceType,name||"Description unavailable",result===""||result==null?"—":result,r.status||"—"]};
+      });
+      rows.sort(function(a,b){return (Date.parse(b.date)||0)-(Date.parse(a.date)||0);});
+      rows.forEach(function(row){appendReportRow(body,row.values);});
+      if(!rows.length)appendReportRow(body,["—",type||"All records","No matching records available","—","—"]);
+    }
+
+    function showRecord(patient, events, provider, synthetic, encounters) {
       document.getElementById("smart-results").hidden = true;
       activeProviderResource = provider || null;
       syntheticWorkspace = !!synthetic;
@@ -476,7 +525,14 @@
       updateNurseAlert(patient, events);
       document.getElementById("procedure-count").textContent = "In this review: " + visibleEvents.filter(function (e) { return e.type === "Procedure"; }).length + " procedures · " + visibleEvents.filter(function (e) { return e.type === "Observation"; }).length + " observations";
       assess(events);
-      activePatientSnapshot = { patient: patient, events: events, provider: provider, synthetic:synthetic };
+      activePatientSnapshot = { patient: patient, events: events, provider: provider, synthetic:synthetic, encounters:encounters||[] };
+      document.getElementById("smart-source").hidden=!!synthetic;
+      document.getElementById("source-history").textContent="";
+      if(!synthetic){
+        document.getElementById("source-type").value="";
+        document.getElementById("source-context").textContent=(visibleEvents.length ? "The workflow below uses only matching milestones." : "No records matched the current workflow milestones.")+" Chart history includes other visits and results. Some dates may be unavailable or hidden for this role.";
+        renderSourceHistory();
+      }
     }
 
     var activePatientSnapshot = null;
@@ -606,7 +662,7 @@
       activeDemoRole = role;
       if(syntheticWorkspace && activeProviderDemoId)loadDashboardData(false);
       var snapshot = activePatientSnapshot;
-      if (snapshot) showRecord(snapshot.patient, snapshot.events, snapshot.provider, snapshot.synthetic);
+      if (snapshot) showRecord(snapshot.patient, snapshot.events, snapshot.provider, snapshot.synthetic, snapshot.encounters);
       renderDashboard();
     }
 
@@ -995,11 +1051,12 @@
         Promise.all([
           clientContext.request("Patient/"+encodeURIComponent(patient.id)).catch(function(){return patient;}),
           search(clientContext,"Procedure",patient.id),
-          search(clientContext,"Observation",patient.id)
+          search(clientContext,"Observation",patient.id),
+          search(clientContext,"Encounter",patient.id)
         ]).then(function(result){
           var currentEvents=result[1].map(function(resource){return eventFromResource("Procedure",resource);})
             .concat(result[2].map(function(resource){return eventFromResource("Observation",resource);}));
-          showRecord(result[0]||patient,currentEvents,activeProviderResource,false);
+          showRecord(result[0]||patient,currentEvents,activeProviderResource,false,result[3]);
           document.getElementById("chart-review-context").textContent="Reviewing "+chart.name+" · ID "+getMRN(result[0]||patient);
           showPatientChart(true);
         }).catch(function(error){showError(error);});
@@ -1236,6 +1293,7 @@
       review.hidden=true;
       qualityRows.textContent="";
 
+      document.getElementById("flow-plot").textContent="";
       document.getElementById("hourly-report-rows").textContent="";
       document.getElementById("daily-patient-report-rows").textContent="";
       document.getElementById("nurse-summary-rows").textContent="";
@@ -1446,6 +1504,37 @@
       vals.push(issues.length?"Needs review":"Documentation checks passed",issues.join("; ")||"None identified");
       return {values:vals,ready:!issues.length,delay:delay,pacu:p,end:end,hasP:hasP,hasQ:hasQ};
     }
+    function selectReport(index) {
+      for (var i=0;i<5;i++) {
+        document.getElementById("report-view-"+i).hidden=i!==index;
+        document.getElementById("report-link-"+i).setAttribute("aria-pressed",String(i===index));
+      }
+    }
+
+    function drawFlow(hourly) {
+      var plot=document.getElementById("flow-plot");
+      plot.textContent="";
+      var peak=Math.max(1,...Object.values(hourly).map(function(r){return Math.max(r.arrivals,r.departures);}));
+      Object.keys(hourly).forEach(function(hour) {
+        var group=document.createElement("div"), row=hourly[hour];
+        group.title=String(hour).padStart(2,"0")+":00 · "+row.arrivals+" arrivals · "+row.departures+" departures";
+        group.setAttribute("aria-label",group.title);
+        group.setAttribute("role","img");
+        ["arrivals","departures"].forEach(function(key) {
+          var bar=document.createElement("i");
+          bar.style.height=(row[key]/peak*88)+"%";
+          if(row[key])bar.dataset.total=row[key];
+          group.appendChild(bar);
+        });
+        if(hour%3===0){
+          var tick=document.createElement("small");
+          tick.textContent=String(hour).padStart(2,"0");
+          group.appendChild(tick);
+        }
+        plot.appendChild(group);
+      });
+    }
+
     function renderExecutiveReports(){
       var charts=billingChartsForSelectedDay(),rows=charts.map(executiveBillingRow),n=rows.length,ready=rows.filter(function(r){return r.ready;}).length;
       var durations=rows.filter(function(r){return r.pacu&&r.end&&r.end.time>=r.pacu.time;}).map(function(r){return (r.end.time-r.pacu.time)/60000;});
@@ -1455,11 +1544,11 @@
       function avg(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length)+" min":"—";}
       var stages=dailyStageDefinitions.filter(function(d){return ["pre","intra","anes","phase"].indexOf(d.id)>=0;}).map(function(d){var a=stageReportRows(d);return [d.title,a.filter(function(r){return !r.flags.length;}).length,a.length];});
       var pacuRows=rows.filter(function(r){return r.hasP;});stages.splice(3,0,["PACU",pacuRows.filter(function(r){return r.ready;}).length,pacuRows.length]);
-      var kpis=[["Daily surgical chart count",n,"Accessible charts, not verified encounter count"],["Recovery documentation checks",n?(100*ready/n).toFixed(1)+"%":"—",ready+" of "+n+" charts"],["Average OR turnover",avg(turns),turns.length+" matched room intervals"],["Average PACU duration",avg(durations),durations.length+" timed charts"],["Discharge delays",rows.filter(function(r){return r.delay;}).length,"Over 30 minutes"],["Billing documentation checks passed",ready+" / "+n,"Not claim approval"]];
+      var kpis=[["Surgical charts",n,"Accessible charts"],["Recovery checks",n?(100*ready/n).toFixed(1)+"%":"—",ready+" of "+n+" charts"],["Avg. OR turnover",avg(turns),turns.length+" matched room intervals"],["Avg. PACU stay",avg(durations),durations.length+" timed charts"],["Discharge delays",rows.filter(function(r){return r.delay;}).length,"Over 30 minutes"],["Billing checks passed",ready+" / "+n,"Not claim approval"]];
       var root=document.getElementById("exec-kpis");root.textContent="";
-      kpis.forEach(function(k){var card=document.createElement("div");card.style.cssText="border:1px solid #d8e3e5;border-radius:12px;padding:16px";k.forEach(function(v,i){var el=document.createElement(i===1?"h2":"div");el.textContent=v;if(i!==1)el.className="muted";card.appendChild(el);});root.appendChild(card);});
+      kpis.forEach(function(k){var card=document.createElement("div");card.className="metric";k.forEach(function(v,i){var el=document.createElement(i===1?"h2":"div");el.textContent=v;if(i!==1)el.className="muted";card.appendChild(el);});root.appendChild(card);});
       var bars=document.getElementById("exec-bars");bars.textContent="";
-      stages.forEach(function(k){var label=document.createElement("p");label.textContent=k[0]+" · "+(k[2]?Math.round(100*k[1]/k[2])+"%":"No data")+" ("+k[1]+"/"+k[2]+")";bars.appendChild(label);var track=document.createElement("div");track.style.cssText="height:9px;background:#e4e9eb;border-radius:8px;overflow:hidden";var fill=document.createElement("div");fill.style.cssText="height:100%;background:#0d9488;width:"+(k[2]?100*k[1]/k[2]:0)+"%";track.appendChild(fill);bars.appendChild(track);});
+      stages.forEach(function(k){var label=document.createElement("p");label.textContent=k[0];var rate=document.createElement("strong");rate.textContent=(k[2]?Math.round(100*k[1]/k[2])+"%":"No data")+" ("+k[1]+"/"+k[2]+")";label.appendChild(rate);bars.appendChild(label);var track=document.createElement("div");track.style.cssText="height:9px;background:#e4e9eb;border-radius:8px;overflow:hidden";var fill=document.createElement("div");fill.style.cssText="height:100%;background:#0d9488;width:"+(k[2]?100*k[1]/k[2]:0)+"%";track.appendChild(fill);bars.appendChild(track);});
       var day=document.getElementById("report-day").value;
       document.getElementById("exec-scope").textContent=day+" · "+(syntheticWorkspace?"Simulation":"Accessible source data")+" · Department checks use available report fields; applicability requires local validation.";
       var head=document.getElementById("billing-auto-head");head.textContent="";billingAutoHeaders.forEach(function(h){var th=document.createElement("th");th.textContent=h;head.appendChild(th);});
@@ -1501,6 +1590,7 @@
         if(!Number.isNaN(row.arrivalTime)&&localDateValue(new Date(row.arrivalTime))===selectedDay)hourly[new Date(row.arrivalTime).getHours()].arrivals++;
         if(!Number.isNaN(row.departureTime)&&localDateValue(new Date(row.departureTime))===selectedDay)hourly[new Date(row.departureTime).getHours()].departures++;
       });
+      drawFlow(hourly);
       var hourlyBody=document.getElementById("hourly-report-rows");
       hourlyBody.textContent="";
       for(hour=0;hour<24;hour++)appendReportRow(hourlyBody,[String(hour).padStart(2,"0")+":00–"+String(hour).padStart(2,"0")+":59",hourly[hour].arrivals,hourly[hour].departures]);
