@@ -140,3 +140,10 @@ On the clinical dashboard, choose **Review** and **Operation month**, then pull 
 Run `node dashboard.test.cjs` to check role-specific timing and RN delay behavior.
 
 - **RN and charge views:** retain PACU transition alerts and reports. Green means out-of-room, in-PACU, discharge-criteria-met, and out-of-PACU times are present and ordered; yellow means one or more required times is missing or unusable; red means a required PACU event is out of order. Warnings name the affected event and its time.
+
+## Operational reports
+
+- **Anesthesia** includes daily and monthly downloads. The monthly CSV groups starts and ends by local hour.
+- **PACU & nursing** groups arrivals and departures into 24 local hours for a day, month or year. Each event counts on its own date, even overnight. Annual totals cover available data only. The simulation covers December 2026.
+- **OR turnover** measures same-day gaps between consecutive recorded cases in the same room. The adjustable 30-minute default is an example review threshold. Verify scheduled gaps, missing records and cleaning needs before attributing a delay. The target is independent of PACU discharge timing.
+- **Billing** reviews pre-procedure, intra-op, anesthesia, PACU and Phase II documentation. Missing pathway data requires verification. These are local demonstration checks and do not determine coverage, code charges or submit claims. The separate overnight workflow uses offline synthetic cases.

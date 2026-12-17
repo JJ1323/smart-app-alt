@@ -11,7 +11,8 @@ function element() {
 }
 const get = id => nodes[id] ||= element();
 Object.assign(get("staff-report-role"),{value:"provider",selectedIndex:0,options:[{text:"Surgeon"}]});
-const app = {setInterval(){return 1},clearInterval(){},document:{getElementById:get, createElement:element, querySelectorAll:()=>[]},
+const {billingAreas}=require("./billing-areas.js");
+const app = {billingAreas,setInterval(){return 1},clearInterval(){},document:{getElementById:get, createElement:element, querySelectorAll:()=>[]},
   location:{search:""}, URLSearchParams, console};
 app.window = app;
 vm.runInNewContext(html.split("<script>").pop().split("</script>")[0], app);
@@ -275,7 +276,7 @@ require("node:test")("SMART sandbox keeps the training workspace separate", () =
 });
 
 function sandboxTestContext() {
-  const context={document:app.document,location:{search:"?training=1"},URLSearchParams,console,URL,AbortSignal,
+  const context={billingAreas,document:app.document,location:{search:"?training=1"},URLSearchParams,console,URL,AbortSignal,
     setInterval(){return 1},clearInterval(){},localStorage:{getItem(){return null}}};
   context.window=context;
   vm.runInNewContext(html.split("<script>").pop().split("</script>")[0],context);
@@ -435,4 +436,42 @@ require("node:test")("Anesthesia opens its own report and exports the selected m
     assert.match(rows[3][2],/Anesthesia End/);
   };
   get("export-anes-month").onclick();
+});
+
+require("node:test")("PACU counts follow local event dates across month and year boundaries",()=>{
+  const ctx=sandboxTestContext();
+  ctx.operationRows=[{arrivalTime:+new Date(2026,11,31,23,50),departureTime:+new Date(2027,0,1,0,5)}];
+  for(const key of ["2026","2026-12","2026-12-31"]){
+    assert.equal(ctx.flowCounts(key).hours[23].arrivals,1);
+    assert.equal(ctx.flowCounts(key).departures,0);
+  }
+  assert.equal(ctx.flowCounts("2027").hours[0].departures,1);
+  get("flow-period").value="yearly";get("flow-year").value="2027";
+  ctx.renderIntervals();
+  ctx.downloadCsv=(rows,name)=>{assert.equal(rows.length,25);assert.equal(rows[1][3],1);assert.equal(name,"pacu-flow-yearly-2027.csv")};
+  get("export-flow").onclick();
+});
+require("node:test")("Turnovers stay in the same room and day and flag only gaps above the target",()=>{
+  const ctx=sandboxTestContext();
+  ctx.chartOperationDate=c=>c.date;
+  const make=(room,start,end,day=2)=>({date:"2026-12-0"+day,encounters:[{location:[{location:{display:room}}]}],
+    events:[event("In Room/Procedure Room",+new Date(2026,11,day,8,start)),event("Patient OUT of Room",+new Date(2026,11,day,8,end))]});
+  ctx.reportSourceCharts=[make("OR 1",0,30),make("OR 2",40,45),make("OR 1",60,90),make("OR 1",121,140),make("OR 1",0,20,3)];
+  get("turn-period").value="monthly";get("report-date").value="2026-12";get("turn-target").value="30";
+  ctx.renderIntervals();
+  assert.match(get("turn-summary").textContent,/1 of 2/);
+  get("turn-target").value="31";ctx.renderIntervals();
+  assert.match(get("turn-summary").textContent,/0 of 2/);
+  ctx.reportSourceCharts[2].events.pop();
+  assert.equal(ctx.turnoverPairs(ctx.reportSourceCharts).length,1);
+});
+require("node:test")("All billing areas have independent checks and aligned CSV headers",()=>{
+  let n=0;
+  const audit=billingAreas.check(label=>label==="Induction"?NaN:++n,String);
+  assert.equal(audit.statuses.join("|"),"Checks passed|Checks passed|Needs review|Checks passed|Checks passed");
+  assert.equal(audit.values.length,billingAreas.headers.length);
+  const ctx=sandboxTestContext();
+  const result=ctx.executiveBillingRow({patient,events:[],encounters:[]});
+  assert.equal(result.values.length,ctx.billingAutoHeaders.length+billingAreas.headers.length);
+  assert.equal(result.ready,false);
 });

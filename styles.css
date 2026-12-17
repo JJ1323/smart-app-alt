@@ -378,3 +378,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid #368ad9;outline-off
 @media(max-width:850px){.report-insights{grid-template-columns:1fr}.report-nav button{padding:6px 9px}#reports-panel .card{padding:14px}.report-controls label{flex:1 1 145px}.report-controls input{width:100%}}
 @media(max-width:600px){main{width:94%}#exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.metric{padding:12px}.report-nav{gap:0}.report-nav button{font-size:12px}header p:last-child{display:none}.report-insights>div{padding:14px}}
 @media print{.app-tabs,.report-nav,#reports-panel button{display:none}#reports-panel .card>.table-wrap{max-height:none;overflow:visible}.metric,.report-insights>div{break-inside:avoid}}
+
+#reports-panel .turn-late td:last-child{color:#984107;background:#fff3d9;font-weight:700}
+#reports-panel input[type=number]{width:100px}
