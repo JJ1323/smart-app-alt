@@ -3,22 +3,23 @@ const vm = require("node:vm");
 const html = require("node:fs").readFileSync(__dirname + "/index.html", "utf8");
 const nodes = {};
 function element() {
-  return { value:"", dataset:{}, style:{}, classList:{toggle(){},add(){},remove(){}},
+  return { get lastElementChild(){return this.children.at(-1)}, value:"", dataset:{}, style:{}, classList:{toggle(){},add(){},remove(){}},
     listeners:{}, addEventListener(type,fn){this.listeners[type]=fn},
     set textContent(value){this.text=value;this.children=[]}, get textContent(){return this.text},
     setAttribute(){}, children:[],
     append(...items){this.children.push(...items)}, appendChild(item){this.append(item)} };
 }
 const get = id => nodes[id] ||= element();
-const app = {document:{getElementById:get, createElement:element, querySelectorAll:()=>[]},
+Object.assign(get("staff-report-role"),{value:"provider",selectedIndex:0,options:[{text:"Surgeon"}]});
+const app = {setInterval(){return 1},clearInterval(){},document:{getElementById:get, createElement:element, querySelectorAll:()=>[]},
   location:{search:""}, URLSearchParams, console};
 app.window = app;
 vm.runInNewContext(html.split("<script>").pop().split("</script>")[0], app);
 const event = (label,time) => ({label,time,rawTime:new Date(time).toISOString(),endTime:NaN});
-const surgery = [event("Skin incision",40), event("Wound closure",50)];
-const anesthesia = [event("Anesthesia MD Ready",10),event("Anesthesia Start",20),event("Induction",30),event("Anesthesia End",60)];
-const recovery = [event("Patient OUT of Room",70),event("In PACU",80),event("DC criteria met",3600000),event("PACU End",7200000)];
-const events = [...surgery,...anesthesia,...recovery];
+const surgery = app.careReviews.provider.labels.map((label,i)=>event(label,[25,35,40,50,55,70,75][i]));
+const anesthesia = app.careReviews.anesthesia.labels.map((label,i)=>event(label,[10,15,20,30,32,35,40,50,55,58,60][i]));
+const recovery = [event("In PACU",80),event("DC criteria met",3600000),event("PACU End",7200000)];
+const events = [...surgery,...anesthesia.filter(a=>!surgery.some(s=>s.label===a.label)),...recovery];
 const patient = {id:"test"};
 const chart = app.summarizeChart(patient,events,[]);
 assert.equal(chart.delayAlert,true);
@@ -31,7 +32,7 @@ for (const role of ["provider","anesthesia"]) {
   const other = role === "provider" ? anesthesia : surgery;
   const check = list => app.reviewCare(list,review);
   assert.equal(check(events).complete,true);
-  assert.equal(check([...own,...other.map(e=>event(e.label,-e.time)),...recovery]).complete,true);
+  assert.equal(check([...own,...other.filter(e=>!review.labels.includes(e.label)).map(e=>event(e.label,-e.time)),...recovery]).complete,true);
   assert.equal(check(own.slice(1)).missing,1);
   assert.equal(check(own.map(e=>event(e.label,-e.time))).outOfOrder,true);
   assert.equal(check([{...own[0],endTime:0}]).outOfOrder,true);
@@ -165,11 +166,11 @@ require("node:test")("Clinician reports count only the role's start and end in t
   const at = (label,day,hour,minute) => event(label,new Date(2026,11,day,hour,minute).getTime());
   const events = [
     at("Anesthesia MD Ready",31,19,10),at("Anesthesia Start",31,20,5),
-    at("Induction",31,21,10),at("Skin incision",31,22,59),
+    at("Induction",31,21,10),at("In Room/Procedure Room",31,22,5),at("Patient OUT of Room",31,23,58),at("Skin incision",31,22,59),
     at("Skin closure",31,23,50),at("Anesthesia End",32,0,15),at("In PACU",32,1,10)
   ];
   const primary={name:"Assigned",patient,operationDate:"2026-12-31",events};
-  app.dashboardCharts=[primary,{...primary,name:"Other",operationDate:"",events:[at("Incision",8,8,30)]},
+  app.dashboardCharts=[primary,{...primary,name:"Other",operationDate:"",events:[at("In Room/Procedure Room",8,8,30)]},
     {...primary,name:"January",operationDate:"2027-01-01"}];
   app.chartAssignedToActiveProvider=row=>row===primary;
   app.dashboardMode="provider";
@@ -195,8 +196,8 @@ require("node:test")("Clinician reports count only the role's start and end in t
   assert.match(provider,/"22:00","1","0"/);
   assert.match(provider,/"23:00","0","1"/);
   const anesthesia=await pull("anesthesia");
-  assert.doesNotMatch(anesthesia,/Other|Incision|Closing/);
-  assert.match(anesthesia,/"Anesthesia MD Ready","Anesthesia Start","Induction","Anesthesia End"/);
+  assert.doesNotMatch(anesthesia,/Other|Room Cleanup Complete/);
+  assert.match(anesthesia,/"Anesthesia MD Ready","Equipment Check","Anesthesia Start","Induction".*"Anesthesia End"/);
   assert.match(anesthesia,/"20:00","1","0"/);
   assert.match(anesthesia,/"00:00","0","1"/);
   assert.equal(anesthesia.match(/^"\d\d:00",.*"1"/gm).length,2);
@@ -237,7 +238,7 @@ require("node:test")("GitHub Pages starts provider authorization without redirec
   const location={protocol:"https:",pathname:"/smart-app-alt/",search:"",replace:url=>redirects.push(url)};
   function open(search) {
     const page={document:app.document,location:{...location,search},URLSearchParams,console,SMART_CONFIG:{clientId:""}};
-    page.window=page;
+    page.setInterval=()=>1;page.window=page;
     vm.runInNewContext(html.split("<script>").pop().split("</script>")[0],page);
   }
   open("");
@@ -323,7 +324,7 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   context.syncDoctorAssignments();
   assert.match(context.syntheticCaseEvents(context.trainingCases["sandbox-"+first.id]).find(e=>e.label==="Closing").performer,/Dr. Ben Test/);
   assert.equal(context.readDemoAssignments("anesthesia")[first.id],"doc-1");
-  assert.equal(new Set(context.dashboardCharts.map(c=>c.patient.id)).size,365);
+  assert.equal(new Set(context.dashboardCharts.map(c=>c.patient.id)).size,372);
   assert.ok(context.dashboardCharts.every(c=>c.patient.id.startsWith("fhir-")));
   assert.equal(get("report-date").value,"2026-12");
   assert.match(get("dashboard-source").textContent,/Simulated/);
@@ -333,10 +334,10 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   assert.equal(context.dashboardMode,"rn");
   get("dashboard-date").value="2026-12-10";
   context.renderDashboard();
-  assert.equal(get("dashboard-rows").children.length,1);
+  assert.equal(get("dashboard-rows").children.length,12);
   get("all-dates").listeners.click();
-  assert.equal(get("dashboard-rows").children.length,365);
-  assert.equal(context.dashboardCharts.filter(chart=>chart.operationDate.startsWith("2026-12")).length,31);
+  assert.equal(get("dashboard-rows").children.length,372);
+  assert.equal(context.dashboardCharts.filter(chart=>chart.operationDate.startsWith("2026-12")).length,372);
   assert.equal(get("dashboard-modal").hidden,false);
   assert.equal(get("reports-tab").hidden,false);
   assert.equal(get("view-smart-chart").hidden,false);
@@ -345,7 +346,7 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   assert.equal(context.syntheticWorkspace,false);
   assert.equal(context.dashboardCharts.length,0);
   assert.equal(get("view-smart-chart").hidden,true);
-  assert.equal(get("reports-tab").hidden,true);
+  assert.equal(get("reports-tab").hidden,false);
   await context.openAuthorizedWorkspace({state:{serverUrl:"https://hospital.example/fhir"}});
   assert.equal(reads,2);
 });
@@ -386,4 +387,28 @@ require("node:test")("Authorized searches keep patient context and distinguish u
   client.request=async()=>{throw Error("Denied")};
   await app.search(client,"Encounter","A",results);
   assert.equal(results.Encounter,"unavailable");
+});
+
+require("node:test")("History remains visible without matching surgical milestones and clears in simulation",()=>{
+  const context=sandboxTestContext();
+  context.activeDemoRole="provider";
+  const record={resourceType:"Observation",code:{text:"Sample value"},valueQuantity:{value:0,unit:"mg"},effectiveDateTime:"2026-12-01T10:00:00Z"};
+  context.showRecord(patient,[context.eventFromResource("Observation",record)],null,false,[{resourceType:"Encounter"}]);
+  const body=get("source-history");
+  assert.equal(body.children.length,2);
+  assert.equal(body.children[0].children[3].textContent,"0 mg");
+  get("source-type").value="Encounter";
+  context.renderSourceHistory();
+  assert.equal(body.children.length,1);
+  context.showRecord(patient,[],null,true);
+  assert.equal(get("smart-source").hidden,true);
+  assert.equal(body.children.length,0);
+});
+require("node:test")("Report categories and hourly plot use the selected view and counts",()=>{
+  app.selectReport(1);
+  assert.equal(get("report-view-1").hidden,false);
+  assert.equal(get("report-view-0").hidden,true);
+  app.drawFlow({0:{arrivals:2,departures:1},1:{arrivals:0,departures:0}});
+  assert.equal(get("flow-plot").children[0].children[0].style.height,"88%");
+  assert.equal(get("flow-plot").children[0].children[1].style.height,"44%");
 });
