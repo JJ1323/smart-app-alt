@@ -1,5 +1,38 @@
 window.SMART_CONFIG = {
   clientId: "",
+  ehrIssuer: "",
+  // Map approved PractitionerRole code or specialty system|code pairs to workspace names.
+  workspaceCodes: {},
+  matchesIssuer(issuer) {
+    return !!this.ehrIssuer && typeof issuer==="string" &&
+      issuer.replace(/\/$/,"")===this.ehrIssuer.replace(/\/$/,"");
+  },
+  async clinicianWorkspace(client) {
+    if (!this.matchesIssuer(client.state.serverUrl)) return null;
+    const user = await client.user.read();
+    if (!user || user.active===false) return null;
+    let roles=[];
+    if (user.resourceType==="PractitionerRole") roles=[user];
+    else if (user.resourceType==="Practitioner" && user.id) {
+      const ref="Practitioner/"+user.id;
+      const result=await client.request("PractitionerRole?active=true&practitioner="+encodeURIComponent(ref),{pageLimit:Infinity,flat:true});
+      roles=result.filter(role=>role.practitioner && [ref,this.ehrIssuer.replace(/\/$/,"")+"/"+ref].includes(role.practitioner.reference));
+    }
+    const matches=new Set();
+    for(const role of roles){
+      if(role.resourceType!=="PractitionerRole" || role.active!==true)continue;
+      const period=role.period||{};
+      if(period.start && !(Date.parse(period.start)<=Date.now()))continue;
+      if(period.end && !(Date.parse(period.end)>=Date.now()))continue;
+      for(const field of [...(role.code||[]),...(role.specialty||[])]){
+        for(const coding of field.coding||[]){
+          const value=this.workspaceCodes[coding.system+"|"+coding.code];
+          if(["provider","anesthesia","rn"].includes(value))matches.add(value);
+        }
+      }
+    }
+    return matches.size===1 ? [...matches][0] : null;
+  },
   redirectUri: window.location.origin + window.location.pathname,
   completeInTarget: true,
   enableCensus: false,

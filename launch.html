@@ -4,24 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SMART sandbox | PeriopPulse</title>
-  <script src="./smart-config.js?v=2"></script>
+  <script src="./smart-config.js?v=3"></script>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; line-height: 1.4; }
     button { font: inherit; padding: 0.5rem 0.9rem; }
     .error { color: #8a1f1f; }
+    body{margin:0 auto;padding:5vh 16px;background:#eff5f8;color:#173651;line-height:1.5}
+    main{background:white;border:1px solid #dae6eb;border-radius:20px;padding:clamp(20px,5vw,38px);box-shadow:0 12px 38px #14375410}
+    h1{letter-spacing:-1px;margin:0}h1 span{color:#cf2346}h2{font-size:20px;margin-bottom:6px}
+    p,details{font-size:14px;color:#496176}summary{cursor:pointer;font-weight:600}
+    details{margin-top:20px;border-top:1px solid #e3edf2;padding-top:14px}
+    select,button{display:block;width:100%;box-sizing:border-box;font:inherit;border-radius:9px;padding:12px;margin-top:8px}
+    select{background:white;border:1px solid #9db4c3;color:#173651}
+    button{border:0;color:white;background:#086a71;font-weight:650;cursor:pointer;margin-top:16px}
+    button:hover{background:#114961}a{color:#086a71}
   </style>
 </head>
 <body>
   <main>
-    <h1>PeriopPulse</h1>
-    <p>Use sample data only. Charts and edits stay in page memory. SMART sign-in data and tokens use browser session storage. Sandbox assignments stay in local storage until cleared. Downloaded reports remain on your device. End session leaves assignments and downloads in place. No changes are written to FHIR.</p>
+    <h1>Periop<span>Pulse</span></h1>
+    <details><summary>Data storage</summary><p>Use sample data only. Charts and edits stay in page memory. SMART sign-in data and tokens use browser session storage. Sandbox assignments stay in local storage until cleared. Downloaded reports remain on your device. End session leaves assignments and downloads in place. No changes are written to FHIR.</p></details>
     <h2>SMART Health IT sandbox</h2>
     <p>Use simulated records only. Do not enter hospital credentials or real patient information.</p>
-    <button type="button" id="authorize">Start sandbox authorization</button>
-    <h2>Choose a specific sample patient</h2>
+    <label for="workspace"><strong>Choose your workspace</strong></label>
+    <select id="workspace">
+      <option value="">Select a role</option>
+      <option value="provider">Surgeon</option>
+      <option value="anesthesia">Anesthesia</option>
+      <option value="rn">Nurse</option>
+    </select>
+    <button type="button" id="authorize">Continue to SMART sign-in →</button>
+    <p>The role sets your simulated workspace. SMART controls chart access.</p>
+    <details><summary>Choose a specific sample patient</summary>
     <p>Search the SMART sandbox and pick one sample patient. This app then signs in as that person.</p>
-    <p><button id="browse" type="button">Browse patients</button></p>
+    <p><button id="browse" type="button">Browse patients</button></p></details>
     <p id="status"></p>
     <p id="error" class="error"></p>
     <p><a href="./?training=1">Open training mode</a></p>
@@ -35,6 +52,7 @@
     // The sandbox login dropdown only lists 10 patients. This opens the full
     // patient browser instead, and sign-in starts only after a person is chosen.
     function choosePatient() {
+      if(!rememberWorkspace())return;
       var popup = window.open(
         pickerOrigin + "/index.html?config=r4",
         "patient-picker",
@@ -94,7 +112,20 @@
         .then(function () { authorize(patientId); });
     }
 
+    function rememberWorkspace(){
+      var role=document.getElementById("workspace").value;
+      if(!["provider","anesthesia","rn"].includes(role)){
+        showError("Select Surgeon, Anesthesia or Nurse to continue.");
+        return false;
+      }
+      try {sessionStorage.setItem("perioppulse.sandboxRole",role);}
+      catch (_) {showError("Enable session storage to continue.");return false;}
+      showError("");
+      return true;
+    }
+
     function authorize(patientId) {
+      if(!rememberWorkspace())return;
       // Slot 2 is the patient id. Slot 5 (the 1) is skip_login, so the sandbox
       // does not show its 10-person dropdown.
       var launchOptions = [
@@ -144,9 +175,7 @@
       document.getElementById("error").textContent = message;
     }
 
-    if (new URL(location.href).searchParams.get("start") === "provider") {
-      authorize("");
-    }
+
   </script>
 </body>
 </html>

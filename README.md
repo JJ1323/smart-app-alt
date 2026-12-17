@@ -5,8 +5,8 @@ PeriopPulse is a SMART on FHIR R4 workspace for reviewing perioperative event ti
 ## Reviewer launch instructions
 
 1. Open [PeriopPulse](https://jj1323.github.io/smart-app-alt/) in a new browser tab with JavaScript and session storage enabled. [Source code](https://github.com/JJ1323/smart-app-alt) is on main. Use only simulated information.
-2. The app starts the SMART Health IT R4 standalone practitioner launcher automatically. Keep the preset clinician and select **Login**. No configuration entry, hospital account or real password is needed.
-3. Select a sample patient (for example, Mr. Geoffrey Abbott), then **Approve** the sandbox read permissions. The browser returns to PeriopPulse. Allow the PACU census to load.
+2. Choose **Surgeon**, **Anesthesia** or **Nurse** and select **Continue to SMART sign-in** to start the SMART Health IT R4 practitioner launcher. Keep the preset clinician and select **Login**. No configuration entry, hospital account or real password is needed.
+3. Select a sample patient (for example, Mr. Geoffrey Abbott), then **Approve** the sandbox read permissions. The browser returns to PeriopPulse. The selected workspace opens automatically.
 4. Explore **Reports** for the simulated workflow. Return to the census and select **View SMART chart** to open the patient chosen at authorization. This step is essential to demonstrate protected FHIR reads. Check the patient identity, returned record counts and role-specific milestones. Filter SMART chart history by record type to explore results even when no surgical milestones match.
 5. To restart, use **End session** and reopen the starting URL. If authorization was cancelled, reopen the starting URL. The training shortcut bypasses SMART and cannot demonstrate authorization.
 
@@ -96,9 +96,9 @@ The integration is read-only. Staff must correct source records in the EHR. Expo
 
 ## Launch and publish
 
-With the hospital client ID blank, the HTTPS deployment root starts SMART Health IT sandbox practitioner login. After successful SMART Health IT authorization, the synthetic RN overview opens with December 2026 reports. Use **Change training role** for Provider or Anesthesia, or **View SMART chart** to leave training and fetch the authorized sandbox patient. The simulation role has no effect on SMART permissions. Use simulated data only. Visit `./?training=1` for local training or `./launch.html` for manual sandbox launch and sample patient selection.
+With the hospital client ID blank, select the role on the launch page. The selection stays in browser session storage for this tab. After authorization, PeriopPulse opens the selected workspace with December 2026 reports. Use **View SMART chart** to fetch the authorized sandbox patient. The simulation role has no effect on SMART permissions. Use simulated data only. Visit `./?training=1` for local training or `./launch.html` for manual sandbox launch and sample patient selection.
 
-Launch the app from an authorized EHR clinician session with a patient chart in context. The hospital workflow is clinician-facing. Set the EHR-issued public client ID in `smart-config.js`, and register the `redirectUri` shown there with the EHR. The app starts OAuth authorization from the EHR's `iss` and `launch` parameters, then completes the callback with the same redirect URL. See [SMART registration](docs/SMART-APP-REGISTRATION.md) for read-only scopes. Hospital launches default to one patient. Enable `enableCensus` only for approved multi-patient workflows. Never include a client secret.
+Launch the app from an authorized EHR clinician session with a patient chart in context. The hospital workflow is clinician-facing. Configure the exact FHIR base URL in `ehrIssuer`, map active PractitionerRole codes in `workspaceCodes`, set the EHR-issued public client ID in `smart-config.js`, and register the `redirectUri` shown there with the EHR. The app starts OAuth authorization from the EHR's `iss` and `launch` parameters, then completes the callback with the same redirect URL. See [SMART registration](docs/SMART-APP-REGISTRATION.md) for read-only scopes. Hospital launches default to one patient. Enable `enableCensus` only for approved multi-patient workflows. Never include a client secret.
 
 To publish on GitHub Pages, select **Settings → Pages → Deploy from a branch**, then choose `main` and `/(root)`. The default project site URLs are:
 
@@ -133,7 +133,7 @@ Training loads up to 372 distinct patients from the public SMART Health IT R4 Pa
 
 ## Status rules
 
-- **Surgeon** checks Incision and Closing. **Anesthesia** checks Anesthesia MD Ready, Anesthesia Start, Induction and Anesthesia End. Choose the role at demo login or switch the dashboard Review selector. SMART sessions default to Provider. Both views exclude recovery milestones. Yellow indicates missing or incomplete times and red indicates reversed intervals or out-of-order times within the selected review.
+- **Surgeon** checks Incision and Closing. **Anesthesia** checks Anesthesia MD Ready, Anesthesia Start, Induction and Anesthesia End. Choose the role at demo login or switch the dashboard Review selector. Hospital launches use the configured EHR role mapping. Both views exclude recovery milestones. Yellow indicates missing or incomplete times and red indicates reversed intervals or out-of-order times within the selected review.
 
 On the clinical dashboard, choose **Review** and **Operation month**, then pull the monthly CSV. The download uses the current dashboard scope before search and status filters. It lists the first usable timestamp for each review milestone per chart. Surgeon hourly totals count Incision and Closing. Anesthesia totals count Anesthesia Start and Anesthesia End. MD Ready and Induction appear only in patient details. Each endpoint counts independently in its local hour, including overnight ends. Missing endpoints stay blank. If no operation date is available, the report uses the role’s start date or earliest usable role milestone.
 
