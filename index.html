@@ -7,7 +7,7 @@
   <title>PeriopPulse | SMART Procedure Review</title>
   <link rel="icon" href="./assets/pp-logo-red.png" type="image/png">
   <script src="./smart-config.js?v=3"></script>
-  <link rel="stylesheet" href="./styles.css?v=operations-5">
+  <link rel="stylesheet" href="./styles.css?v=operations-6">
 </head>
 <body>
   <header>
@@ -79,7 +79,7 @@
       </nav>
       <section id="reports-panel" hidden aria-labelledby="reports-title">
         <section class="card">
-          <div class="toolbar"><div><p class="eyebrow">PERIOPERATIVE OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily performance and monthly productivity</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Daily Excel ↓</button><button id="pull-monthly-pacu" type="button" disabled>Monthly PACU ↓</button></div></div>
+          <div class="toolbar"><div><p class="eyebrow">PERIOPERATIVE OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily performance and monthly productivity</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="pull-monthly-pacu" type="button" disabled>Monthly PACU ↓</button></div></div>
           <div id="care-report-controls" class="report-controls" hidden>
             <label>Operation month <input id="care-month" type="month"></label>
             <button type="button" id="pull-care" disabled>Pull monthly report</button>
@@ -93,7 +93,7 @@
             </table></div>
           </details>
         </section>
-        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-6" aria-controls="report-view-6" aria-pressed="false" onclick="selectReport(6)">Pre-Op</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">OR Efficiency</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
+        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-6" aria-controls="report-view-6" aria-pressed="false" onclick="selectReport(6)">Pre-Op</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">OR Efficiency</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily Reports &amp; Billing</button></nav>
 <div id="report-view-0"><section class="card" id="executive-report"><div class="toolbar"><div><h2>Daily overview</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><div class="report-insights">
   <div><h3>PACU flow by hour</h3><p class="flow-key"><span>Arrivals</span><span>Departures</span></p>
     <div id="flow-plot" aria-label="Hourly PACU counts"></div>
@@ -111,19 +111,20 @@
   </div></div>
   <p class="muted" id="preop-flow-scope"></p>
   <div id="preop-flow-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>
-  <h3>Patient flow by hour</h3><div class="table-wrap"><table><thead><tr><th>Hour</th><th>Facility arrivals</th><th>Pre-op arrivals</th><th>Nurse prep complete</th><th>Pre-procedure complete</th><th>OR arrivals</th></tr></thead><tbody id="preop-hourly-rows"></tbody></table></div>
+  <h3>Patient flow by hour</h3><div id="preop-hourly-graph" class="hourly-graph hourly-graph-wide" aria-label="Pre-Op hourly patient flow chart"></div><div class="table-wrap"><table><thead><tr><th>Hour</th><th>Facility arrivals</th><th>Pre-op arrivals</th><th>Nurse prep complete</th><th>Pre-procedure complete</th><th>OR arrivals</th></tr></thead><tbody id="preop-hourly-rows"></tbody></table></div>
   <p class="muted">Events count in their own local hour, including overnight. OR arrival is the recorded in-room time, not a pre-op departure timestamp.</p>
 </section>
 <section class="card"><div class="toolbar"><div><h2>Pre-Op case details</h2><p id="preop-detail-scope" class="muted"></p></div><button id="export-preop-detail" type="button" disabled>Export patient CSV</button></div>
 <div class="table-wrap"><table style="min-width:1400px"><thead><tr><th>Operation date</th><th>Patient</th><th>MRN</th><th>Pre-op room</th><th>OR</th><th>In Facility</th><th>Send for Patient</th><th>In Pre-Procedure</th><th>Nurse Prep Complete</th><th>Pre-Procedure Complete</th><th>OR Ready</th><th>In OR</th><th>Preparation (min)</th><th>Ready to OR (min)</th><th>Pre-op to OR (min)</th><th>Review</th></tr></thead><tbody id="preop-detail-rows"></tbody></table></div>
 <p class="muted">Preparation runs from pre-op arrival to pre-procedure complete; ready-to-OR runs from pre-procedure complete to OR arrival. Missing or reversed timestamps are not used for durations.</p></section>
 </div>
-<div id="report-view-1" hidden><div class="operations-grid">
+<div id="report-view-1" hidden><div class="operations-grid pacu-flow-grid">
         <section class="card" aria-labelledby="hourly-report-title">
           <div class="toolbar"><div><h2 id="hourly-report-title">Daily PACU flow by hour</h2><p class="muted" id="flow-day"></p></div></div>
           <div class="report-controls"><label>Period <select id="flow-period" onchange="renderIntervals()"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
 <label id="flow-year-label" hidden>Year <input id="flow-year" type="number" min="1900" max="9999" onchange="renderIntervals()"></label><button type="button" id="export-flow">Export hourly CSV</button></div>
           <p class="muted" id="flow-totals"></p>
+          <div id="pacu-hourly-graph" class="hourly-graph" aria-label="PACU hourly arrivals and departures chart"></div>
           <div class="table-wrap"><table><thead><tr><th>Hour</th><th>PACU arrivals</th><th>PACU departures</th></tr></thead><tbody id="hourly-report-rows"></tbody></table></div>
         </section>
         <section class="card" aria-labelledby="nurse-productivity-title">
@@ -175,6 +176,7 @@
 <section class="card"><div class="toolbar"><h2>Surgeon case detail</h2><button id="surgeon-detail-export" type="button" disabled>Export case CSV</button></div><div class="table-wrap"><table style="min-width:1200px"><thead><tr><th>Operation date</th><th>Surgeon</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th><th>Expected OR time (min)</th><th>In Room</th><th>Patient Out of Room</th><th>Actual OR time (min)</th><th>Variance (min)</th><th>OR time status</th><th>Physician Start</th><th>Physician End</th><th>Physician time (min)</th><th>Review</th></tr></thead><tbody id="surgeon-detail-rows"></tbody></table></div></section>
 </div>
 <div id="report-view-3" hidden>
+<section class="card"><div class="toolbar"><div><h2>Overnight billing handoff</h2><p class="muted" id="billing-handoff-date"></p></div><button id="export-billing" type="button" disabled>Export daily billing Excel</button></div><p class="muted">Export the selected operation day's complete patient list for morning billing. Department reports below remain separate and can be downloaded individually.</p></section>
 <section class="card"><div class="toolbar"><h2>Daily Pre-Procedure Report</h2><button type="button" id="export-pre-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Pre Op Room</th><th>RN</th><th>Patient Name</th><th>MRN</th><th>Surgeon/Anesthesiologist</th><th>In Facility</th><th>Send for Patient</th><th>In Pre-Procedure</th><th>Preop Nurse Complete</th><th>Pre-Procedure Complete</th><th>OR Ready</th></tr></thead><tbody id="daily-pre-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><div><h2>Daily anesthesia report</h2><p class="muted" id="anes-day-copy"></p></div><button type="button" id="export-anes-daily-copy" disabled>Export daily anesthesia CSV</button></div><div class="table-wrap"><table style="min-width:1450px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Anesthesia MD Ready</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Induction</th><th>Anesthesia Ready</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Extubation/SGA removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows-copy"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Daily Intra-Op Report</h2><button type="button" id="export-intra-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Surgeon</th><th>OR</th><th>Procedure</th><th>MRN</th><th>Patient Name</th><th>In Room/Procedure Room</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Patient Out of Room</th><th>Room Cleanup Complete</th></tr></thead><tbody id="daily-intra-rows"></tbody></table></div></section>
@@ -183,8 +185,9 @@
           <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>DC Met Time</th><th>Pacu End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
         </section>
 <section class="card"><div class="toolbar"><h2>Daily Phase II Report</h2><button type="button" id="export-phase-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>Ready for Anesthesiologist</th><th>DC Met Time</th><th>Phase II End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-phase-rows"></tbody></table></div></section>
+<section class="card"><div class="toolbar"><div><h2>Daily billing reconciliation</h2><p class="muted">All accessible cases, including charts with missing or out-of-order documentation.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section>
 </div>
-<div id="report-view-4" hidden><section class="card"><div class="toolbar"><div><h2>Automated daily billing reconciliation</h2><p class="muted">Pre-procedure, anesthesia and intra-op, PACU and Phase II. Check missing pathways against the actual care plan.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section></div>
+
       </section>
       <div id="clinical-tab-panel">
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
@@ -1562,6 +1565,9 @@
     }
 
     function renderDailyStageReports() {
+      var selectedDay=document.getElementById("report-day").value;
+      var handoffCount=billingChartsForSelectedDay().length;
+      document.getElementById("billing-handoff-date").textContent=(selectedDay||"Choose an operation day")+" · "+handoffCount+" accessible patient charts";
       var month=document.getElementById("report-date").value;
       var monthly=anesthesiaMonthCharts(month);
       var download=document.getElementById("export-anes-month");
@@ -1619,10 +1625,52 @@
     }
     function selectReport(index) {
       document.getElementById("pull-monthly-pacu").hidden=index===5 || activeDemoRole!=="rn";
-      for (var i=0;i<7;i++) {
+      [0,1,2,3,5,6].forEach(function(i){
         document.getElementById("report-view-"+i).hidden=i!==index;
         document.getElementById("report-link-"+i).setAttribute("aria-pressed",String(i===index));
+      });
+    }
+
+    // Draw from the exact same hourly arrays used by the accessible tables and CSVs.
+    function drawHourlyGraph(id,hours,series){
+      var root=document.getElementById(id);root.textContent="";
+      var peak=Math.max(0,...hours.flat()),rough=Math.max(1,peak/4),base=Math.pow(10,Math.floor(Math.log10(rough)));
+      var step=[1,2,5,10].map(function(f){return f*base;}).find(function(v){return v>=rough;})||10*base;
+      var ceiling=step*4;
+      var legend=document.createElement("div");legend.className="hourly-graph-legend";
+      series.forEach(function(item){
+        var label=document.createElement("span"),swatch=document.createElement("i");
+        swatch.style.backgroundColor=item.color;swatch.setAttribute("aria-hidden","true");
+        label.append(swatch,document.createTextNode(item.label));legend.appendChild(label);
+      });
+      root.appendChild(legend);
+      if(peak===0){
+        var note=document.createElement("p");note.className="muted hourly-graph-empty";note.textContent="No documented hourly events for this period.";root.appendChild(note);
       }
+      var scroll=document.createElement("div");scroll.className="hourly-graph-scroll";scroll.tabIndex=0;scroll.setAttribute("aria-label","Hourly bar chart, scroll horizontally to see all 24 hours");
+      var layout=document.createElement("div");layout.className="hourly-graph-layout";
+      var axes=document.createElement("div");axes.className="hourly-graph-y";
+      var plot=document.createElement("div");plot.className="hourly-graph-plot";
+      for(var i=0;i<=4;i++){
+        var tick=document.createElement("span"),line=document.createElement("div");
+        tick.textContent=String(i*step);tick.style.bottom=(i*25)+"%";axes.appendChild(tick);
+        line.className="hourly-graph-gridline";line.style.bottom=(i*25)+"%";plot.appendChild(line);
+      }
+      var groups=document.createElement("div");groups.className="hourly-graph-groups";
+      hours.forEach(function(counts,h){
+        var group=document.createElement("div"),barGroup=document.createElement("div"),hour=document.createElement("span");
+        var label=String(h).padStart(2,"0");
+        group.className="hourly-graph-hour";barGroup.className="hourly-graph-bars";hour.className="hourly-graph-hour-label";hour.textContent=label;
+        group.title=label+":00 – "+series.map(function(item,i){return item.label+": "+counts[i];}).join(" · ");
+        group.setAttribute("role","img");group.setAttribute("aria-label",group.title);
+        series.forEach(function(item,i){
+          var bar=document.createElement("div");bar.className="hourly-graph-bar";bar.style.backgroundColor=item.color;bar.style.height=(counts[i]/ceiling*100)+"%";bar.title=label+":00 · "+item.label+": "+counts[i];bar.setAttribute("aria-hidden","true");
+          barGroup.appendChild(bar);
+        });
+        group.append(barGroup,hour);groups.appendChild(group);
+      });
+      plot.appendChild(groups);layout.append(axes,plot);scroll.appendChild(layout);root.appendChild(scroll);
+      var units=document.createElement("div");units.className="hourly-graph-units";units.textContent="Patients / events by local hour (24-hour clock)";root.appendChild(units);
     }
 
     function drawFlow(hourly) {
@@ -1841,6 +1889,13 @@
       var timed=data.cases.filter(function(c){return c.total!==null;}),avg=timed.length?Math.round(timed.reduce(function(n,c){return n+c.total;},0)/timed.length):null;
       var metrics=[["Facility arrivals",data.totals[0]],["Pre-op arrivals",data.totals[1]],["Pre-procedure complete",data.totals[3]],["OR arrivals",data.totals[4]],["Avg. pre-op to OR",avg===null?"—":avg+" min"]];
       metrics.forEach(function(m){var card=document.createElement("div"),label=document.createElement("div"),value=document.createElement("h2");card.className="metric";label.className="muted";label.textContent=m[0];value.textContent=m[1];card.append(label,value);root.appendChild(card);});
+      drawHourlyGraph("preop-hourly-graph",data.hours,[
+        {label:"Facility arrivals",color:"#405C80"},
+        {label:"Pre-op arrivals",color:"#087F83"},
+        {label:"Nurse prep complete",color:"#D97706"},
+        {label:"Pre-procedure complete",color:"#7955AF"},
+        {label:"OR arrivals",color:"#3478B9"}
+      ]);
       var hourlyCsv=[["Period"].concat(preopHourlyHeaders)];
       data.hours.forEach(function(row,i){var hour=String(i).padStart(2,"0"),values=[hour+":00–"+hour+":59"].concat(row);appendReportRow(hourly,values);hourlyCsv.push([period.key].concat(values));});
       data.cases.forEach(function(c){appendReportRow(detail,preopCaseValues(c));if(c.issues.length){var cell=detail.lastElementChild.children[preopCaseHeaders.length-1];cell.style.color="#b91c1c";cell.style.fontWeight="bold";}});
@@ -1899,6 +1954,9 @@
       document.getElementById("hourly-report-title").textContent=flow.mode[0].toUpperCase()+flow.mode.slice(1)+" PACU flow by hour";
       document.getElementById("flow-day").textContent=flow.key?flow.key+" · "+counts.patients+(counts.patients===1?" patient":" patients"):"Choose a period";
       document.getElementById("flow-totals").textContent=counts.arrivals+" arrivals · "+counts.departures+" departures · By local event time, available records only";
+      drawHourlyGraph("pacu-hourly-graph",counts.hours.map(function(row){return [row.arrivals,row.departures];}),[
+        {label:"PACU arrivals",color:"#087F83"},{label:"PACU departures",color:"#3478B9"}
+      ]);
       var body=document.getElementById("hourly-report-rows");body.textContent="";
       var csv=[["Period","Hour (local)","PACU arrivals","PACU departures"]];
       counts.hours.forEach(function(row,h){
