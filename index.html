@@ -93,7 +93,7 @@
             </table></div>
           </details>
         </section>
-        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">Surgeon OR time</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-6" aria-controls="report-view-6" aria-pressed="false" onclick="selectReport(6)">OR turnover</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
+        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">OR Efficiency</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
 <div id="report-view-0"><section class="card" id="executive-report"><div class="toolbar"><div><h2>Daily overview</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><div class="report-insights">
   <div><h3>PACU flow by hour</h3><p class="flow-key"><span>Arrivals</span><span>Departures</span></p>
     <div id="flow-plot" aria-label="Hourly PACU counts"></div>
@@ -138,11 +138,24 @@
   </section>
 </div>
 <div id="report-view-2" hidden>
+<section class="card" aria-labelledby="or-efficiency-title">
+<div class="toolbar"><h2 id="or-efficiency-title">OR Efficiency</h2><div class="report-controls"><label>Period <select id="turn-period" onchange="renderOrEfficiency()"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
+<label id="turn-year-label" hidden>Year <input id="turn-year" type="number" min="1900" max="9999" onchange="renderOrEfficiency()"></label></div></div>
+<p class="muted" id="or-efficiency-scope"></p>
+<div id="or-efficiency-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div>
+</section>
 <section class="card"><div class="toolbar"><h2>Surgeon OR time allocation</h2><button id="surgeon-summary-export" type="button" disabled>Export summary CSV</button></div>
-<div class="report-controls"><label>Surgeon <select id="surgeon-report-person"><option value="">All surgeons</option></select></label><label>Period <select id="surgeon-report-period"><option value="daily">Daily</option><option value="monthly">Monthly</option></select></label></div>
+<div class="report-controls"><label>Surgeon <select id="surgeon-report-person"><option value="">All surgeons</option></select></label></div>
 <p class="muted" id="surgeon-report-scope"></p><p class="muted" id="surgeon-expected-source"></p>
 <div class="table-wrap"><table><thead><tr><th>Surgeon</th><th>Cases</th><th>Comparable cases</th><th>Expected OR time (min)</th><th>Actual OR time (min)</th><th>Variance (min)</th><th>Over expected</th><th>Timed OR cases</th><th>Total recorded OR time (min)</th><th>Average OR time (min)</th><th>Timed physician cases</th><th>Physician time (min)</th><th>Cases to review</th></tr></thead><tbody id="surgeon-summary-rows"></tbody></table></div>
 <p class="muted">Expected vs actual compares cases with both planned duration and valid patient in/out times. Positive variance is over the planned duration. Total recorded OR time includes all timed cases; physician time is tracked separately.</p></section>
+<section class="card"><h2>OR turnover</h2>
+<div class="report-controls">
+<label>Target (min) <input type="number" id="turn-target" min="1" step="1" value="30" onchange="renderOrEfficiency();renderExecutiveReports()"></label>
+<button type="button" id="export-turn">Export OR turnover CSV</button></div>
+<p class="muted">Previous patient out to next patient in, same OR and day. The adjustable target is for review only. Check scheduled breaks, cleaning and case mix before attributing delays. Incomplete, overlapping or ambiguous cases may prevent measurement.</p>
+<p id="turn-summary"></p>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>OR</th><th>Patient out</th><th>Next patient in</th><th>Minutes</th><th>Over target (min)</th><th>Review</th></tr></thead><tbody id="turn-body"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Surgeon case detail</h2><button id="surgeon-detail-export" type="button" disabled>Export case CSV</button></div><div class="table-wrap"><table style="min-width:1200px"><thead><tr><th>Operation date</th><th>Surgeon</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th><th>Expected OR time (min)</th><th>In Room</th><th>Patient Out of Room</th><th>Actual OR time (min)</th><th>Variance (min)</th><th>OR time status</th><th>Physician Start</th><th>Physician End</th><th>Physician time (min)</th><th>Review</th></tr></thead><tbody id="surgeon-detail-rows"></tbody></table></div></section>
 </div>
 <div id="report-view-3" hidden>
@@ -155,15 +168,6 @@
         </section>
 <section class="card"><div class="toolbar"><h2>Daily Phase II Report</h2><button type="button" id="export-phase-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>Ready for Anesthesiologist</th><th>DC Met Time</th><th>Phase II End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-phase-rows"></tbody></table></div></section>
 </div>
-<div id="report-view-6" hidden>
-<section class="card"><h2>OR turnover review</h2>
-<div class="report-controls"><label>Period <select id="turn-period" onchange="renderIntervals()"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
-<label id="turn-year-label" hidden>Year <input id="turn-year" type="number" min="1900" max="9999" onchange="renderIntervals()"></label>
-<label>Target (min) <input type="number" id="turn-target" min="1" step="1" value="30" onchange="renderIntervals();renderExecutiveReports()"></label>
-<button type="button" id="export-turn">Export OR turnover CSV</button></div>
-<p class="muted">Previous patient out to next patient in, same OR and day. The adjustable target is for review only. Check scheduled breaks, cleaning and case mix before attributing delays. Incomplete, overlapping or ambiguous cases may prevent measurement.</p>
-<p id="turn-summary"></p>
-<div class="table-wrap"><table><thead><tr><th>Date</th><th>OR</th><th>Patient out</th><th>Next patient in</th><th>Minutes</th><th>Over target (min)</th><th>Review</th></tr></thead><tbody id="turn-body"></tbody></table></div></section></div>
 <div id="report-view-4" hidden><section class="card"><div class="toolbar"><div><h2>Automated daily billing reconciliation</h2><p class="muted">Pre-procedure, anesthesia and intra-op, PACU and Phase II. Check missing pathways against the actual care plan.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section></div>
       </section>
       <div id="clinical-tab-panel">
@@ -1370,7 +1374,6 @@
       document.getElementById("pull-monthly-pacu").disabled=true;
       operationRows=[];
       reportSourceCharts=[];
-      renderSurgeonReport();
       renderIntervals();
       renderDailyStageReports();
       renderExecutiveReports();
@@ -1600,7 +1603,7 @@
     }
     function selectReport(index) {
       document.getElementById("pull-monthly-pacu").hidden=index===5 || activeDemoRole!=="rn";
-      for (var i=0;i<7;i++) {
+      for (var i=0;i<6;i++) {
         document.getElementById("report-view-"+i).hidden=i!==index;
         document.getElementById("report-link-"+i).setAttribute("aria-pressed",String(i===index));
       }
@@ -1674,7 +1677,7 @@
     }
     function surgeonTimeRows(period,monthly){
       var assignments=syntheticWorkspace?readDemoAssignments("provider"):null;
-      var rows=reportSourceCharts.filter(function(c){var day=chartOperationDate(c);return period && (monthly?day.slice(0,7)===period:day===period);}).map(function(c){
+      var rows=reportSourceCharts.filter(function(c){var day=chartOperationDate(c);return period && (monthly?day.startsWith(period):day===period);}).map(function(c){
         var name=assignments?demoProviderNames[assignments[c.patient.id]]:stageStaff(c,/surgeon/i);
         var attributed=!!name && name!=="Not recorded" && !name.includes(" / ");
         var issues=[];
@@ -1727,8 +1730,8 @@
       return [row.date,row.name,row.patient,row.mrn,row.room,row.procedure,duration(row.expected),time(row.or.start),time(row.or.end),duration(row.actual),duration(row.variance),row.comparison,time(row.physician.start),time(row.physician.end),duration(row.physician.minutes),row.issues.join("; ")||"Complete"];
     }
     function renderSurgeonReport(){
-      var periodControl=document.getElementById("surgeon-report-period"),person=document.getElementById("surgeon-report-person"),monthly=periodControl.value==="monthly",period=document.getElementById(monthly?"report-date":"report-day").value;
-      var rows=surgeonTimeRows(period,monthly),previous=person.value,names=Array.from(new Set(rows.map(function(r){return r.name;}))).sort();
+      var interval=selectedInterval("turn"),period=interval.key,person=document.getElementById("surgeon-report-person");
+      var allRows=surgeonTimeRows(period,interval.mode!=="daily"),rows=allRows,previous=person.value,names=Array.from(new Set(rows.map(function(r){return r.name;}))).sort();
       person.textContent="";
       [""].concat(names).forEach(function(name){var option=document.createElement("option");option.value=name;option.textContent=name||"All surgeons";person.appendChild(option);});
       person.value=names.includes(previous)?previous:"";
@@ -1751,11 +1754,12 @@
       var compared=rows.filter(function(r){return r.variance!==null;}),over=compared.filter(function(r){return r.variance>0;}).length;
       document.getElementById("surgeon-report-scope").textContent=(period||"Choose a report date")+" · "+rows.length+" cases · "+compared.length+" comparable · "+over+" over expected · "+rows.filter(function(r){return r.issues.length;}).length+" need documentation review";
       document.getElementById("surgeon-expected-source").textContent=syntheticWorkspace?"Expected durations are simulated schedule estimates.":"Expected durations are unavailable unless supplied by the scheduling source.";
-      person.onchange=renderSurgeonReport;periodControl.onchange=renderSurgeonReport;
+      person.onchange=renderSurgeonReport;
       var summaryButton=document.getElementById("surgeon-summary-export"),detailButton=document.getElementById("surgeon-detail-export");
       summaryButton.disabled=!rows.length;detailButton.disabled=!rows.length;
       summaryButton.onclick=function(){downloadCsv([["Period"].concat(surgeonSummaryHeaders)].concat(summary.map(function(row){return [period].concat(row);})),"surgeon-or-summary-"+period+".csv");};
       detailButton.onclick=function(){downloadCsv([surgeonDetailHeaders.slice()].concat(rows.map(surgeonDetailValues)),"surgeon-or-cases-"+period+".csv");};
+      return allRows;
     }
     function selectedInterval(id) {
       var mode=document.getElementById(id+"-period").value||"daily";
@@ -1825,6 +1829,10 @@
       button.disabled=!flow.key||!counts.patients;
       button.onclick=function(){downloadCsv(csv,"pacu-flow-"+flow.mode+"-"+flow.key+".csv");};
 
+      renderOrEfficiency();
+    }
+
+    function renderOrEfficiency(){
       var turn=selectedInterval("turn"),input=document.getElementById("turn-target");
       var target=Number(input.value);
       if(!Number.isInteger(target)||target<1){target=30;input.value="30";}
@@ -1843,10 +1851,30 @@
       var exportTurn=document.getElementById("export-turn");
       exportTurn.disabled=!pairs.length;
       exportTurn.onclick=function(){downloadCsv(rows,"or-turnover-"+turn.key+".csv");};
+
+      // Overall OR summary shares the period, but never attributes room turnover to a surgeon.
+      var cases=renderSurgeonReport(),matched=cases.filter(function(c){return c.variance!==null;});
+      function average(items,read){return items.length?Math.round(items.reduce(function(sum,item){return sum+read(item);},0)/items.length):null;}
+      var expected=average(matched,function(c){return c.expected;}),actual=average(matched,function(c){return c.actual;});
+      var meanVariance=average(matched,function(c){return c.variance;}),meanTurn=average(pairs,function(p){return p.minutes;});
+      function minutes(n){return n===null?"—":n+" min";}
+      var varianceNote=meanVariance===null?"No comparable cases":meanVariance>0?meanVariance+" min over expected":meanVariance<0?Math.abs(meanVariance)+" min under expected":"On target";
+      var metrics=[
+        ["Total surgical cases",cases.length,"All accessible cases"],
+        ["Average OR turnover",minutes(meanTurn),pairs.length?over+" of "+pairs.length+" over "+target+" min":"No measurable intervals"],
+        ["Average expected OR time",minutes(expected),matched.length+" comparable cases"],
+        ["Average actual OR time",minutes(actual),varianceNote]
+      ];
+      var root=document.getElementById("or-efficiency-kpis");root.textContent="";
+      metrics.forEach(function(m,index){
+        var card=document.createElement("div");card.className="metric";
+        m.forEach(function(value,i){var node=document.createElement(i===1?"h2":"div");node.textContent=value;if(i!==1)node.className="muted";if(index===3&&i===2&&meanVariance!==null){node.style.color=meanVariance>0?"#b45309":"#0f766e";node.style.fontWeight="bold";}card.appendChild(node);});
+        root.appendChild(card);
+      });
+      document.getElementById("or-efficiency-scope").textContent=(turn.key||"Choose a report date")+" · All ORs and surgeons";
     }
 
     function renderProductivityReports() {
-      renderSurgeonReport();
       renderExecutiveReports();
       renderDailyStageReports();
       var selectedDay=document.getElementById("report-day").value;
