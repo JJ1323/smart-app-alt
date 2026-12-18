@@ -15,8 +15,8 @@
     h1{letter-spacing:-1px;margin:0}h1 span{color:#cf2346}h2{font-size:20px;margin-bottom:6px}
     p,details{font-size:14px;color:#496176}summary{cursor:pointer;font-weight:600}
     details{margin-top:20px;border-top:1px solid #e3edf2;padding-top:14px}
-    select,button{display:block;width:100%;box-sizing:border-box;font:inherit;border-radius:9px;padding:12px;margin-top:8px}
-    select{background:white;border:1px solid #9db4c3;color:#173651}
+    select,input[type=date],button{display:block;width:100%;box-sizing:border-box;font:inherit;border-radius:9px;padding:12px;margin-top:8px}
+    select,input[type=date]{background:white;border:1px solid #9db4c3;color:#173651}
     button{border:0;color:white;background:#086a71;font-weight:650;cursor:pointer;margin-top:16px}
     button:hover{background:#114961}a{color:#086a71}
   </style>
@@ -33,6 +33,8 @@
       <option value="anesthesia">Anesthesia</option>
       <option value="rn">Nurse</option>
     </select>
+    <label for="work-date" style="display:block;margin-top:16px"><strong>Work date</strong></label>
+    <input type="date" id="work-date" required>
     <button type="button" id="authorize">Continue to SMART sign-in →</button>
     <p>The role sets your simulated workspace. SMART controls chart access.</p>
     <details><summary>Choose a specific sample patient</summary>
@@ -44,6 +46,8 @@
   </main>
   <script>
     document.getElementById("authorize").addEventListener("click", function(){authorize("");});
+    var now=new Date();
+    document.getElementById("work-date").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     var pickerOrigin = "https://patient-browser.smarthealthit.org";
 
     document.getElementById("browse").addEventListener("click", choosePatient);
@@ -117,7 +121,13 @@
         showError("Select Surgeon, Anesthesia or Nurse to continue.");
         return false;
       }
-      try {sessionStorage.setItem("perioppulse.sandboxRole",role);}
+      var date=document.getElementById("work-date");
+      if(!date.value || !date.checkValidity()){
+        showError("Choose a work date to continue.");
+        date.reportValidity();
+        return false;
+      }
+      try {sessionStorage.setItem("perioppulse.sandboxRole",role);sessionStorage.setItem("perioppulse.workDate",date.value);}
       catch (_) {showError("Enable session storage to continue.");return false;}
       showError("");
       return true;
