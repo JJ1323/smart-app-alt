@@ -25,7 +25,7 @@
     <section id="provider-entry" class="card sign-in-card">
       <p class="eyebrow">PERIOPERATIVE SERVICES</p>
       <h2>Choose your workspace</h2>
-      <p class="muted">Select a clinical role, care team member and case.</p>
+      <p class="muted">Select your staff role, team member and work date.</p>
       <div class="sign-in-fields">
         <label for="demo-role">Staff role
           <select id="demo-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesia</option><option value="rn">Nurse</option></select>
@@ -42,8 +42,8 @@
             <option value="tiana">Nurse Tiana · Charge RN</option>
           </select>
         </label>
-        <label for="demo-character">Patient and operation date
-          <select id="demo-character"></select>
+        <label for="work-date">Work date
+          <input id="work-date" type="date" required style="width:100%;min-height:44px;box-sizing:border-box">
         </label>
       </div>
       <p class="muted">SMART Health IT sandbox · Simulated procedures, times and assignments.</p>
@@ -80,6 +80,10 @@
       <section id="reports-panel" hidden aria-labelledby="reports-title">
         <section class="card">
           <div class="toolbar"><div><p class="eyebrow">PERIOPERATIVE OPERATIONS</p><h2 id="reports-title">Reports &amp; productivity</h2><p class="muted">Daily performance and monthly productivity</p></div><div class="report-controls"><label for="report-day">Operation day <input id="report-day" type="date"></label><label for="report-date">Operation month <input id="report-date" type="month" value="2026-12"></label><button id="run-daily-report" type="button">Refresh reports</button><button id="export-billing" type="button">Daily Excel ↓</button><button id="pull-monthly-pacu" type="button" disabled>Monthly PACU ↓</button></div></div>
+          <div id="care-report-controls" class="report-controls" hidden>
+            <label>Operation month <input id="care-month" type="month"></label>
+            <button type="button" id="pull-care" disabled>Pull monthly report</button>
+          </div>
           <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
           <details id="quality-review" hidden>
             <summary>Data Quality Review</summary>
@@ -159,16 +163,13 @@
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
           <div class="census-brand"><button type="button" id="census-home" aria-label="PeriopPulse home" title="Return to homepage" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left"><strong>Periop<span>Pulse</span></strong></button><span>Perioperative Services</span><span id="dashboard-source" class="source-tag"></span></div>
-          <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button type="button" id="all-dates">All dates</button><a id="dashboard-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open simulation ↗</a><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-work-date" style="font-weight:650;margin:4px 0;color:inherit"></p><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><a id="dashboard-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open simulation ↗</a><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
-          <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or ID" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><label id="review-wrap">Review <select id="review" onchange="changeReview(this.value)"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesia</option></select></label><div id="care-report-controls" class="report-controls" hidden>
-            <label>Operation month <input id="care-month" type="month"></label>
-            <button type="button" id="pull-care" disabled>Pull monthly report</button>
-          </div><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
+          <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or ID" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><label id="review-wrap">Review <select id="review" onchange="changeReview(this.value)"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesia</option></select></label><span id="census-visible-count" class="muted" aria-live="polite"></span></div>
           <div id="dashboard-summary" class="dashboard-summary"></div>
-          <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Assigned provider</th><th id="assigned-rn-heading" hidden>Assigned nurse(s)</th><th>Times</th><th>Status</th><th id="timing-heading">PACU timing</th><th>Next action</th><th>Patient chart</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Patient</th><th id="room-heading" hidden>Room</th><th id="assigned-provider-heading" hidden>Surgeon</th><th id="assigned-anesthesia-heading" hidden>Anesthesiologist</th><th id="assigned-rn-heading" hidden>Assigned nurse(s)</th><th>Times</th><th>Status</th><th id="timing-heading">PACU timing</th><th>Next action</th><th>Patient chart</th></tr></thead><tbody id="dashboard-rows"></tbody></table></div>
           <p id="dashboard-footnote" class="muted">Patient access remains limited to charts returned by the current SMART session. Room details appear when returned in Encounter location data. Refresh to update.</p>
         </div>
       </section>
@@ -212,7 +213,7 @@
     <p id="error" class="error" hidden role="alert"></p>
   </main>
   <script src="./billing-areas.js"></script>
-  <script src="./sandbox-training.js?v=372"></script>
+  <script src="./sandbox-training.js?v=373"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var isAuthorizationResponse = params.has("code") || params.has("error") || params.has("state");
@@ -220,6 +221,7 @@
     var clientContext;
     var dashboardCharts = [];
     var dashboardMode = "provider";
+    var activeWorkDate = localDateValue(new Date());
     var activeProviderResource = null;
     var activeProviderDemoId = null;
     var activeNurseDemoId = null;
@@ -227,7 +229,8 @@
     var syntheticWorkspace = false;
     var syntheticEditsByPatient = {};
     var reportSourceCharts = [];
-    var demoProviderIds = [];
+    var demoProviderIdsByRole = {provider:[], anesthesia:[]};
+    function demoDoctorIds(role) { return demoProviderIdsByRole[role==="anesthesia"?"anesthesia":"provider"]; }
     var demoProviderNames = Object.create(null);
     var roleNames = {provider:"Surgeon", anesthesia:"Anesthesia", rn:"Nurse"};
     var demoNurseNames = {"marina":"Nurse Marina · PACU RN","shelly":"Nurse Shelly · Circulating RN","coral":"Nurse Coral · PACU RN","finn":"Nurse Finn · Recovery RN","dory":"Nurse Dory · Float RN","tiana":"Nurse Tiana · Charge RN"};
@@ -343,18 +346,13 @@
     document.getElementById("export-nurse").addEventListener("click", downloadNurseReport);
     document.getElementById("report-date").value = localDateValue(new Date()).slice(0, 7);
     document.getElementById("report-day").value = localDateValue(new Date());
-    document.getElementById("dashboard-date").value = "";
+    document.getElementById("work-date").value = activeWorkDate;
     document.getElementById("report-date").addEventListener("change", loadDailyReport);
     ["input","change"].forEach(function(type) {
       document.getElementById("report-day").addEventListener(type, renderProductivityReports);
     });
     document.getElementById("nurse-report-filter").addEventListener("change", renderProductivityReports);
     document.getElementById("nurse-period").addEventListener("change", renderProductivityReports);
-    document.getElementById("all-dates").addEventListener("click",function(){
-      document.getElementById("dashboard-date").value="";
-      renderDashboard();
-    });
-    document.getElementById("dashboard-date").addEventListener("change", function(){renderDashboard();});
     document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
 
     function selectAppTab(tab) {
@@ -365,6 +363,7 @@
       document.getElementById("reports-tab").setAttribute("aria-pressed", reports ? "true" : "false");
       if (reports) {
         selectReport(activeDemoRole==="anesthesia" ? 5 : 0);
+        updateCareDownload();
         document.getElementById("dashboard-modal").hidden = true;
         if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
         showPatientChart(false);
@@ -435,6 +434,11 @@
         });
       };
       var selected=window.sessionStorage && sessionStorage.getItem("perioppulse.sandboxRole");
+      var savedWorkDate=window.sessionStorage && sessionStorage.getItem("perioppulse.workDate");
+      if(savedWorkDate) {
+        document.getElementById("work-date").value=savedWorkDate;
+        if(!document.getElementById("work-date").value) document.getElementById("work-date").value=activeWorkDate;
+      }
       document.getElementById("demo-role").value=["provider","anesthesia","rn"].includes(selected)?selected:"provider";
       document.getElementById("demo-rn").value="tiana";
 
@@ -550,7 +554,7 @@
       var sandbox = !synthetic && isSandboxClient(clientContext);
       document.getElementById("chart-training").hidden = !sandbox;
       document.getElementById("dashboard-training").hidden = !sandbox;
-      document.getElementById("close-dashboard").textContent = clientContext ? "Return to chart" : "Switch role";
+      document.getElementById("close-dashboard").textContent = clientContext ? "Return to chart" : "Switch role / date";
       document.getElementById("dashboard-source").textContent = synthetic ? "SMART sandbox · Simulated data" : sandbox ? "SMART Health IT sandbox" : "Clinical operations";
       document.getElementById("reports-tab").hidden = false;
       document.getElementById("patient-name").textContent = formatName(patient);
@@ -586,30 +590,16 @@
       status.textContent="Loading SMART Health IT patients and doctors…";
       rosterLoading=Promise.all([sandboxRoster(),sandboxDoctors()]).then(function(results){
         var patients=results[0], doctors=results[1];
-        demoProviderIds=doctors.map(function(doctor){return doctor.id;});
-        doctors.forEach(function(doctor){demoProviderNames[doctor.id]=doctor.display;});
-        ["demo-provider"].forEach(function(id){
-          var picker=document.getElementById(id);
-          picker.textContent="";
-          doctors.forEach(function(doctor){
-            var option=document.createElement("option");
-            option.value=doctor.id;
-            option.textContent=doctor.display;
-            picker.appendChild(option);
-          });
-          picker.value=demoProviderIds[0];
+        // Use disjoint sandbox practitioner rosters; specialties are simulated.
+        demoProviderIdsByRole={provider:[],anesthesia:[]};
+        doctors.forEach(function(doctor,i){
+          var role=i%2===0?"provider":"anesthesia";
+          demoProviderIdsByRole[role].push(doctor.id);
+          demoProviderNames[doctor.id]=doctor.display;
         });
+        updateSignInRole();
         var cases=buildTrainingCases(patients);
-        var select=document.getElementById("demo-character");
-        select.textContent="";
         var keys=Object.keys(cases);
-        keys.forEach(function(key){
-          var option=document.createElement("option");
-          option.value=key;
-          option.textContent=cases[key].anchor.slice(0,10)+" · "+formatName(cases[key].patient);
-          select.appendChild(option);
-        });
-        select.value=keys.find(function(k){return cases[k].anchor.startsWith("2026-12-01");})||keys[0];
         trainingCases=cases;
         syncDoctorAssignments();
         status.textContent=keys.length+" sandbox patients available.";
@@ -626,7 +616,18 @@
       var role = document.getElementById("demo-role").value;
       document.getElementById("provider-login-wrap").hidden = role === "rn";
       document.getElementById("rn-login-wrap").hidden = role !== "rn";
-      document.getElementById("doctor-label").textContent=roleNames[role]+" · doctor";
+      document.getElementById("doctor-label").textContent=role==="anesthesia"?"Anesthesiologist":"Surgeon";
+      if(role!=="rn") {
+        var picker=document.getElementById("demo-provider"), current=picker.value, ids=demoDoctorIds(role);
+        picker.textContent="";
+        ids.forEach(function(id){
+          var option=document.createElement("option");
+          option.value=id;
+          option.textContent=demoProviderNames[id];
+          picker.appendChild(option);
+        });
+        picker.value=ids.includes(current)?current:(ids[0]||"");
+      }
       document.getElementById("load-demo").textContent="Continue to "+roleNames[role]+" dashboard";
     }
 
@@ -638,24 +639,37 @@
       if (!trainingCases || !Object.keys(trainingCases).length) {
         throw new Error("Synthetic patient data did not load. Refresh the page and try again.");
       }
-      showPatientChart(true);
+      var workDate=document.getElementById("work-date");
+      if(!workDate.value || !workDate.checkValidity()) {
+        workDate.reportValidity();
+        document.getElementById("signin-status").textContent="Choose a work date to continue.";
+        return;
+      }
+      activeWorkDate=workDate.value;
       activeDemoRole = document.getElementById("demo-role").value;
       activeProviderDemoId = activeDemoRole !== "rn" ? document.getElementById("demo-provider").value : null;
       activeNurseDemoId = activeDemoRole === "rn" ? document.getElementById("demo-rn").value : null;
-      dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
-      var scenario = trainingCases[document.getElementById("demo-character").value];
-      if(activeProviderDemoId){var assigned=readDemoAssignments(activeDemoRole);var preferred=Object.values(trainingCases).filter(function(c){return assigned[c.patient.id]===activeProviderDemoId;});var today=localDateValue(new Date());scenario=preferred.find(function(c){return c.anchor.slice(0,10)===today;})||preferred.find(function(c){return c.anchor.slice(0,10)===scenario.anchor.slice(0,10);})||preferred[0]||scenario;}
-      var patient = scenario.patient;
-      var events=syntheticCaseEvents(scenario);
-      var date = operationDateFromEvents(events);
-      if (date) {
-        document.getElementById("report-day").value = date;
-        document.getElementById("report-date").value = date.slice(0,7);
-        document.getElementById("care-month").value = date.slice(0,7);
+      if(activeDemoRole!=="rn" && !demoDoctorIds(activeDemoRole).includes(activeProviderDemoId)) {
+        document.getElementById("signin-status").textContent="Choose a doctor for the selected role.";
+        return;
       }
-      var provider=activeProviderDemoId ? {resourceType:"Practitioner",id:activeProviderDemoId,
-        name:[{text:demoProviderNames[activeProviderDemoId]}]} : null;
-      showRecord(patient, events, provider, true);
+      dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
+      // Enter the daily census directly, without selecting or opening a patient.
+      activePatientSnapshot=null;
+      activeProviderResource=activeProviderDemoId ? {resourceType:"Practitioner",id:activeProviderDemoId,name:[{text:demoProviderNames[activeProviderDemoId]}]} : null;
+      syntheticWorkspace=true;
+      document.getElementById("smart-launch-status").hidden=true;
+      document.getElementById("demo-note").hidden=false;
+      document.getElementById("chart-training").hidden=true;
+      document.getElementById("dashboard-training").hidden=true;
+      document.getElementById("close-dashboard").textContent="Switch role / date";
+      document.getElementById("dashboard-source").textContent="SMART sandbox · Simulated data";
+      document.getElementById("reports-tab").hidden=false;
+      document.getElementById("report-day").value=activeWorkDate;
+      document.getElementById("report-date").value=activeWorkDate.slice(0,7);
+      document.getElementById("care-month").value=activeWorkDate.slice(0,7);
+      document.getElementById("signin-status").textContent="Workspace ready.";
+      document.getElementById("error").hidden=true;
       openDashboard();
       } catch (error) {
         showError(error);
@@ -698,7 +712,7 @@
     };
 
     function changeReview(role) {
-      if ((window.SMART_CONFIG && window.SMART_CONFIG.clientId) || activeDemoRole === "rn" || !careReviews[role]) return;
+      if (syntheticWorkspace || (window.SMART_CONFIG && window.SMART_CONFIG.clientId) || activeDemoRole === "rn" || !careReviews[role]) return;
       activeDemoRole = role;
       if(syntheticWorkspace && activeProviderDemoId)loadDashboardData(false);
       var snapshot = activePatientSnapshot;
@@ -747,6 +761,9 @@
       return mrn && mrn.value ? mrn.value : "—";
     }
 
+    function formatWorkDate(value) {
+      return new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date(value+"T12:00:00"));
+    }
     function localDateValue(date) {
       return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
     }
@@ -1024,7 +1041,7 @@
       document.getElementById("provider-entry").hidden = true;
       document.getElementById("app").hidden = false;
       document.getElementById("dashboard-modal").hidden = false;
-      document.getElementById("dashboard-date").value = "";
+      document.getElementById("dashboard-work-date").textContent=formatWorkDate(activeWorkDate);
       loadDashboardData(true);
       if (dashboardRefreshTimer) clearInterval(dashboardRefreshTimer);
       dashboardRefreshTimer = setInterval(function() {
@@ -1114,18 +1131,20 @@
         document.getElementById("dashboard-rows").textContent = "";
       }
       if (!clientContext) {
-        if (activePatientSnapshot && activePatientSnapshot.synthetic && trainingCases) {
-          var providers=readDemoAssignments(), nurses=readDemoNurseAssignments();
+        if (syntheticWorkspace && trainingCases) {
+          var surgeons=readDemoAssignments("provider"), anesthesiologists=readDemoAssignments("anesthesia"), nurses=readDemoNurseAssignments();
           dashboardCharts = Object.keys(trainingCases).map(function(key,caseIndex){
             var sample=trainingCases[key];
             var events=syntheticCaseEvents(sample);
             var chart=summarizeChart(sample.patient,events,sample.encounters||[]);
             chart.trainingKey=key;
+            chart.operationDate=sample.anchor.slice(0,10);
 
             chart.roomNumber="PACU-"+String((caseIndex%24)+1).padStart(2,"0");
             chart.roomName="PACU";
-            chart.doctorId=providers[chart.id];
-            chart.assignedProvider=demoProviderNames[chart.doctorId];
+            chart.doctorId=activeDemoRole==="anesthesia"?anesthesiologists[chart.id]:surgeons[chart.id];
+            chart.assignedProvider=demoProviderNames[surgeons[chart.id]];
+            chart.assignedAnesthesia=demoProviderNames[anesthesiologists[chart.id]];
             chart.assignedRNs=[demoNurseNames[nurses[chart.id]]];
             return chart;
           });
@@ -1246,7 +1265,7 @@
 
     function reportSources() {
       dailyReportScopeNote = "";
-      if (activePatientSnapshot && activePatientSnapshot.synthetic && trainingCases) {
+      if (syntheticWorkspace && trainingCases) {
         return Promise.resolve(Object.keys(trainingCases).map(function(key) {
           var demoCase=trainingCases[key];
           return {patient:demoCase.patient,events:syntheticCaseEvents(demoCase),encounters:demoCase.encounters||[]};
@@ -2064,9 +2083,9 @@
     }
 
     function defaultDemoAssignments(role) {
-      var defaults = {};
+      var defaults = {}, ids=demoDoctorIds(role);
       Object.keys(trainingCases || {}).forEach(function(key,index) {
-        defaults[trainingCases[key].patient.id] = demoProviderIds[(index+(role==="anesthesia"?1:0)) % demoProviderIds.length];
+        defaults[trainingCases[key].patient.id] = ids[index % ids.length];
       });
       return defaults;
     }
@@ -2150,16 +2169,15 @@
     function renderDashboard(note) {
       var rows = document.getElementById("dashboard-rows");
       rows.textContent = "";
-      var selectedDate = document.getElementById("dashboard-date").value;
-      // The charge nurse census must account for every patient returned to this SMART session.
-      // Date-specific filtering belongs in the separate daily report, not the area census.
-      var charts = scopedDashboardCharts();
+      var selectedDate = activeWorkDate;
+      document.getElementById("dashboard-work-date").textContent=formatWorkDate(selectedDate);
+      var charts = scopedDashboardCharts().filter(function(chart){return chart.operationDate===selectedDate;});
       document.getElementById("provider-view").setAttribute("aria-pressed",dashboardMode==="provider"?"true":"false");
       document.getElementById("unit-view").setAttribute("aria-pressed",dashboardMode==="unit"?"true":"false");
       updateCareDownload();
       var providerMode = activeDemoRole !== "rn";
       var review = careReviews[activeDemoRole];
-      document.getElementById("review-wrap").hidden = !providerMode || !!(window.SMART_CONFIG && window.SMART_CONFIG.clientId);
+      document.getElementById("review-wrap").hidden = true;
       document.getElementById("review").value = activeDemoRole;
       document.getElementById("timing-heading").textContent = providerMode ? review.title + " times" : "PACU timing";
       if (providerMode) charts = charts.map(function(chart) {
@@ -2170,24 +2188,25 @@
       var censusQuery = (document.getElementById("census-search") && document.getElementById("census-search").value || "").trim().toLowerCase();
       var censusFilter = document.getElementById("census-status-filter") && document.getElementById("census-status-filter").value || "all";
       var visibleCharts = charts.filter(function(chart) {
-        var matchesText = !censusQuery || (chart.name+" "+getMRN(chart.patient)+" "+(chart.roomNumber||"")+" "+(chart.assignedProvider||"")+" "+((chart.assignedRNs||[]).join(" "))).toLowerCase().indexOf(censusQuery)>=0;
+        var matchesText = !censusQuery || (chart.name+" "+getMRN(chart.patient)+" "+(chart.roomNumber||"")+" "+(chart.assignedProvider||"")+" "+(chart.assignedAnesthesia||"")+" "+((chart.assignedRNs||[]).join(" "))).toLowerCase().indexOf(censusQuery)>=0;
         var needsAttention = (chart.missing>0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert);
         var matchesStatus = censusFilter==="all" || (censusFilter==="attention" && needsAttention) || (censusFilter==="missing" && chart.missing>0) || (censusFilter==="out-of-order" && (chart.badInterval||chart.outOfOrder)) || (censusFilter==="compliant" && chart.complete && !chart.shortPacuStayAlert && !chart.delayAlert);
-        return (!selectedDate || chart.operationDate===selectedDate) && matchesText && matchesStatus;
+        return matchesText && matchesStatus;
       });
       var visibleCount = document.getElementById("census-visible-count");
       if (visibleCount) visibleCount.textContent = "Showing "+visibleCharts.length+" of "+charts.length+" patients";
 
       document.getElementById("dashboard-modal").classList.toggle("dashboard-mode-rn",activeDemoRole === "rn" && dashboardMode === "provider");
-      if(selectedDate) charts=charts.filter(function(chart){return chart.operationDate===selectedDate;});
       var myPatientsMode = dashboardMode === "provider";
-      document.getElementById("assigned-provider-heading").hidden = myPatientsMode && activeDemoRole !== "rn";
-      document.getElementById("assigned-rn-heading").hidden = myPatientsMode && activeDemoRole !== "rn";
-      document.getElementById("room-heading").hidden = myPatientsMode && activeDemoRole !== "rn";
+      var showCareTeam = !myPatientsMode || activeDemoRole==="rn";
+      document.getElementById("assigned-provider-heading").hidden = !showCareTeam;
+      document.getElementById("assigned-anesthesia-heading").hidden = !showCareTeam || !syntheticWorkspace;
+      document.getElementById("assigned-rn-heading").hidden = !showCareTeam;
+      document.getElementById("room-heading").hidden = !showCareTeam;
       document.getElementById("charge-view").hidden = syntheticWorkspace && !(activeDemoRole === "rn" && activeNurseDemoId === "tiana") && dashboardMode !== "charge";
       document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "charge";
       document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "charge";
-      document.getElementById("assigned-provider-heading").textContent=syntheticWorkspace ? (activeDemoRole==="anesthesia"?"Anesthesia":"Surgeon") : "Assigned clinician";
+      document.getElementById("assigned-provider-heading").textContent=syntheticWorkspace ? "Surgeon" : "Assigned clinician";
       var complete = charts.filter(function(c){return c.complete;}).length;
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
@@ -2198,7 +2217,7 @@
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge" || providerMode;
       document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patients · " + (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider")) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patient patients · " + demoNurseNames[activeNurseDemoId] : charts.length + " accessible patient chart(s) accounted for in the area census · "+(selectedDate||"all dates");
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patients · " + (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider")) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patients · " + (demoNurseNames[activeNurseDemoId] || "Nursing workspace") : charts.length + " accessible patient chart(s) accounted for in the area census · "+selectedDate;
       var chartsNeedingAttention = providerMode ? [] : charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
       chargeAlert.hidden = activeDemoRole !== "rn" || (dashboardMode !== "charge" && dashboardMode !== "rn" && dashboardMode !== "unit") || chartsNeedingAttention.length === 0;
@@ -2222,8 +2241,8 @@
       if (visibleCharts.length === 0) {
         var emptyRow=document.createElement("tr");
         var emptyCell=document.createElement("td");
-        emptyCell.colSpan=dashboardMode === "provider" ? 6 : 9;
-        emptyCell.textContent=selectedDate || censusQuery || censusFilter!=="all" ? "No patients match the selected filters." : syntheticWorkspace ? "No automatically assigned patients match this staff member. Try another date or All unit patients." : "No patient charts with a matching provider assignment were returned by this EHR session. Confirm Encounter participants, care-team references, Procedure performers, and your EHR access.";
+        emptyCell.colSpan=showCareTeam?(syntheticWorkspace?10:9):6;
+        emptyCell.textContent=censusQuery || censusFilter!=="all" ? "No patients match the selected filters." : "No patients for this work date"+(myPatientsMode?" and staff member. Try All unit patients or return home to change the work date.":".");
         emptyRow.appendChild(emptyCell);
         rows.appendChild(emptyRow);
       }
@@ -2235,23 +2254,24 @@
         var patient=document.createElement("td");
         var identity=document.createElement("strong");
         identity.textContent=chart.name;
-        var date=document.createElement("small");
-        date.textContent=chart.operationDate || "Date unavailable";
         var identifier=document.createElement("small");
         identifier.className="case-id";
         identifier.textContent="ID "+getMRN(chart.patient);
         identifier.title=identifier.textContent;
-        patient.append(identity,date,identifier);
-        if (dashboardMode !== "provider") {
+        patient.append(identity,identifier);
+        if (showCareTeam) {
           var roomCell=document.createElement("td");
           roomCell.textContent=[chart.roomNumber,chart.roomName].filter(Boolean).join(" · ") || "Room not recorded";
           var assignedProvider=document.createElement("td");
-          assignedProvider.textContent=chart.assignedProvider || (demoProviderNames[readDemoAssignments()[chart.id]] || "Provider not recorded");
+          assignedProvider.textContent=chart.assignedProvider || "Provider not recorded";
+          var assignedAnesthesia=document.createElement("td");
+          assignedAnesthesia.textContent=chart.assignedAnesthesia || "Anesthesiologist not recorded";
           var assignedRn=document.createElement("td");
           assignedRn.textContent=(chart.assignedRNs && chart.assignedRNs.length ? chart.assignedRNs.join(", ") : "RN not recorded");
           tr.appendChild(patient);
           tr.appendChild(roomCell);
           tr.appendChild(assignedProvider);
+          if(syntheticWorkspace)tr.appendChild(assignedAnesthesia);
           tr.appendChild(assignedRn);
         } else tr.appendChild(patient);
         var careTimes = providerMode ? providerCareEventTimes(chart.events) : [];
@@ -2295,8 +2315,8 @@
         openCell.appendChild(openButton);tr.appendChild(openCell);rows.appendChild(tr);
       });
       document.getElementById("dashboard-footnote").textContent = note || (providerMode ? review.title + " review checks " + review.labels.join(", ") + "." : dashboardMode==="charge" ?
-        "Charge nurse area census lists every patient chart returned to this SMART session, regardless of procedure date. Active Encounter and accessible Patient results are combined; patients outside your EHR permissions or not returned by the FHIR server cannot be displayed. Use the separate daily report for date-specific reporting. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." : dashboardMode==="unit" ?
-        "Unit-wide view includes all patient charts returned by the current EHR session, across providers. Patient access remains limited by the signed-in user’s EHR permissions and available FHIR scopes." :
+        "Charge nurse area census includes accessible charts for the selected work date. Patients outside your EHR permissions or charts with unavailable operation dates are not displayed. Only the four required room/PACU transitions drive missing-time warnings; other undocumented milestones stay muted." : dashboardMode==="unit" ?
+        "Unit-wide view includes accessible patient charts for the selected work date, across providers. Patient access remains limited by the signed-in user’s EHR permissions and available FHIR scopes." :
         "Green = complete; yellow = documentation missing; red = PACU delay over 30 minutes or conflicting chronology. Board refreshes every 60 seconds while open.");
     }
     function codeText(value) { if (!value) return ""; if (value.text) return value.text; var coding=(value.coding||[])[0]; return coding ? (coding.display||coding.code||"") : ""; }
