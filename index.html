@@ -93,7 +93,7 @@
             </table></div>
           </details>
         </section>
-        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">Staff activity</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-6" aria-controls="report-view-6" aria-pressed="false" onclick="selectReport(6)">OR turnover</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
+        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">Surgeon OR time</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-6" aria-controls="report-view-6" aria-pressed="false" onclick="selectReport(6)">OR turnover</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
 <div id="report-view-0"><section class="card" id="executive-report"><div class="toolbar"><div><h2>Daily overview</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><div class="report-insights">
   <div><h3>PACU flow by hour</h3><p class="flow-key"><span>Arrivals</span><span>Departures</span></p>
     <div id="flow-plot" aria-label="Hourly PACU counts"></div>
@@ -128,7 +128,7 @@
         </section>
         </div>
 <div id="report-view-5" hidden>
-  <section class="card"><div class="toolbar"><div><h2>Daily anesthesia report</h2><p class="muted" id="anes-day"></p></div><button type="button" id="export-anes-daily" disabled>Export daily anesthesia CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Anesthesia Ready</th><th>Induction</th><th>Extubation/SGA Removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows"></tbody></table></div></section>
+  <section class="card"><div class="toolbar"><div><h2>Daily anesthesia report</h2><p class="muted" id="anes-day"></p></div><button type="button" id="export-anes-daily" disabled>Export daily anesthesia CSV</button></div><div class="table-wrap"><table style="min-width:1450px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Anesthesia MD Ready</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Induction</th><th>Anesthesia Ready</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Extubation/SGA removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows"></tbody></table></div></section>
   <section class="card">
     <div class="toolbar">
       <div><h2>Monthly anesthesia report</h2><p class="muted" id="anes-month"></p></div>
@@ -137,14 +137,22 @@
     <p class="muted">Includes patient milestones and hourly counts for Anesthesia Start and Anesthesia End, in local time.</p>
   </section>
 </div>
-<div id="report-view-2" hidden><section class="card"><h2>Daily staff activity report</h2><div class="toolbar"><label>Staff type <select id="staff-report-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesiologist</option><option value="crna">CRNA</option><option value="rn">RN</option></select></label><label>Staff member <select id="staff-report-person"></select></label><button id="staff-report-export" type="button">Export staff CSV</button></div><div class="table-wrap"><table><thead><tr><th>Staff type</th><th>Staff member</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th></tr></thead><tbody id="staff-report-rows"></tbody></table></div></section></div>
-<div id="report-view-3" hidden><section class="card" aria-labelledby="daily-patient-report-title">
+<div id="report-view-2" hidden>
+<section class="card"><div class="toolbar"><h2>Surgeon OR time allocation</h2><button id="surgeon-summary-export" type="button" disabled>Export summary CSV</button></div>
+<div class="report-controls"><label>Surgeon <select id="surgeon-report-person"><option value="">All surgeons</option></select></label><label>Period <select id="surgeon-report-period"><option value="daily">Daily</option><option value="monthly">Monthly</option></select></label></div>
+<p class="muted" id="surgeon-report-scope"></p>
+<div class="table-wrap"><table><thead><tr><th>Surgeon</th><th>Cases</th><th>Timed OR cases</th><th>Allocated OR case time (min)</th><th>Average OR case time (min)</th><th>Timed physician cases</th><th>Physician time (min)</th><th>Cases to review</th></tr></thead><tbody id="surgeon-summary-rows"></tbody></table></div>
+<p class="muted">Allocated OR case time is patient in-room to out-of-room time, summed by assigned surgeon. Physician time uses recorded Physician Start and End. These are documented case intervals, not scheduled block time or verified staff presence.</p></section>
+<section class="card"><div class="toolbar"><h2>Surgeon case detail</h2><button id="surgeon-detail-export" type="button" disabled>Export case CSV</button></div><div class="table-wrap"><table style="min-width:1200px"><thead><tr><th>Operation date</th><th>Surgeon</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th><th>In Room</th><th>Patient Out of Room</th><th>OR case time (min)</th><th>Physician Start</th><th>Physician End</th><th>Physician time (min)</th><th>Review</th></tr></thead><tbody id="surgeon-detail-rows"></tbody></table></div></section>
+</div>
+<div id="report-view-3" hidden>
+<section class="card"><div class="toolbar"><h2>Daily Pre-Procedure Report</h2><button type="button" id="export-pre-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Pre Op Room</th><th>RN</th><th>Patient Name</th><th>MRN</th><th>Surgeon/Anesthesiologist</th><th>In Facility</th><th>Send for Patient</th><th>In Pre-Procedure</th><th>Preop Nurse Complete</th><th>Pre-Procedure Complete</th><th>OR Ready</th></tr></thead><tbody id="daily-pre-rows"></tbody></table></div></section>
+<section class="card"><div class="toolbar"><div><h2>Daily anesthesia report</h2><p class="muted" id="anes-day-copy"></p></div><button type="button" id="export-anes-daily-copy" disabled>Export daily anesthesia CSV</button></div><div class="table-wrap"><table style="min-width:1450px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Anesthesia MD Ready</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Induction</th><th>Anesthesia Ready</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Extubation/SGA removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows-copy"></tbody></table></div></section>
+<section class="card"><div class="toolbar"><h2>Daily Intra-Op Report</h2><button type="button" id="export-intra-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Surgeon</th><th>OR</th><th>Procedure</th><th>MRN</th><th>Patient Name</th><th>In Room/Procedure Room</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Patient Out of Room</th><th>Room Cleanup Complete</th></tr></thead><tbody id="daily-intra-rows"></tbody></table></div></section>
+<section class="card" aria-labelledby="daily-patient-report-title">
           <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily PACU report</h2><button type="button" id="export-pacu-daily">Export PACU CSV</button><p class="muted">PACU event times for the selected operation day, including incomplete charts.</p></div></div>
           <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>DC Met Time</th><th>Pacu End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
         </section>
-<section class="card"><div class="toolbar"><h2>Daily Pre-Procedure Report</h2><button type="button" id="export-pre-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Pre Op Room</th><th>RN</th><th>Patient Name</th><th>MRN</th><th>Surgeon/Anesthesiologist</th><th>In Facility</th><th>Send for Patient</th><th>In Pre-Procedure</th><th>Preop Nurse Complete</th><th>Pre-Procedure Complete</th><th>OR Ready</th></tr></thead><tbody id="daily-pre-rows"></tbody></table></div></section>
-<section class="card"><div class="toolbar"><h2>Daily Intra-Op Report</h2><button type="button" id="export-intra-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Surgeon</th><th>OR</th><th>Procedure</th><th>MRN</th><th>Patient Name</th><th>In Room/Procedure Room</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Patient Out of Room</th><th>Room Cleanup Complete</th></tr></thead><tbody id="daily-intra-rows"></tbody></table></div></section>
-
 <section class="card"><div class="toolbar"><h2>Daily Phase II Report</h2><button type="button" id="export-phase-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>Ready for Anesthesiologist</th><th>DC Met Time</th><th>Phase II End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-phase-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Daily Charge Nurse Report</h2><button type="button" id="export-charge-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Recovery Pathway</th><th>Chart Verify</th><th>Documentation Review</th></tr></thead><tbody id="daily-charge-rows"></tbody></table></div></section>
 </div>
@@ -157,7 +165,7 @@
 <p class="muted">Previous patient out to next patient in, same OR and day. The adjustable target is for review only. Check scheduled breaks, cleaning and case mix before attributing delays. Incomplete, overlapping or ambiguous cases may prevent measurement.</p>
 <p id="turn-summary"></p>
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>OR</th><th>Patient out</th><th>Next patient in</th><th>Minutes</th><th>Over target (min)</th><th>Review</th></tr></thead><tbody id="turn-body"></tbody></table></div></section></div>
-<div id="report-view-4" hidden><section class="card"><div class="toolbar"><div><h2>Automated daily billing reconciliation</h2><p class="muted">Pre-procedure, intra-op, anesthesia, PACU and Phase II. Check missing pathways against the actual care plan.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section></div>
+<div id="report-view-4" hidden><section class="card"><div class="toolbar"><div><h2>Automated daily billing reconciliation</h2><p class="muted">Pre-procedure, anesthesia and intra-op, PACU and Phase II. Check missing pathways against the actual care plan.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section></div>
       </section>
       <div id="clinical-tab-panel">
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
@@ -362,7 +370,7 @@
       document.getElementById("clinical-tab").setAttribute("aria-pressed", reports ? "false" : "true");
       document.getElementById("reports-tab").setAttribute("aria-pressed", reports ? "true" : "false");
       if (reports) {
-        selectReport(activeDemoRole==="anesthesia" ? 5 : 0);
+        selectReport(activeDemoRole==="anesthesia" ? 5 : activeDemoRole==="provider" ? 2 : 0);
         updateCareDownload();
         document.getElementById("dashboard-modal").hidden = true;
         if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
@@ -1363,6 +1371,7 @@
       document.getElementById("pull-monthly-pacu").disabled=true;
       operationRows=[];
       reportSourceCharts=[];
+      renderSurgeonReport();
       renderIntervals();
       renderDailyStageReports();
       renderExecutiveReports();
@@ -1468,7 +1477,7 @@
       });
     }
 
-    var dailyStageDefinitions=[{"id":"pre","title":"Pre-Procedure","headers":["OR","Pre Op Room","RN","Patient Name","MRN","Surgeon/Anesthesiologist","In Facility","Send for Patient","In Pre-Procedure","Preop Nurse Complete","Pre-Procedure Complete","OR Ready"],"keys":["or","preRoom","preRN","patient","mrn","team","In Facility","Send for Patient","In Pre-Procedure","Nurse Prep Complete","Pre-Procedure Complete","OR Ready"]},{"id":"intra","title":"Intra-Op","headers":["Surgeon","OR","Procedure","MRN","Patient Name","In Room/Procedure Room","Procedure Start","Incision","Closing","Procedure End","Patient Out of Room","Room Cleanup Complete"],"keys":["surgeon","or","procedure","mrn","patient","In Room/Procedure Room","Procedure Start","Incision","Closing","Procedure End","Patient OUT of Room","Room Cleanup Complete"]},{"id":"anes","title":"Anesthesia","headers":["OR","Anesthesiologist","CRNA","Procedure","Surgeon","Patient Name","Patient MRN","Ready for Procedure","Equipment Check","Anesthesia Start","Anesthesia Ready","Induction","Extubation/SGA Removal","Anesthesia End"],"keys":["or","anesthesia","crna","procedure","surgeon","patient","mrn","Ready for Procedure","Equipment Check","Anesthesia Start","Anesthesia Ready","Induction","Extubation/SGA removal","Anesthesia End"]},{"id":"phase","title":"Phase II","headers":["RN","Room","MRN","Patient Name","Out of Room Time","Start Time","Ready for Anesthesiologist","DC Met Time","Phase II End Time","Chart Verify"],"keys":["rn","phaseRoom","mrn","patient","Patient OUT of Room","In Phase II","Phase II Ready for Anesthesiologist","D/C Criteria Met-Ph II","Out of Phase II","PACU Chart Complete"]},{"id":"charge","title":"Charge Nurse","headers":["RN","Room","MRN","Patient Name","Recovery Pathway","Chart Verify","Documentation Review"],"keys":["rn","room","mrn","patient","pathway","PACU Chart Complete","review"]}];
+    var dailyStageDefinitions=[{"id":"pre","title":"Pre-Procedure","headers":["OR","Pre Op Room","RN","Patient Name","MRN","Surgeon/Anesthesiologist","In Facility","Send for Patient","In Pre-Procedure","Preop Nurse Complete","Pre-Procedure Complete","OR Ready"],"keys":["or","preRoom","preRN","patient","mrn","team","In Facility","Send for Patient","In Pre-Procedure","Nurse Prep Complete","Pre-Procedure Complete","OR Ready"]},{"id":"intra","title":"Intra-Op","headers":["Surgeon","OR","Procedure","MRN","Patient Name","In Room/Procedure Room","Procedure Start","Incision","Closing","Procedure End","Patient Out of Room","Room Cleanup Complete"],"keys":["surgeon","or","procedure","mrn","patient","In Room/Procedure Room","Procedure Start","Incision","Closing","Procedure End","Patient OUT of Room","Room Cleanup Complete"]},{"id":"anes","title":"Anesthesia","headers":["OR","Anesthesiologist","CRNA","Procedure","Surgeon","Patient Name","Patient MRN","Ready for Procedure","Anesthesia MD Ready","Equipment Check","Anesthesia Start","Induction","Anesthesia Ready","Procedure Start","Incision","Closing","Procedure End","Extubation/SGA removal","Anesthesia End"],"keys":["or","anesthesia","crna","procedure","surgeon","patient","mrn","Ready for Procedure","Anesthesia MD Ready","Equipment Check","Anesthesia Start","Induction","Anesthesia Ready","Procedure Start","Incision","Closing","Procedure End","Extubation/SGA removal","Anesthesia End"]},{"id":"phase","title":"Phase II","headers":["RN","Room","MRN","Patient Name","Out of Room Time","Start Time","Ready for Anesthesiologist","DC Met Time","Phase II End Time","Chart Verify"],"keys":["rn","phaseRoom","mrn","patient","Patient OUT of Room","In Phase II","Phase II Ready for Anesthesiologist","D/C Criteria Met-Ph II","Out of Phase II","PACU Chart Complete"]},{"id":"charge","title":"Charge Nurse","headers":["RN","Room","MRN","Patient Name","Recovery Pathway","Chart Verify","Documentation Review"],"keys":["rn","room","mrn","patient","pathway","PACU Chart Complete","review"]}];
     function stageEvent(chart,label) {
       return (chart.events||[]).filter(function(e){return (milestoneLabelForEvent(e.label).toLowerCase()===label.toLowerCase()||String(e.label||"").toLowerCase()===label.toLowerCase())&&Number.isFinite(e.time)&&!e.incompleteInterval;}).sort(function(a,b){return a.time-b.time;})[0]||null;
     }
@@ -1519,15 +1528,12 @@
         var values=def.keys.map(function(key,i){
           if(Object.prototype.hasOwnProperty.call(meta,key)){if(key==="review"&&issues.length)flags.push(i);return meta[key];}
           var e=stageEvent(chart,key);
-          if(!e)flags.push(i);
-          // Anesthesia induction precedes readiness, despite the requested column order.
-          if(e&&def.id!=="anes"&&def.id!=="charge"&&previous&&e.time<previous.time)flags.push(i);
-          if(e)previous=e;
+          var optionalReady=def.id==="anes"&&key==="Ready for Procedure";
+          if(!e&&!optionalReady)flags.push(i);
+          if(e&&!optionalReady&&def.id!=="charge"&&previous&&e.time<previous.time)flags.push(i);
+          if(e&&!optionalReady)previous=e;
           return stageTime(e);
         });
-        if(def.id==="anes"){
-          [["Anesthesia Start","Induction"],["Induction","Anesthesia Ready"],["Anesthesia Start","Anesthesia Ready"],["Anesthesia Start","Anesthesia End"],["Extubation/SGA removal","Anesthesia End"]].forEach(function(pair){var a=stageEvent(chart,pair[0]),b=stageEvent(chart,pair[1]);if(a&&b&&b.time<a.time)flags.push(def.keys.indexOf(pair[1]));});
-        }
         return {values:values,flags:flags};
       });
     }
@@ -1545,17 +1551,24 @@
       download.onclick=function(){exportCareCharts("anesthesia",month,monthly,true);};
       document.getElementById("anes-month").textContent=(month||"Select an operation month")+" · "+monthly.length+" accessible charts";
       dailyStageDefinitions.forEach(function(def){
-        var body=document.getElementById("daily-"+def.id+"-rows"),button=document.getElementById("export-"+def.id+"-daily");
-        body.textContent="";
         var rows=stageReportRows(def);
-        if(def.id==="anes") document.getElementById("anes-day").textContent=(document.getElementById("report-day").value||"Select an operation day")+" · "+(rows.length ? rows.length+" accessible charts" : "No charts for this day. Choose another operation day.");
-        rows.forEach(function(item){appendReportRow(body,item.values);item.flags.forEach(function(i){var cell=body.lastElementChild.children[i];if(cell){cell.style.color="#b91c1c";cell.style.fontWeight="bold";}});});
-        button.disabled=!rows.length;
-        button.onclick=function(){downloadCsv([def.headers.slice()].concat(stageReportRows(def).map(function(item){return item.values;})),"daily-"+def.id+"-"+document.getElementById("report-day").value+".csv");};
+        var suffixes=def.id==="anes"?["","-copy"]:[""];
+        suffixes.forEach(function(suffix){
+          var body=document.getElementById("daily-"+def.id+"-rows"+suffix),button=document.getElementById("export-"+def.id+"-daily"+suffix);
+          body.textContent="";
+          if(def.id==="anes") document.getElementById("anes-day"+suffix).textContent=(document.getElementById("report-day").value||"Select an operation day")+" · "+(rows.length ? rows.length+" accessible charts" : "No charts for this day. Choose another operation day.");
+          rows.forEach(function(item){appendReportRow(body,item.values);item.flags.forEach(function(i){var cell=body.lastElementChild.children[i];if(cell){cell.style.color="#b91c1c";cell.style.fontWeight="bold";}});});
+          button.disabled=!rows.length;
+          button.onclick=function(){downloadCsv([def.headers.slice()].concat(stageReportRows(def).map(function(item){return item.values;})),"daily-"+def.id+"-"+document.getElementById("report-day").value+".csv");};
+        });
       });
     }
 
-    var billingAutoHeaders=["Patient Name","MRN","OR / Run","Room","RN","Out of Room Time","PACU In Time","PACU Ready for Anesthesiologist","DC Met Time","PACU End Time","Phase II In","Phase II DC Met","Phase II End","Chart Verify","Documentation readiness","Review details"];
+    var billingWorkflowFields=[["In Facility","In Facility"],["In Pre-Procedure","In Pre-Procedure"],["Nurse Prep Complete","Nurse Prep Complete"],["Anesthesia MD Ready","Anesthesia MD Ready"],["Pre-Procedure Complete","Pre-Procedure Complete"],["OR Ready","OR Ready"],["Equipment Check","Equipment Check"],["In Room/Procedure Room","In Room/Procedure Room"],["Anesthesia Start","Anesthesia Start"],["Induction","Induction"],["Anesthesia Ready","Anesthesia Ready"],["Procedure Start","Procedure Start"],["Incision","Incision"],["Closing","Closing"],["Procedure End","Procedure End"],["Extubation/SGA removal","Extubation/SGA Removal"],["Anesthesia End","Anesthesia End"],["Patient OUT of Room","Out of Room Time"],["Room Cleanup Complete","Room Cleanup Complete"],["In PACU","PACU In Time"],["PACU Ready for Anesthesiologist","PACU Ready for Anesthesiologist"],["D/C Criteria Met-PACU/Higher Level of Care","PACU DC Met Time"],["PACU End","PACU End Time"],["In Phase II","Phase II In"],["Phase II Ready for Anesthesiologist","Phase II Ready for Anesthesiologist"],["D/C Criteria Met-Ph II","Phase II DC Met"],["Out of Phase II","Phase II End"],["PACU Chart Complete","Chart Verify"]];
+    var billingAutoHeaders=["Patient Name","MRN","OR / Run","Room","RN"].concat(billingWorkflowFields.map(function(field){return field[1];}),billingAreas.headers.slice(0,billingAreas.names.length),["Documentation readiness","Review details"]);
+    function billingWorkflowTimes(chart,format){
+      return billingWorkflowFields.map(function(field){var event=stageEvent(chart,field[0]);return format?format(event):stageTime(event);});
+    }
     function areaChecks(chart) {
       return billingAreas.check(function(label){
         var event=stageEvent(chart,label);
@@ -1579,12 +1592,12 @@
       if(delay)issues.push("Discharge delay: verify reason");
       var room=roomDetails(chart.encounters||[]),rn=reportNurseForChart(chart,{"In PACU":p,"PACU End":end}).name;
       var vals=[formatName(chart.patient),getMRN(chart.patient),stageRoom(chart,/operating room|^OR\b/i),room.number!=="Not recorded"?room.number:room.name,rn];
-      ["Patient OUT of Room","In PACU","PACU Ready for Anesthesiologist","D/C Criteria Met-PACU/Higher Level of Care","PACU End","In Phase II","D/C Criteria Met-Ph II","Out of Phase II","PACU Chart Complete"].forEach(function(l){vals.push(stageTime(e(l)));});
+      vals.push(...billingWorkflowTimes(chart));
       var recoveryReady=!issues.length;
       var areas=areaChecks(chart);
       issues.push(...areas.issues);
       vals.push(issues.length?"Needs review":"Documentation checks passed",issues.join("; ")||"None identified");
-      return {review:vals.slice(-2),values:vals.slice(0,2).concat(areas.statuses,vals.slice(2),areas.times),recoveryReady:recoveryReady,ready:!issues.length,delay:delay,pacu:p,end:end,hasP:hasP,hasQ:hasQ};
+      return {review:vals.slice(-2),values:vals.slice(0,-2).concat(areas.statuses,vals.slice(-2)),recoveryReady:recoveryReady,ready:!issues.length,delay:delay,pacu:p,end:end,hasP:hasP,hasQ:hasQ};
     }
     function selectReport(index) {
       document.getElementById("pull-monthly-pacu").hidden=index===5 || activeDemoRole!=="rn";
@@ -1635,7 +1648,7 @@
       stages.forEach(function(k){var label=document.createElement("p");label.textContent=k[0];var rate=document.createElement("strong");rate.textContent=(k[2]?Math.round(100*k[1]/k[2])+"%":"No data")+" ("+k[1]+"/"+k[2]+")";label.appendChild(rate);bars.appendChild(label);var track=document.createElement("div");track.style.cssText="height:9px;background:#e4e9eb;border-radius:8px;overflow:hidden";var fill=document.createElement("div");fill.style.cssText="height:100%;background:#0d9488;width:"+(k[2]?100*k[1]/k[2]:0)+"%";track.appendChild(fill);bars.appendChild(track);});
       var day=document.getElementById("report-day").value;
       document.getElementById("exec-scope").textContent=day+" · "+(syntheticWorkspace?"Simulation":"Accessible source data")+" · Department checks use available report fields; applicability requires local validation.";
-      var columns=billingAutoHeaders.slice(0,2).concat(billingAreas.headers.slice(0,5),billingAutoHeaders.slice(2),billingAreas.headers.slice(5));
+      var columns=billingAutoHeaders.slice();
       var head=document.getElementById("billing-auto-head");head.textContent="";columns.forEach(function(h){var th=document.createElement("th");th.textContent=h;head.appendChild(th);});
       var body=document.getElementById("billing-auto-rows");body.textContent="";rows.forEach(function(r){appendReportRow(body,r.values);if(!r.ready)body.lastElementChild.children[columns.indexOf("Documentation readiness")].style.color="#b91c1c";});
       document.getElementById("billing-auto-status").textContent=n+" charts · "+(n-ready)+" need review · "+reportSourceCharts.filter(function(c){return !chartOperationDate(c);}).length+" accessible charts without operation date excluded";
@@ -1644,21 +1657,83 @@
     }
     setInterval(function(){var panel=document.getElementById("reports-panel"),app=document.getElementById("app"),toggle=document.getElementById("billing-auto-refresh");if(panel&&!panel.hidden&&app&&!app.hidden&&toggle&&toggle.checked)loadDailyReport();},300000);
 
-    function renderStaffReport(){
-      var role=document.getElementById("staff-report-role"),person=document.getElementById("staff-report-person"),body=document.getElementById("staff-report-rows"),button=document.getElementById("staff-report-export");
-      var type=role.value, previous=person.value, names=new Set();
-      var assignments=syntheticWorkspace&&type!=="crna"?(type==="rn"?readDemoNurseAssignments():readDemoAssignments(type)):null;
-      var rows=billingChartsForSelectedDay().map(function(c){
-        var name=assignments?(type==="rn"?demoNurseNames[assignments[c.patient.id]]:demoProviderNames[assignments[c.patient.id]]):stageStaff(c,type==="provider"?/surgeon/i:type==="anesthesia"?/anesthesiologist/i:type==="crna"?/crna|nurse anesthetist/i:/RN|registered nurse/i);
-        name=name||"Not recorded";names.add(name);
-        var p=(c.events||[]).find(function(e){return e.type==="Procedure";});
-        return [role.options[role.selectedIndex].text,name,formatName(c.patient),getMRN(c.patient),stageRoom(c,/operating room|^OR/i),p?p.label:"Not recorded"];
+    var surgeonSummaryHeaders=["Surgeon","Cases","Timed OR cases","Allocated OR case time (min)","Average OR case time (min)","Timed physician cases","Physician time (min)","Cases to review"];
+    var surgeonDetailHeaders=["Operation date","Surgeon","Patient","MRN","OR","Procedure","In Room","Patient Out of Room","OR case time (min)","Physician Start","Physician End","Physician time (min)","Review"];
+    function surgeonTimeInterval(chart,startLabel,endLabel,issues,name) {
+      function distinct(label){
+        return Array.from(new Set((chart.events||[]).filter(function(e){
+          return milestoneLabelForEvent(e.label).toLowerCase()===label.toLowerCase() && Number.isFinite(e.time) && !e.incompleteInterval;
+        }).map(function(e){return e.time;}))).sort(function(a,b){return a-b;});
+      }
+      var starts=distinct(startLabel),ends=distinct(endLabel);
+      var result={start:starts.length===1?starts[0]:null,end:ends.length===1?ends[0]:null,minutes:null};
+      if(!starts.length||!ends.length)issues.push(name+": missing timestamp");
+      else if(starts.length!==1||ends.length!==1)issues.push(name+": multiple timestamps");
+      else if(result.end<result.start)issues.push(name+": out of order");
+      else result.minutes=(result.end-result.start)/60000;
+      return result;
+    }
+    function surgeonTimeRows(period,monthly){
+      var assignments=syntheticWorkspace?readDemoAssignments("provider"):null;
+      var rows=reportSourceCharts.filter(function(c){var day=chartOperationDate(c);return period && (monthly?day.slice(0,7)===period:day===period);}).map(function(c){
+        var name=assignments?demoProviderNames[assignments[c.patient.id]]:stageStaff(c,/surgeon/i);
+        var attributed=!!name && name!=="Not recorded" && !name.includes(" / ");
+        var issues=[];
+        if(!attributed)issues.push("Surgeon assignment unavailable or ambiguous");
+        var or=surgeonTimeInterval(c,"In Room/Procedure Room","Patient OUT of Room",issues,"OR case time");
+        var physician=surgeonTimeInterval(c,"Physician Start","Physician End",issues,"Physician time");
+        if(or.minutes!==null&&physician.minutes!==null&&(physician.start<or.start||physician.end>or.end)){
+          issues.push("Physician interval outside OR case");physician.minutes=null;
+        }
+        var proc=(c.events||[]).find(function(e){return e.type==="Procedure";});
+        return {date:chartOperationDate(c),name:attributed?name:"Unattributed / multiple",attributed:attributed,room:stageRoom(c,/operating room|^OR\b/i),patient:formatName(c.patient),mrn:getMRN(c.patient),procedure:proc?proc.label:"Not recorded",or:or,physician:physician,issues:issues};
       });
-      person.textContent="";["All staff"].concat(Array.from(names).sort()).forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;person.appendChild(o);});if(names.has(previous))person.value=previous;
-      rows=rows.filter(function(r){return person.value==="All staff"||r[1]===person.value;});
-      body.textContent="";rows.forEach(function(r){appendReportRow(body,r);});
-      role.onchange=function(){person.value="All staff";renderStaffReport();};person.onchange=renderStaffReport;
-      button.disabled=!rows.length;button.onclick=function(){downloadCsv([["Staff type","Staff member","Patient","MRN","OR","Procedure"]].concat(rows),"staff-"+type+"-"+document.getElementById("report-day").value+".csv");};
+      // Keep concurrent cases visible; totals represent summed case intervals, not unique staff time.
+      var bySurgeon=new Map();
+      rows.filter(function(row){return row.attributed&&row.or.minutes!==null;}).forEach(function(row){
+        if(!bySurgeon.has(row.name))bySurgeon.set(row.name,[]);
+        bySurgeon.get(row.name).push(row);
+      });
+      bySurgeon.forEach(function(list){
+        list.sort(function(a,b){return a.or.start-b.or.start;});
+        for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length&&list[j].or.start<list[i].or.end;j++){
+          if(!list[i].issues.includes("Overlapping assigned OR cases"))list[i].issues.push("Overlapping assigned OR cases");
+          if(!list[j].issues.includes("Overlapping assigned OR cases"))list[j].issues.push("Overlapping assigned OR cases");
+        }
+      });
+      return rows.sort(function(a,b){return a.name.localeCompare(b.name)||a.date.localeCompare(b.date)||(a.or.start??Infinity)-(b.or.start??Infinity);});
+    }
+    function surgeonSummary(rows){
+      var groups=new Map();
+      rows.forEach(function(row){
+        var g=groups.get(row.name)||{cases:0,orTimed:0,orMinutes:0,physicianTimed:0,physicianMinutes:0,review:0};
+        g.cases++;if(row.or.minutes!==null){g.orTimed++;g.orMinutes+=row.or.minutes;}if(row.physician.minutes!==null){g.physicianTimed++;g.physicianMinutes+=row.physician.minutes;}if(row.issues.length)g.review++;
+        groups.set(row.name,g);
+      });
+      return Array.from(groups,function(entry){var name=entry[0],g=entry[1];return [name,g.cases,g.orTimed,g.orTimed?Math.round(g.orMinutes):"—",g.orTimed?Math.round(g.orMinutes/g.orTimed):"—",g.physicianTimed,g.physicianTimed?Math.round(g.physicianMinutes):"—",g.review];});
+    }
+    function surgeonDetailValues(row){
+      function time(t){return t===null?"Not Documented":stageTime({time:t});}
+      function duration(t){return t===null?"—":Math.round(t);}
+      return [row.date,row.name,row.patient,row.mrn,row.room,row.procedure,time(row.or.start),time(row.or.end),duration(row.or.minutes),time(row.physician.start),time(row.physician.end),duration(row.physician.minutes),row.issues.join("; ")||"Complete"];
+    }
+    function renderSurgeonReport(){
+      var periodControl=document.getElementById("surgeon-report-period"),person=document.getElementById("surgeon-report-person"),monthly=periodControl.value==="monthly",period=document.getElementById(monthly?"report-date":"report-day").value;
+      var rows=surgeonTimeRows(period,monthly),previous=person.value,names=Array.from(new Set(rows.map(function(r){return r.name;}))).sort();
+      person.textContent="";
+      [""].concat(names).forEach(function(name){var option=document.createElement("option");option.value=name;option.textContent=name||"All surgeons";person.appendChild(option);});
+      person.value=names.includes(previous)?previous:"";
+      rows=rows.filter(function(r){return !person.value||r.name===person.value;});
+      var summary=surgeonSummary(rows),summaryBody=document.getElementById("surgeon-summary-rows"),detailBody=document.getElementById("surgeon-detail-rows");
+      summaryBody.textContent="";detailBody.textContent="";
+      summary.forEach(function(row){appendReportRow(summaryBody,row);});
+      rows.forEach(function(row){appendReportRow(detailBody,surgeonDetailValues(row));if(row.issues.length){var cell=detailBody.lastElementChild.children[surgeonDetailHeaders.length-1];cell.style.color="#b91c1c";cell.style.fontWeight="bold";}});
+      document.getElementById("surgeon-report-scope").textContent=(period||"Choose a report date")+" · "+rows.length+" cases · "+rows.filter(function(r){return r.issues.length;}).length+" need review";
+      person.onchange=renderSurgeonReport;periodControl.onchange=renderSurgeonReport;
+      var summaryButton=document.getElementById("surgeon-summary-export"),detailButton=document.getElementById("surgeon-detail-export");
+      summaryButton.disabled=!rows.length;detailButton.disabled=!rows.length;
+      summaryButton.onclick=function(){downloadCsv([["Period"].concat(surgeonSummaryHeaders)].concat(summary.map(function(row){return [period].concat(row);})),"surgeon-or-summary-"+period+".csv");};
+      detailButton.onclick=function(){downloadCsv([surgeonDetailHeaders.slice()].concat(rows.map(surgeonDetailValues)),"surgeon-or-cases-"+period+".csv");};
     }
     function selectedInterval(id) {
       var mode=document.getElementById(id+"-period").value||"daily";
@@ -1749,7 +1824,7 @@
     }
 
     function renderProductivityReports() {
-      renderStaffReport();
+      renderSurgeonReport();
       renderExecutiveReports();
       renderDailyStageReports();
       var selectedDay=document.getElementById("report-day").value;
@@ -2017,8 +2092,7 @@
         }
         return "";
       }
-      var headers = ["RN","Room","MRN","Patient Name","Phase","PT Type","Out of Room Time","Start Time","DC Met Time","Pacu End Time","Chart Verify","Pt. Designation","Appt Status / Admitted to Pool","TX Rec Time","TX Arrival time","Transporter"];
-      headers.push(...billingAreas.headers,"Overall review","Review details");
+      var headers = ["RN","Room","MRN","Patient Name","Phase","PT Type","OR / Run","Pt. Designation","Appt Status / Admitted to Pool"].concat(billingWorkflowFields.map(function(field){return field[1];}),["TX Rec Time","TX Arrival time","Transporter"],billingAreas.headers.slice(0,billingAreas.names.length),["Overall review","Review details"]);
       var rows = [headers];
       billingCharts.forEach(function(chart) {
         var patient = chart.patient || {};
@@ -2027,7 +2101,7 @@
         var startEvent = pacuInEvent || phaseIIEvent;
         var procedure = (chart.events || []).filter(function(event){return event.type==="Procedure";})[0];
         var rnEvent = pacuInEvent || eventFor(chart,["PACU End","PACU Ready for Anesthesiologist"]);
-        var phase = phaseIIEvent && !pacuInEvent ? "Phase II" : pacuInEvent ? "PACU" : phaseIIEvent ? "PACU / Phase II" : "";
+        var phase = pacuInEvent&&phaseIIEvent?"PACU / Phase II":pacuInEvent?"PACU":phaseIIEvent?"Phase II":"";
         var designation = encounterValue(chart,function(encounter){return encounter.type && textForCodeableConcept(encounter.type[0]);});
         var appointmentStatus = encounterValue(chart,function(encounter){return encounter.status || "";});
         var txRecEvent = (chart.events || []).filter(function(event){return /transport.*(received|request)|tx rec/i.test(event.label || "");}).filter(function(event){return !Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0];
@@ -2040,17 +2114,14 @@
           formatName(patient),
           phase,
           procedure ? procedure.label : "",
-          timeFor(chart,["Patient OUT of Room"]),
-          startEvent ? formatDate(startEvent.rawTime) : "",
-          timeFor(chart,["D/C Criteria Met-PACU/Higher Level of Care","D/C Criteria Met-Ph II"]),
-          timeFor(chart,["PACU End","Out of Phase II"]),
-          timeFor(chart,["PACU Chart Complete"]),
+          stageRoom(chart,/operating room|^OR\b/i),
           designation,
           appointmentStatus,
+          ...billingWorkflowTimes(chart,function(event){return event?formatDate(event.rawTime):"";}),
           txRecEvent ? formatDate(txRecEvent.rawTime) : "",
           txArrivalEvent ? formatDate(txArrivalEvent.rawTime) : "",
           transporterEvent ? transporterEvent.performer || "" : "",
-          ...areaChecks(chart).values,...executiveBillingRow(chart).review
+          ...areaChecks(chart).statuses,...executiveBillingRow(chart).review
         ]);
       });
       function escapeHtml(value) { return String(value == null ? "" : value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
