@@ -140,10 +140,10 @@
 <div id="report-view-2" hidden>
 <section class="card"><div class="toolbar"><h2>Surgeon OR time allocation</h2><button id="surgeon-summary-export" type="button" disabled>Export summary CSV</button></div>
 <div class="report-controls"><label>Surgeon <select id="surgeon-report-person"><option value="">All surgeons</option></select></label><label>Period <select id="surgeon-report-period"><option value="daily">Daily</option><option value="monthly">Monthly</option></select></label></div>
-<p class="muted" id="surgeon-report-scope"></p>
-<div class="table-wrap"><table><thead><tr><th>Surgeon</th><th>Cases</th><th>Timed OR cases</th><th>Allocated OR case time (min)</th><th>Average OR case time (min)</th><th>Timed physician cases</th><th>Physician time (min)</th><th>Cases to review</th></tr></thead><tbody id="surgeon-summary-rows"></tbody></table></div>
-<p class="muted">Allocated OR case time is patient in-room to out-of-room time, summed by assigned surgeon. Physician time uses recorded Physician Start and End. These are documented case intervals, not scheduled block time or verified staff presence.</p></section>
-<section class="card"><div class="toolbar"><h2>Surgeon case detail</h2><button id="surgeon-detail-export" type="button" disabled>Export case CSV</button></div><div class="table-wrap"><table style="min-width:1200px"><thead><tr><th>Operation date</th><th>Surgeon</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th><th>In Room</th><th>Patient Out of Room</th><th>OR case time (min)</th><th>Physician Start</th><th>Physician End</th><th>Physician time (min)</th><th>Review</th></tr></thead><tbody id="surgeon-detail-rows"></tbody></table></div></section>
+<p class="muted" id="surgeon-report-scope"></p><p class="muted" id="surgeon-expected-source"></p>
+<div class="table-wrap"><table><thead><tr><th>Surgeon</th><th>Cases</th><th>Comparable cases</th><th>Expected OR time (min)</th><th>Actual OR time (min)</th><th>Variance (min)</th><th>Over expected</th><th>Timed OR cases</th><th>Total recorded OR time (min)</th><th>Average OR time (min)</th><th>Timed physician cases</th><th>Physician time (min)</th><th>Cases to review</th></tr></thead><tbody id="surgeon-summary-rows"></tbody></table></div>
+<p class="muted">Expected vs actual compares cases with both planned duration and valid patient in/out times. Positive variance is over the planned duration. Total recorded OR time includes all timed cases; physician time is tracked separately.</p></section>
+<section class="card"><div class="toolbar"><h2>Surgeon case detail</h2><button id="surgeon-detail-export" type="button" disabled>Export case CSV</button></div><div class="table-wrap"><table style="min-width:1200px"><thead><tr><th>Operation date</th><th>Surgeon</th><th>Patient</th><th>MRN</th><th>OR</th><th>Procedure</th><th>Expected OR time (min)</th><th>In Room</th><th>Patient Out of Room</th><th>Actual OR time (min)</th><th>Variance (min)</th><th>OR time status</th><th>Physician Start</th><th>Physician End</th><th>Physician time (min)</th><th>Review</th></tr></thead><tbody id="surgeon-detail-rows"></tbody></table></div></section>
 </div>
 <div id="report-view-3" hidden>
 <section class="card"><div class="toolbar"><h2>Daily Pre-Procedure Report</h2><button type="button" id="export-pre-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>OR</th><th>Pre Op Room</th><th>RN</th><th>Patient Name</th><th>MRN</th><th>Surgeon/Anesthesiologist</th><th>In Facility</th><th>Send for Patient</th><th>In Pre-Procedure</th><th>Preop Nurse Complete</th><th>Pre-Procedure Complete</th><th>OR Ready</th></tr></thead><tbody id="daily-pre-rows"></tbody></table></div></section>
@@ -221,7 +221,7 @@
     <p id="error" class="error" hidden role="alert"></p>
   </main>
   <script src="./billing-areas.js"></script>
-  <script src="./sandbox-training.js?v=373"></script>
+  <script src="./sandbox-training.js?v=374"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var isAuthorizationResponse = params.has("code") || params.has("error") || params.has("state");
@@ -1276,7 +1276,7 @@
       if (syntheticWorkspace && trainingCases) {
         return Promise.resolve(Object.keys(trainingCases).map(function(key) {
           var demoCase=trainingCases[key];
-          return {patient:demoCase.patient,events:syntheticCaseEvents(demoCase),encounters:demoCase.encounters||[]};
+          return {patient:demoCase.patient,events:syntheticCaseEvents(demoCase),encounters:demoCase.encounters||[],expectedORMinutes:demoCase.expectedORMinutes};
         }));
       }
       if (!clientContext || !window.SMART_CONFIG.canReadCensus(clientContext)) return Promise.resolve(activePatientSnapshot?[activePatientSnapshot]:[]);
@@ -1657,8 +1657,8 @@
     }
     setInterval(function(){var panel=document.getElementById("reports-panel"),app=document.getElementById("app"),toggle=document.getElementById("billing-auto-refresh");if(panel&&!panel.hidden&&app&&!app.hidden&&toggle&&toggle.checked)loadDailyReport();},300000);
 
-    var surgeonSummaryHeaders=["Surgeon","Cases","Timed OR cases","Allocated OR case time (min)","Average OR case time (min)","Timed physician cases","Physician time (min)","Cases to review"];
-    var surgeonDetailHeaders=["Operation date","Surgeon","Patient","MRN","OR","Procedure","In Room","Patient Out of Room","OR case time (min)","Physician Start","Physician End","Physician time (min)","Review"];
+    var surgeonSummaryHeaders=["Surgeon","Cases","Comparable cases","Expected OR time (min)","Actual OR time (min)","Variance (min)","Over expected","Timed OR cases","Total recorded OR time (min)","Average OR time (min)","Timed physician cases","Physician time (min)","Cases to review"];
+    var surgeonDetailHeaders=["Operation date","Surgeon","Patient","MRN","OR","Procedure","Expected OR time (min)","In Room","Patient Out of Room","Actual OR time (min)","Variance (min)","OR time status","Physician Start","Physician End","Physician time (min)","Review"];
     function surgeonTimeInterval(chart,startLabel,endLabel,issues,name) {
       function distinct(label){
         return Array.from(new Set((chart.events||[]).filter(function(e){
@@ -1685,8 +1685,14 @@
         if(or.minutes!==null&&physician.minutes!==null&&(physician.start<or.start||physician.end>or.end)){
           issues.push("Physician interval outside OR case");physician.minutes=null;
         }
+        // Only use a separately supplied expected duration, never infer a plan from actual timestamps.
+        var expected=Number.isFinite(c.expectedORMinutes)&&c.expectedORMinutes>0?Math.round(c.expectedORMinutes):null;
+        var actual=or.minutes===null?null:Math.round(or.minutes);
+        var variance=expected!==null&&actual!==null?actual-expected:null;
+        var comparison=variance===null?"Not comparable":variance>0?"Over expected":variance<0?"Under expected":"On target";
+        if(expected===null)issues.push("Expected OR time not documented");
         var proc=(c.events||[]).find(function(e){return e.type==="Procedure";});
-        return {date:chartOperationDate(c),name:attributed?name:"Unattributed / multiple",attributed:attributed,room:stageRoom(c,/operating room|^OR\b/i),patient:formatName(c.patient),mrn:getMRN(c.patient),procedure:proc?proc.label:"Not recorded",or:or,physician:physician,issues:issues};
+        return {date:chartOperationDate(c),name:attributed?name:"Unattributed / multiple",attributed:attributed,room:stageRoom(c,/operating room|^OR\b/i),patient:formatName(c.patient),mrn:getMRN(c.patient),procedure:proc?proc.label:"Not recorded",or:or,physician:physician,expected:expected,actual:actual,variance:variance,comparison:comparison,issues:issues};
       });
       // Keep concurrent cases visible; totals represent summed case intervals, not unique staff time.
       var bySurgeon=new Map();
@@ -1706,16 +1712,20 @@
     function surgeonSummary(rows){
       var groups=new Map();
       rows.forEach(function(row){
-        var g=groups.get(row.name)||{cases:0,orTimed:0,orMinutes:0,physicianTimed:0,physicianMinutes:0,review:0};
-        g.cases++;if(row.or.minutes!==null){g.orTimed++;g.orMinutes+=row.or.minutes;}if(row.physician.minutes!==null){g.physicianTimed++;g.physicianMinutes+=row.physician.minutes;}if(row.issues.length)g.review++;
+        var g=groups.get(row.name)||{cases:0,comparable:0,expected:0,actual:0,over:0,orTimed:0,orMinutes:0,physicianTimed:0,physicianMinutes:0,review:0};
+        g.cases++;
+        if(row.variance!==null){g.comparable++;g.expected+=row.expected;g.actual+=row.actual;if(row.variance>0)g.over++;}
+        if(row.actual!==null){g.orTimed++;g.orMinutes+=row.actual;}
+        if(row.physician.minutes!==null){g.physicianTimed++;g.physicianMinutes+=row.physician.minutes;}
+        if(row.issues.length)g.review++;
         groups.set(row.name,g);
       });
-      return Array.from(groups,function(entry){var name=entry[0],g=entry[1];return [name,g.cases,g.orTimed,g.orTimed?Math.round(g.orMinutes):"—",g.orTimed?Math.round(g.orMinutes/g.orTimed):"—",g.physicianTimed,g.physicianTimed?Math.round(g.physicianMinutes):"—",g.review];});
+      return Array.from(groups,function(entry){var name=entry[0],g=entry[1];return [name,g.cases,g.comparable,g.comparable?g.expected:"—",g.comparable?g.actual:"—",g.comparable?g.actual-g.expected:"—",g.over,g.orTimed,g.orTimed?g.orMinutes:"—",g.orTimed?Math.round(g.orMinutes/g.orTimed):"—",g.physicianTimed,g.physicianTimed?Math.round(g.physicianMinutes):"—",g.review];});
     }
     function surgeonDetailValues(row){
       function time(t){return t===null?"Not Documented":stageTime({time:t});}
       function duration(t){return t===null?"—":Math.round(t);}
-      return [row.date,row.name,row.patient,row.mrn,row.room,row.procedure,time(row.or.start),time(row.or.end),duration(row.or.minutes),time(row.physician.start),time(row.physician.end),duration(row.physician.minutes),row.issues.join("; ")||"Complete"];
+      return [row.date,row.name,row.patient,row.mrn,row.room,row.procedure,duration(row.expected),time(row.or.start),time(row.or.end),duration(row.actual),duration(row.variance),row.comparison,time(row.physician.start),time(row.physician.end),duration(row.physician.minutes),row.issues.join("; ")||"Complete"];
     }
     function renderSurgeonReport(){
       var periodControl=document.getElementById("surgeon-report-period"),person=document.getElementById("surgeon-report-person"),monthly=periodControl.value==="monthly",period=document.getElementById(monthly?"report-date":"report-day").value;
@@ -1726,9 +1736,22 @@
       rows=rows.filter(function(r){return !person.value||r.name===person.value;});
       var summary=surgeonSummary(rows),summaryBody=document.getElementById("surgeon-summary-rows"),detailBody=document.getElementById("surgeon-detail-rows");
       summaryBody.textContent="";detailBody.textContent="";
-      summary.forEach(function(row){appendReportRow(summaryBody,row);});
-      rows.forEach(function(row){appendReportRow(detailBody,surgeonDetailValues(row));if(row.issues.length){var cell=detailBody.lastElementChild.children[surgeonDetailHeaders.length-1];cell.style.color="#b91c1c";cell.style.fontWeight="bold";}});
-      document.getElementById("surgeon-report-scope").textContent=(period||"Choose a report date")+" · "+rows.length+" cases · "+rows.filter(function(r){return r.issues.length;}).length+" need review";
+      function markVariance(cells,index,statusIndex,value){
+        if(typeof value!=="number")return;
+        var color=value>0?"#b45309":value<0?"#0f766e":"#526675";
+        cells[index].style.color=color;cells[index].style.fontWeight="bold";
+        if(value>0)cells[index].textContent="+"+value;
+        if(statusIndex!==null){cells[statusIndex].style.color=color;cells[statusIndex].style.fontWeight="bold";}
+      }
+      summary.forEach(function(row){appendReportRow(summaryBody,row);var index=surgeonSummaryHeaders.indexOf("Variance (min)");markVariance(summaryBody.lastElementChild.children,index,null,row[index]);});
+      rows.forEach(function(row){
+        appendReportRow(detailBody,surgeonDetailValues(row));var cells=detailBody.lastElementChild.children;
+        markVariance(cells,surgeonDetailHeaders.indexOf("Variance (min)"),surgeonDetailHeaders.indexOf("OR time status"),row.variance);
+        if(row.issues.length){var cell=cells[surgeonDetailHeaders.length-1];cell.style.color="#b91c1c";cell.style.fontWeight="bold";}
+      });
+      var compared=rows.filter(function(r){return r.variance!==null;}),over=compared.filter(function(r){return r.variance>0;}).length;
+      document.getElementById("surgeon-report-scope").textContent=(period||"Choose a report date")+" · "+rows.length+" cases · "+compared.length+" comparable · "+over+" over expected · "+rows.filter(function(r){return r.issues.length;}).length+" need documentation review";
+      document.getElementById("surgeon-expected-source").textContent=syntheticWorkspace?"Expected durations are simulated schedule estimates.":"Expected durations are unavailable unless supplied by the scheduling source.";
       person.onchange=renderSurgeonReport;periodControl.onchange=renderSurgeonReport;
       var summaryButton=document.getElementById("surgeon-summary-export"),detailButton=document.getElementById("surgeon-detail-export");
       summaryButton.disabled=!rows.length;detailButton.disabled=!rows.length;
