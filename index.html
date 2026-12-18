@@ -160,9 +160,9 @@
         <div class="dashboard-panel">
           <div class="census-brand"><button type="button" id="census-home" aria-label="PeriopPulse home" title="Return to homepage" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left"><strong>Periop<span>Pulse</span></strong></button><span>Perioperative Services</span><span id="dashboard-source" class="source-tag"></span></div>
           <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label for="dashboard-date">Operation date <input id="dashboard-date" type="date"></label><button type="button" id="all-dates">All dates</button><a id="dashboard-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open simulation ↗</a><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
-          <details><summary>Data storage</summary><p>Charts and edits stay in page memory. SMART sign-in data and tokens use browser session storage. Sandbox assignments stay in local storage until cleared. Downloaded reports remain on your device. End session leaves assignments and downloads in place. No changes are written to FHIR.</p></details>
+          <details><summary>Data storage</summary><p>Charts and edits stay in page memory. SMART sign-in data and tokens use browser session storage. Sandbox staff assignments are generated automatically. Downloaded reports remain on your device. End session leaves downloaded reports in place. No changes are written to FHIR.</p></details>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
-          <details id="provider-assignment-panel" class="card" hidden style="margin:12px 0"><summary>Care team assignments</summary><p class="muted">Assignments apply to simulated cases in this browser.</p><div class="toolbar"><label for="assignment-provider"><span id="assignment-label">Assign surgeon</span><select id="assignment-provider"></select></label><label for="assignment-rn">Assign nurse <select id="assignment-rn"><option value="marina">Nurse Marina · PACU RN</option><option value="shelly">Nurse Shelly · Circulating RN</option><option value="coral">Nurse Coral · PACU RN</option><option value="finn">Nurse Finn · Recovery RN</option><option value="dory">Nurse Dory · Float RN</option><option value="tiana">Nurse Tiana · Charge RN</option></select></label><label for="assignment-patients">Patients to assign <select id="assignment-patients" multiple size="5" style="min-width:260px"></select></label><button id="save-assignments" type="button">Save doctor assignments</button><button id="save-nurse-assignments" type="button">Save nurse assignments</button></div><p id="assignment-status" class="muted" aria-live="polite"></p></details>
+          
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
           <div class="census-controls" id="census-controls"><label class="census-search-label" for="census-search">Find patient <input id="census-search" type="search" placeholder="Search patient or ID" oninput="renderDashboard()"></label><label for="census-status-filter">Show <select id="census-status-filter" onchange="renderDashboard()"><option value="all">All patients</option><option value="attention">Needs attention</option><option value="missing">Missing times</option><option value="out-of-order">Out of order</option><option value="compliant">Compliant</option></select></label><label id="review-wrap">Review <select id="review" onchange="changeReview(this.value)"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesia</option></select></label><div id="care-report-controls" class="report-controls" hidden>
             <label>Operation month <input id="care-month" type="month"></label>
@@ -328,8 +328,6 @@
     document.getElementById("back-to-census").addEventListener("click", returnToDashboard);
     document.getElementById("refresh-dashboard").addEventListener("click", function(){ loadDashboardData(true); });
     document.getElementById("export-billing").addEventListener("click", exportBillingSpreadsheet);
-    document.getElementById("save-assignments").addEventListener("click", saveDemoAssignments);
-    document.getElementById("save-nurse-assignments").addEventListener("click", saveDemoNurseAssignments);
     document.getElementById("provider-view").addEventListener("click", function(){ setDashboardMode("provider"); });
     document.getElementById("unit-view").addEventListener("click", function(){ setDashboardMode("unit"); });
     document.getElementById("charge-view").addEventListener("click", function(){ setDashboardMode("charge"); });
@@ -591,7 +589,7 @@
         var patients=results[0], doctors=results[1];
         demoProviderIds=doctors.map(function(doctor){return doctor.id;});
         doctors.forEach(function(doctor){demoProviderNames[doctor.id]=doctor.display;});
-        ["demo-provider","assignment-provider"].forEach(function(id){
+        ["demo-provider"].forEach(function(id){
           var picker=document.getElementById(id);
           picker.textContent="";
           doctors.forEach(function(doctor){
@@ -2075,13 +2073,7 @@
     }
 
     function readDemoAssignments(role) {
-      role=role||activeDemoRole;
-      var defaults = defaultDemoAssignments(role);
-      try {
-        var stored = JSON.parse(localStorage.getItem(doctorStorageKey(role)) || "{}");
-        if (stored && typeof stored === "object") Object.keys(stored).forEach(function(id){ if (defaults[id] && demoProviderNames[stored[id]]) defaults[id]=stored[id]; });
-      } catch (error) {}
-      return defaults;
+      return defaultDemoAssignments(role||activeDemoRole);
     }
 
     function syncDoctorAssignments() {
@@ -2097,6 +2089,7 @@
         }
         sync(sample.procedure);
         sample.observations.forEach(sync);
+        (sample.encounters||[]).forEach(function(encounter){(encounter.participant||[]).forEach(function(p){var type=(p.type||[]).map(function(t){return t.text||"";}).join(" ").toLowerCase();var doctorId=type.includes("surgeon")?surgeons[id]:type.includes("anesthesiologist")?anesthesia[id]:null;if(doctorId)p.individual={reference:"Practitioner/"+doctorId,display:demoProviderNames[doctorId]};});});
         var events=syntheticEditsByPatient[id] || (activePatientSnapshot?.patient.id===id ? activePatientSnapshot.events : []);
         events.forEach(function(event){
           if(event.resource?.trainingRole) {
@@ -2112,47 +2105,7 @@
       Object.keys(trainingCases || {}).forEach(function(key,index) {
         defaults[trainingCases[key].patient.id] = nurseIds[index % nurseIds.length];
       });
-      try {
-        var stored = JSON.parse(localStorage.getItem(demoNurseAssignmentStorageKey) || "{}");
-        if (stored && typeof stored === "object") Object.keys(stored).forEach(function(id){ if (defaults[id] && demoNurseNames[stored[id]]) defaults[id]=stored[id]; });
-      } catch (error) {}
       return defaults;
-    }
-
-    function populateAssignmentPatients() {
-      var select = document.getElementById("assignment-patients");
-      if (!select) return;
-      select.textContent = "";
-      dashboardCharts.forEach(function(chart) {
-        var option = document.createElement("option");
-        option.value = chart.id;
-        option.textContent = chart.name + " · " + (chart.operationDate || "Date not recorded");
-        select.appendChild(option);
-      });
-    }
-
-    function selectedAssignmentPatientIds() {
-      return Array.from(document.getElementById("assignment-patients").selectedOptions).map(function(option){return option.value;});
-    }
-
-    function saveDemoAssignments() {
-      if (!syntheticWorkspace) return;
-      var chosen=selectedAssignmentPatientIds();
-      if (!chosen.length) { document.getElementById("assignment-status").textContent="Select at least one patient to assign."; return; }
-      var assignments=readDemoAssignments(), providerId=document.getElementById("assignment-provider").value;
-      chosen.forEach(function(id){assignments[id]=providerId;});
-      try { localStorage.setItem(doctorStorageKey(),JSON.stringify(assignments)); syncDoctorAssignments(); document.getElementById("assignment-status").textContent=chosen.length+" patient(s) assigned to "+demoProviderNames[providerId]+"."; loadDashboardData(false); }
-      catch(error){document.getElementById("assignment-status").textContent="Could not save assignments in this browser.";}
-    }
-
-    function saveDemoNurseAssignments() {
-      if (!syntheticWorkspace) return;
-      var chosen=selectedAssignmentPatientIds();
-      if (!chosen.length) { document.getElementById("assignment-status").textContent="Select at least one patient to assign."; return; }
-      var assignments=readDemoNurseAssignments(), nurseId=document.getElementById("assignment-rn").value;
-      chosen.forEach(function(id){assignments[id]=nurseId;});
-      try { localStorage.setItem(demoNurseAssignmentStorageKey,JSON.stringify(assignments)); document.getElementById("assignment-status").textContent=chosen.length+" patient(s) assigned to "+demoNurseNames[nurseId]+"."; renderDashboard(); }
-      catch(error){document.getElementById("assignment-status").textContent="Could not save RN assignments in this browser.";}
     }
 
     function providerReferenceSet(provider) {
@@ -2235,11 +2188,7 @@
       document.getElementById("charge-view").hidden = syntheticWorkspace && !(activeDemoRole === "rn" && activeNurseDemoId === "tiana") && dashboardMode !== "charge";
       document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "charge";
       document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "charge";
-      var assignmentPanel = document.getElementById("provider-assignment-panel");
       document.getElementById("assigned-provider-heading").textContent=syntheticWorkspace ? (activeDemoRole==="anesthesia"?"Anesthesia":"Surgeon") : "Assigned clinician";
-      document.getElementById("assignment-label").textContent=activeDemoRole==="anesthesia"?"Assign anesthesia":"Assign surgeon";
-      assignmentPanel.hidden = !syntheticWorkspace || dashboardMode !== "provider";
-      if (!assignmentPanel.hidden) populateAssignmentPatients();
       var complete = charts.filter(function(c){return c.complete;}).length;
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
       var missingTime = charts.filter(function(c){return c.missing>0;}).length;
@@ -2275,7 +2224,7 @@
         var emptyRow=document.createElement("tr");
         var emptyCell=document.createElement("td");
         emptyCell.colSpan=dashboardMode === "provider" ? 6 : 9;
-        emptyCell.textContent=selectedDate || censusQuery || censusFilter!=="all" ? "No patients match the selected filters." : syntheticWorkspace ? "No patients are assigned to this doctor. Open Care team assignments to update the roster." : "No patient charts with a matching provider assignment were returned by this EHR session. Confirm Encounter participants, care-team references, Procedure performers, and your EHR access.";
+        emptyCell.textContent=selectedDate || censusQuery || censusFilter!=="all" ? "No patients match the selected filters." : syntheticWorkspace ? "No automatically assigned patients match this staff member. Try another date or All unit patients." : "No patient charts with a matching provider assignment were returned by this EHR session. Confirm Encounter participants, care-team references, Procedure performers, and your EHR access.";
         emptyRow.appendChild(emptyCell);
         rows.appendChild(emptyRow);
       }
