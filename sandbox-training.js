@@ -47,7 +47,7 @@ async function sandboxDoctors() {
     if(names.has(display))continue;
     names.add(display);
     doctors.set(p.id,{id:p.id,display});
-    if(doctors.size===10)break;
+    if(doctors.size===20)break;
   }
   if(doctors.size<2)throw Error("The SMART sandbox did not return enough doctors. Please retry.");
   return Array.from(doctors.values());
@@ -61,8 +61,9 @@ function buildTrainingCases(patients) {
   const roster=patients.slice(0,372);
   roster.forEach(function(patient,index){
       const id=patient.id, key="sandbox-"+id;
-      const provider=demoProviderNames[demoProviderIds[index%demoProviderIds.length]];
-      const anesthesia=demoProviderNames[demoProviderIds[(index+1)%demoProviderIds.length]];
+      const surgeonIds=demoDoctorIds("provider"), anesthesiaIds=demoDoctorIds("anesthesia");
+      const provider=demoProviderNames[surgeonIds[index%surgeonIds.length]];
+      const anesthesia=demoProviderNames[anesthesiaIds[index%anesthesiaIds.length]];
       const nurse=demoNurseNames[nurseIds[index%nurseIds.length]];
       const day=new Date(2026,11,Math.floor(index/12)+1,12);
       const date=localDateValue(day);
