@@ -381,3 +381,28 @@ button:focus-visible,summary:focus-visible{outline:3px solid #368ad9;outline-off
 
 #reports-panel .turn-late td:last-child{color:#984107;background:#fff3d9;font-weight:700}
 #reports-panel input[type=number]{width:100px}
+
+/* Hourly reports: readable grouped bars, aligned to the exact local-hour table. */
+.operations-grid.pacu-flow-grid { grid-template-columns:minmax(0,1fr);gap:0; }
+.hourly-graph { margin:14px 0 18px; min-width:0; padding:14px 12px 10px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.hourly-graph-legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin:0 0 14px; font-size:12px; color:#304860; }
+.hourly-graph-legend span { display:inline-flex; align-items:center; gap:6px; }
+.hourly-graph-legend i { width:10px;height:10px;border-radius:2px;flex:none; }
+.hourly-graph-scroll { max-width:100%; overflow-x:auto; padding:5px 3px 28px; }
+.hourly-graph-scroll:focus-visible { outline:2px solid #087F83;outline-offset:2px; }
+.hourly-graph-layout { display:grid; grid-template-columns:40px minmax(0,1fr); height:200px; min-width:730px; }
+.hourly-graph-wide .hourly-graph-layout { min-width:1040px; }
+.hourly-graph-y { position:relative; margin-right:7px; }
+.hourly-graph-y span { position:absolute; right:0; transform:translateY(50%); color:#52687c; font-size:11px; line-height:1; font-variant-numeric:tabular-nums; }
+.hourly-graph-plot { position:relative; border-left:1px solid #b8c9d7; border-bottom:1px solid #b8c9d7; min-width:0; }
+.hourly-graph-gridline { position:absolute; width:100%; border-top:1px solid #e5ebf0; pointer-events:none; }
+.hourly-graph-gridline:first-child { border-top-color:#b8c9d7; }
+.hourly-graph-groups { position:relative; display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:100%; }
+.hourly-graph-hour { position:relative; min-width:0; padding:0 3px; }
+.hourly-graph-hour:hover { background:#edf5f8; }
+.hourly-graph-bars { height:100%; display:flex; align-items:flex-end; justify-content:center; gap:2px; }
+.hourly-graph-bar { flex:1;max-width:12px; min-width:0; border-radius:3px 3px 0 0; }
+.hourly-graph-hour-label { position:absolute; bottom:-19px; left:50%; transform:translateX(-50%); font-size:11px; color:#52687c; font-variant-numeric:tabular-nums; }
+.hourly-graph-units { text-align:center;font-size:11px;color:#52687c;margin-top:2px; }
+.hourly-graph-empty { margin:0 0 6px;font-size:12px; }
+@media(max-width:600px){.hourly-graph{padding:10px 8px}.hourly-graph-layout{height:170px}.hourly-graph-legend{gap:6px 12px}}
