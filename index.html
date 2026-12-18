@@ -93,7 +93,7 @@
             </table></div>
           </details>
         </section>
-        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">OR Efficiency</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU &amp; nursing</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
+        <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-6" aria-controls="report-view-6" aria-pressed="false" onclick="selectReport(6)">Pre-Op</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">OR Efficiency</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily reports</button><button type="button" id="report-link-4" aria-controls="report-view-4" aria-pressed="false" onclick="selectReport(4)">Billing</button></nav>
 <div id="report-view-0"><section class="card" id="executive-report"><div class="toolbar"><div><h2>Daily overview</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><div class="report-insights">
   <div><h3>PACU flow by hour</h3><p class="flow-key"><span>Arrivals</span><span>Departures</span></p>
     <div id="flow-plot" aria-label="Hourly PACU counts"></div>
@@ -101,6 +101,22 @@
   </div>
   <div><h3>Documentation completion</h3><div id="exec-bars"></div></div>
 </div></section>
+</div>
+<div id="report-view-6" hidden>
+<section class="card" aria-labelledby="preop-flow-title">
+  <div class="toolbar"><h2 id="preop-flow-title">Pre-Op patient flow</h2><div class="report-controls">
+    <label>Period <select id="preop-period" onchange="renderPreopReport()"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
+    <label id="preop-year-label" hidden>Year <input id="preop-year" type="number" min="1900" max="9999" onchange="renderPreopReport()"></label>
+    <button id="export-preop-flow" type="button" disabled>Export hourly CSV</button>
+  </div></div>
+  <p class="muted" id="preop-flow-scope"></p>
+  <div id="preop-flow-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>
+  <h3>Patient flow by hour</h3><div class="table-wrap"><table><thead><tr><th>Hour</th><th>Facility arrivals</th><th>Pre-op arrivals</th><th>Nurse prep complete</th><th>Pre-procedure complete</th><th>OR arrivals</th></tr></thead><tbody id="preop-hourly-rows"></tbody></table></div>
+  <p class="muted">Events count in their own local hour, including overnight. OR arrival is the recorded in-room time, not a pre-op departure timestamp.</p>
+</section>
+<section class="card"><div class="toolbar"><div><h2>Pre-Op case details</h2><p id="preop-detail-scope" class="muted"></p></div><button id="export-preop-detail" type="button" disabled>Export patient CSV</button></div>
+<div class="table-wrap"><table style="min-width:1400px"><thead><tr><th>Operation date</th><th>Patient</th><th>MRN</th><th>Pre-op room</th><th>OR</th><th>In Facility</th><th>Send for Patient</th><th>In Pre-Procedure</th><th>Nurse Prep Complete</th><th>Pre-Procedure Complete</th><th>OR Ready</th><th>In OR</th><th>Preparation (min)</th><th>Ready to OR (min)</th><th>Pre-op to OR (min)</th><th>Review</th></tr></thead><tbody id="preop-detail-rows"></tbody></table></div>
+<p class="muted">Preparation runs from pre-op arrival to pre-procedure complete; ready-to-OR runs from pre-procedure complete to OR arrival. Missing or reversed timestamps are not used for durations.</p></section>
 </div>
 <div id="report-view-1" hidden><div class="operations-grid">
         <section class="card" aria-labelledby="hourly-report-title">
@@ -1603,7 +1619,7 @@
     }
     function selectReport(index) {
       document.getElementById("pull-monthly-pacu").hidden=index===5 || activeDemoRole!=="rn";
-      for (var i=0;i<6;i++) {
+      for (var i=0;i<7;i++) {
         document.getElementById("report-view-"+i).hidden=i!==index;
         document.getElementById("report-link-"+i).setAttribute("aria-pressed",String(i===index));
       }
@@ -1771,6 +1787,71 @@
       return {mode:mode,key:mode==="yearly"&&!/^\d{4}$/.test(key)?"":key};
     }
 
+    var preopMilestones=["In Facility","Send for Patient","In Pre-Procedure","Nurse Prep Complete","Pre-Procedure Complete","OR Ready","In Room/Procedure Room"];
+    var preopFlowKeys=["In Facility","In Pre-Procedure","Nurse Prep Complete","Pre-Procedure Complete","In Room/Procedure Room"];
+    var preopHourlyHeaders=["Hour","Facility arrivals","Pre-op arrivals","Nurse prep complete","Pre-procedure complete","OR arrivals"];
+    var preopCaseHeaders=["Operation date","Patient","MRN","Pre-op room","OR","In Facility","Send for Patient","In Pre-Procedure","Nurse Prep Complete","Pre-Procedure Complete","OR Ready","In OR","Preparation (min)","Ready to OR (min)","Pre-op to OR (min)","Review"];
+    function preopReportData(key) {
+      var hours=Array.from({length:24},function(){return preopFlowKeys.map(function(){return 0;});}),totals=preopFlowKeys.map(function(){return 0;}),cases=[];
+      if(!key)return {hours:hours,totals:totals,cases:cases};
+      reportSourceCharts.forEach(function(chart){
+        var events={},issues=[],day=chartOperationDate(chart);
+        preopMilestones.forEach(function(label){
+          var matches=Array.from(new Set((chart.events||[]).filter(function(e){
+            return (milestoneLabelForEvent(e.label).toLowerCase()===label.toLowerCase()||String(e.label||"").toLowerCase()===label.toLowerCase())&&Number.isFinite(e.time)&&!e.incompleteInterval;
+          }).map(function(e){return e.time;})));
+          events[label]=matches.length===1?matches[0]:null;
+          if(matches.length>1)issues.push(label+": multiple times");
+          else if(!matches.length&&preopFlowKeys.includes(label))issues.push(label+" missing");
+        });
+        var inPeriod=Object.values(events).some(function(t){return t!==null&&localDateValue(new Date(t)).startsWith(key);});
+        if(!inPeriod&&!(day||"").startsWith(key))return;
+        preopFlowKeys.forEach(function(label,i){
+          var t=events[label];if(t===null)return;
+          var date=new Date(t);if(!localDateValue(date).startsWith(key))return;
+          hours[date.getHours()][i]++;totals[i]++;
+        });
+        var prior=null;
+        preopFlowKeys.forEach(function(label){
+          var t=events[label];if(t===null)return;
+          if(prior!==null&&t<prior)issues.push(label+" out of order");
+          prior=t;
+        });
+        function duration(start,end){
+          var x=events[start],y=events[end];
+          return x!==null&&y!==null&&y>=x?Math.round((y-x)/60000):null;
+        }
+        cases.push({day:day||"Not recorded",patient:formatName(chart.patient),mrn:getMRN(chart.patient),preRoom:stageRoom(chart,/pre.?op|pre.?procedure/i),or:stageRoom(chart,/operating room|^OR\b/i),events:events,
+          prep:duration("In Pre-Procedure","Pre-Procedure Complete"),readyToOr:duration("Pre-Procedure Complete","In Room/Procedure Room"),total:duration("In Pre-Procedure","In Room/Procedure Room"),issues:issues});
+      });
+      cases.sort(function(x,y){return x.day.localeCompare(y.day)||(x.events["In Pre-Procedure"]??Infinity)-(y.events["In Pre-Procedure"]??Infinity)||x.patient.localeCompare(y.patient);});
+      return {hours:hours,totals:totals,cases:cases};
+    }
+    function preopCaseValues(row) {
+      function time(t){
+        if(t===null)return "Not Documented";
+        var d=new Date(t),clock=stageTime({time:t});
+        return localDateValue(d)===row.day?clock:localDateValue(d)+" "+clock;
+      }
+      return [row.day,row.patient,row.mrn,row.preRoom,row.or].concat(preopMilestones.map(function(label){return time(row.events[label]);}),[row.prep??"—",row.readyToOr??"—",row.total??"—",row.issues.join("; ")||"Complete"]);
+    }
+    function renderPreopReport(){
+      var period=selectedInterval("preop"),data=preopReportData(period.key),hourly=document.getElementById("preop-hourly-rows"),detail=document.getElementById("preop-detail-rows"),root=document.getElementById("preop-flow-kpis");
+      hourly.textContent="";detail.textContent="";root.textContent="";
+      var timed=data.cases.filter(function(c){return c.total!==null;}),avg=timed.length?Math.round(timed.reduce(function(n,c){return n+c.total;},0)/timed.length):null;
+      var metrics=[["Facility arrivals",data.totals[0]],["Pre-op arrivals",data.totals[1]],["Pre-procedure complete",data.totals[3]],["OR arrivals",data.totals[4]],["Avg. pre-op to OR",avg===null?"—":avg+" min"]];
+      metrics.forEach(function(m){var card=document.createElement("div"),label=document.createElement("div"),value=document.createElement("h2");card.className="metric";label.className="muted";label.textContent=m[0];value.textContent=m[1];card.append(label,value);root.appendChild(card);});
+      var hourlyCsv=[["Period"].concat(preopHourlyHeaders)];
+      data.hours.forEach(function(row,i){var hour=String(i).padStart(2,"0"),values=[hour+":00–"+hour+":59"].concat(row);appendReportRow(hourly,values);hourlyCsv.push([period.key].concat(values));});
+      data.cases.forEach(function(c){appendReportRow(detail,preopCaseValues(c));if(c.issues.length){var cell=detail.lastElementChild.children[preopCaseHeaders.length-1];cell.style.color="#b91c1c";cell.style.fontWeight="bold";}});
+      document.getElementById("preop-flow-scope").textContent=(period.key||"Choose a date")+" · "+data.cases.length+" accessible cases · "+timed.length+" with measured pre-op to OR time";
+      document.getElementById("preop-detail-scope").textContent=data.cases.length+" cases · "+data.cases.filter(function(c){return c.issues.length;}).length+" need review";
+      var flowBtn=document.getElementById("export-preop-flow"),detailBtn=document.getElementById("export-preop-detail");
+      flowBtn.disabled=!period.key||!data.totals.some(function(n){return n>0;});detailBtn.disabled=!data.cases.length;
+      flowBtn.onclick=function(){downloadCsv(hourlyCsv,"preop-hourly-"+period.key+".csv");};
+      detailBtn.onclick=function(){downloadCsv([preopCaseHeaders.slice()].concat(data.cases.map(preopCaseValues)),"preop-cases-"+period.key+".csv");};
+    }
+
     function flowCounts(key) {
       var hours=Array.from({length:24},function(){return {arrivals:0,departures:0};});
       var arrivals=0,departures=0,patients=0;
@@ -1829,6 +1910,7 @@
       button.disabled=!flow.key||!counts.patients;
       button.onclick=function(){downloadCsv(csv,"pacu-flow-"+flow.mode+"-"+flow.key+".csv");};
 
+      renderPreopReport();
       renderOrEfficiency();
     }
 
