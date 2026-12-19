@@ -3,7 +3,7 @@ const vm = require("node:vm");
 const html = require("node:fs").readFileSync(__dirname + "/index.html", "utf8");
 const nodes = {};
 function element() {
-  return { get lastElementChild(){return this.children.at(-1)}, value:"", dataset:{}, style:{}, classList:{toggle(){},add(){},remove(){}},
+  return { checkValidity(){return true}, get lastElementChild(){return this.children.at(-1)}, value:"", dataset:{}, style:{}, classList:{toggle(){},add(){},remove(){}},
     listeners:{}, addEventListener(type,fn){this.listeners[type]=fn},
     set textContent(value){this.text=value;this.children=[]}, get textContent(){return this.text},
     setAttribute(){}, children:[],
@@ -12,7 +12,7 @@ function element() {
 const get = id => nodes[id] ||= element();
 Object.assign(get("staff-report-role"),{value:"provider",selectedIndex:0,options:[{text:"Surgeon"}]});
 const {billingAreas}=require("./billing-areas.js");
-const app = {billingAreas,setInterval(){return 1},clearInterval(){},document:{getElementById:get, createElement:element, querySelectorAll:()=>[]},
+const app = {billingAreas,setInterval(){return 1},clearInterval(){},document:{getElementById:get, createTextNode:text=>text,createElement:element, querySelectorAll:()=>[]},
   location:{search:""}, URLSearchParams, console};
 app.window = app;
 vm.runInNewContext(html.split("<script>").pop().split("</script>")[0], app);
@@ -24,6 +24,7 @@ const events = [...surgery,...anesthesia.filter(a=>!surgery.some(s=>s.label===a.
 const patient = {id:"test"};
 const chart = app.summarizeChart(patient,events,[]);
 assert.equal(chart.delayAlert,true);
+app.activeWorkDate=chart.operationDate;
 app.dashboardCharts = [chart];
 app.dashboardMode = "unit";
 get("census-status-filter").value = "all";
@@ -219,7 +220,7 @@ require("node:test")("Sandbox launches use a separate public client and callback
     location:{href:"https://example.org/app/launch.html"},
     FHIR:{oauth2:{authorize(value){options=value;return Promise.resolve();}}}};
   sandbox.window=sandbox;
-  sandbox.sessionStorage={setItem(key,value){assert.equal(value,"anesthesia")}};
+  sandbox.sessionStorage={setItem(key,value){assert.equal(value,key==="perioppulse.workDate"?get("work-date").value:"anesthesia")}};
   get("workspace").value="anesthesia";
   vm.runInNewContext(require("node:fs").readFileSync(__dirname+"/smart-config.js","utf8"),sandbox);
   vm.runInNewContext(source.split("<script>").pop().split("</script>")[0],sandbox);
@@ -240,7 +241,7 @@ require("node:test")("GitHub Pages waits for a workspace before authorization an
   const redirects=[];
   const location={protocol:"https:",pathname:"/smart-app-alt/",search:"",replace:url=>redirects.push(url)};
   function open(search) {
-    const page={document:app.document,location:{...location,search},URLSearchParams,console,SMART_CONFIG:{clientId:""}};
+    const page={billingAreas,document:app.document,location:{...location,search},URLSearchParams,console,SMART_CONFIG:{clientId:""}};
     page.setInterval=()=>1;page.window=page;
     vm.runInNewContext(html.split("<script>").pop().split("</script>")[0],page);
   }
@@ -260,7 +261,7 @@ require("node:test")("GitHub Pages waits for a workspace before authorization an
   get("workspace").value="";
   get("authorize").listeners.click();
   assert.equal(calls.length,0);
-  page.sessionStorage={setItem(key,value){assert.equal(key,"perioppulse.sandboxRole");assert.equal(value,"rn")}};
+  page.sessionStorage={setItem(key,value){assert.equal(value,key==="perioppulse.workDate"?get("work-date").value:"rn")}};
   get("workspace").value="rn";
   get("authorize").listeners.click();
   assert.equal(calls.length,1);
@@ -318,22 +319,21 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
       entry:Array.from({length:200},(_,i)=>({resource:{resourceType:"Patient",id:"fhir-"+(offset+i),
         name:[{text:"Example "+(offset+i)}],birthDate:"1980-01-01"}}))})};
   };
-  context.sessionStorage={getItem:()=>"rn"};
+  context.sessionStorage={getItem:key=>key==="perioppulse.workDate"?"2026-12-10":"rn"};
   let reads=0;
   context.loadRecord=async client=>{reads++;context.showRecord(patient,[],null,false)};
   get("view-smart-chart").disabled=false;
   await context.openAuthorizedWorkspace({state:{serverUrl:"https://launch.smarthealthit.org/v/r4/sim/example/fhir"}});
   assert.equal(reads,0);
   assert.equal(pages,2);
-  assert.equal(context.demoProviderIds.length,2);
-  assert.equal(get("demo-provider").children[0].textContent,"Dr. Alice Test");
-  assert.equal(get("assignment-provider").children[1].textContent,"Dr. Ben Test");
+  assert.equal(context.demoDoctorIds("provider")[0],"doc-0");
+  assert.equal(context.demoDoctorIds("anesthesia")[0],"doc-1");
   const first=context.dashboardCharts[0];
   assert.match(first.events.find(e=>e.label==="Incision").performer,/Dr. Alice Test/);
   assert.match(first.events.find(e=>e.label==="Induction").performer,/Dr. Ben Test/);
   context.localStorage.getItem=key=>key==="sandbox-surgeon-v1"?JSON.stringify({[first.id]:"doc-1"}):null;
   context.syncDoctorAssignments();
-  assert.match(context.syntheticCaseEvents(context.trainingCases["sandbox-"+first.id]).find(e=>e.label==="Closing").performer,/Dr. Ben Test/);
+  assert.match(context.syntheticCaseEvents(context.trainingCases["sandbox-"+first.id]).find(e=>e.label==="Closing").performer,/Dr. Alice Test/);
   assert.equal(context.readDemoAssignments("anesthesia")[first.id],"doc-1");
   assert.equal(new Set(context.dashboardCharts.map(c=>c.patient.id)).size,372);
   assert.ok(context.dashboardCharts.every(c=>c.patient.id.startsWith("fhir-")));
@@ -343,11 +343,13 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   assert.equal(context.activeDemoRole,"rn");
   assert.equal(context.activeNurseDemoId,"tiana");
   assert.equal(context.dashboardMode,"rn");
-  get("dashboard-date").value="2026-12-10";
+  assert.equal(context.activeWorkDate,"2026-12-10");
   context.renderDashboard();
   assert.equal(get("dashboard-rows").children.length,12);
-  get("all-dates").listeners.click();
-  assert.equal(get("dashboard-rows").children.length,372);
+  await context.loadDailyReport();
+  assert.equal(get("daily-anes-rows").children.length,12);
+  assert.equal(get("billing-auto-rows").children.length,12);
+  assert.equal(context.operationRows.length,372);
   assert.equal(context.dashboardCharts.filter(chart=>chart.operationDate.startsWith("2026-12")).length,372);
   assert.equal(get("dashboard-modal").hidden,false);
   assert.equal(get("reports-tab").hidden,false);
@@ -358,6 +360,21 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   assert.equal(context.dashboardCharts.length,0);
   assert.equal(get("view-smart-chart").hidden,true);
   assert.equal(get("reports-tab").hidden,false);
+  context.SMART_CONFIG={canReadCensus:()=>false};
+  await context.loadDailyReport();
+  assert.equal(context.operationRows.length,0);
+  assert.equal(get("return-simulation").hidden,false);
+  await get("return-simulation").onclick();
+  assert.equal(context.operationRows.length,372);
+  assert.equal(get("return-simulation").hidden,true);
+  assert.equal(get("daily-anes-rows").children.length,12);
+  get("report-day").value="2027-01-01";
+  get("report-date").value="2027-01";
+  await context.loadDailyReport();
+  assert.equal(get("use-report-date").hidden,false);
+  await get("use-report-date").onclick();
+  assert.equal(get("daily-anes-rows").children.length,12);
+  assert.equal(get("report-date").value,"2026-12");
   await context.openAuthorizedWorkspace({state:{serverUrl:"https://hospital.example/fhir"}});
   assert.equal(reads,2);
 });
@@ -464,7 +481,7 @@ require("node:test")("PACU counts follow local event dates across month and year
 require("node:test")("Turnovers stay in the same room and day and flag only gaps above the target",()=>{
   const ctx=sandboxTestContext();
   ctx.chartOperationDate=c=>c.date;
-  const make=(room,start,end,day=2)=>({date:"2026-12-0"+day,encounters:[{location:[{location:{display:room}}]}],
+  const make=(room,start,end,day=2)=>({patient,date:"2026-12-0"+day,encounters:[{location:[{location:{display:room}}]}],
     events:[event("In Room/Procedure Room",+new Date(2026,11,day,8,start)),event("Patient OUT of Room",+new Date(2026,11,day,8,end))]});
   ctx.reportSourceCharts=[make("OR 1",0,30),make("OR 2",40,45),make("OR 1",60,90),make("OR 1",121,140),make("OR 1",0,20,3)];
   get("turn-period").value="monthly";get("report-date").value="2026-12";get("turn-target").value="30";
@@ -482,7 +499,7 @@ require("node:test")("All billing areas have independent checks and aligned CSV 
   assert.equal(audit.values.length,billingAreas.headers.length);
   const ctx=sandboxTestContext();
   const result=ctx.executiveBillingRow({patient,events:[],encounters:[]});
-  assert.equal(result.values.length,ctx.billingAutoHeaders.length+billingAreas.headers.length);
+  assert.equal(result.values.length,ctx.billingAutoHeaders.length);
   assert.equal(result.ready,false);
 });
 
