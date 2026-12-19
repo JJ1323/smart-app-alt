@@ -84,6 +84,11 @@
             <label>Operation month <input id="care-month" type="month"></label>
             <button type="button" id="pull-care" disabled>Pull monthly report</button>
           </div>
+          <div class="report-controls" style="margin-top:12px;align-items:center">
+            <span id="report-coverage" class="muted" aria-live="polite"></span>
+            <button id="use-report-date" type="button" hidden></button>
+            <button id="return-simulation" type="button" hidden>Show simulated reports</button>
+          </div>
           <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
           <details id="quality-review" hidden>
             <summary>Data Quality Review</summary>
@@ -93,6 +98,7 @@
             </table></div>
           </details>
         </section>
+        <div id="report-results">
         <nav class="report-nav" aria-label="Report categories"><button type="button" id="report-link-0" aria-controls="report-view-0" aria-pressed="true" onclick="selectReport(0)">Overview</button><button type="button" id="report-link-6" aria-controls="report-view-6" aria-pressed="false" onclick="selectReport(6)">Pre-Op</button><button type="button" id="report-link-2" aria-controls="report-view-2" aria-pressed="false" onclick="selectReport(2)">OR Efficiency</button><button type="button" id="report-link-5" aria-controls="report-view-5" aria-pressed="false" onclick="selectReport(5)">Anesthesia</button><button type="button" id="report-link-1" aria-controls="report-view-1" aria-pressed="false" onclick="selectReport(1)">PACU</button><button type="button" id="report-link-3" aria-controls="report-view-3" aria-pressed="false" onclick="selectReport(3)">Daily Reports &amp; Billing</button></nav>
 <div id="report-view-0"><section class="card" id="executive-report"><div class="toolbar"><div><h2>Daily overview</h2><p class="muted" id="exec-scope"></p></div><button id="exec-export" type="button" disabled>Export executive CSV</button></div><div id="exec-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div><div class="report-insights">
   <div><h3>PACU flow by hour</h3><p class="flow-key"><span>Arrivals</span><span>Departures</span></p>
@@ -187,7 +193,7 @@
 <section class="card"><div class="toolbar"><h2>Daily Phase II Report</h2><button type="button" id="export-phase-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>Ready for Anesthesiologist</th><th>DC Met Time</th><th>Phase II End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-phase-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><div><h2>Daily billing reconciliation</h2><p class="muted">All accessible cases, including charts with missing or out-of-order documentation.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section>
 </div>
-
+        </div>
       </section>
       <div id="clinical-tab-panel">
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
@@ -252,6 +258,7 @@
     var dashboardCharts = [];
     var dashboardMode = "provider";
     var activeWorkDate = localDateValue(new Date());
+    if (!isSmartLaunch && activeWorkDate.slice(0,7)!=="2026-12") activeWorkDate="2026-12-01";
     var activeProviderResource = null;
     var activeProviderDemoId = null;
     var activeNurseDemoId = null;
@@ -397,7 +404,7 @@
         document.getElementById("dashboard-modal").hidden = true;
         if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
         showPatientChart(false);
-        loadDailyReport();
+        return loadDailyReport();
       }
     }
 
@@ -435,6 +442,21 @@
       // Keep the SMART client out of all training reads, edits and exports.
       var chartButton=document.getElementById("view-smart-chart");
       chartButton.hidden=false;
+      chartButton.disabled=false;
+      var resume=document.getElementById("return-simulation");
+      resume.hidden=true;
+      resume.onclick=function(){
+        if(!isSandboxClient(clientContext) || !Object.keys(trainingCases).length)return;
+        clientContext=null;
+        reportRequest++;
+        reportSourceCharts=[];
+        operationRows=[];
+        resume.hidden=true;
+        chartButton.hidden=false;
+        chartButton.disabled=false;
+        loadSyntheticExample();
+        if(syntheticWorkspace)return selectAppTab("reports");
+      };
       chartButton.onclick=function() {
         if (chartButton.disabled) return;
         chartButton.disabled=true;
@@ -454,7 +476,7 @@
         clientContext=client;
         return loadRecord(client).then(function() {
           chartButton.hidden=true;
-          chartButton.onclick=null;
+          resume.hidden=false;
           showPatientChart(true);
         }).catch(function(error) {
           clientContext=null;
@@ -491,6 +513,14 @@
           .concat(rows[2].map(function (r) { return eventFromResource("Observation", r); }));
         showRecord(rows[0], events, rows[3], false, rows[4]);
         activePatientSnapshot.encounters = rows[4];
+        // The authorized patient can have a different operation date from the simulation.
+        var operation=operationDateFromEvents(events);
+        if(operation && /^\d{4}-\d{2}-\d{2}$/.test(operation)){
+          activeWorkDate=operation;
+          document.getElementById("report-day").value=operation;
+          document.getElementById("report-date").value=operation.slice(0,7);
+          document.getElementById("care-month").value=operation.slice(0,7);
+        }
         var summary = document.getElementById("smart-results");
         summary.hidden = false;
         summary.textContent = (isSandboxClient(client) ? "SMART sandbox · Synthetic patient" : "SMART chart") +
@@ -1303,7 +1333,7 @@
       }
       if (!clientContext || !window.SMART_CONFIG.canReadCensus(clientContext)) return Promise.resolve(activePatientSnapshot?[activePatientSnapshot]:[]);
       return clientContext.request("Patient?_count=100",{pageLimit:Infinity}).then(function(bundle) {
-        var patients=(bundle.entry||[]).map(function(entry){return entry.resource;}).filter(Boolean);
+        var patients=[].concat(bundle).flatMap(function(page){return page.entry||[];}).map(function(entry){return entry.resource;}).filter(function(resource){return resource && resource.resourceType==="Patient";});
         if (!patients.length && activePatientSnapshot) return [activePatientSnapshot];
         return Promise.all(patients.map(function(patient) {
           return Promise.all([search(clientContext,"Procedure",patient.id),search(clientContext,"Observation",patient.id),search(clientContext,"Encounter",patient.id).catch(function(){return [];})]).then(function(rows) {
@@ -1374,6 +1404,7 @@
 
     function loadDailyReport() {
       var request=++reportRequest;
+      document.getElementById("report-results").hidden=true;
       var selectedDate=document.getElementById("report-date").value;
       var status=document.getElementById("report-status");
       var review=document.getElementById("quality-review");
@@ -1393,14 +1424,13 @@
       document.getElementById("pull-monthly-pacu").disabled=true;
       operationRows=[];
       reportSourceCharts=[];
-      renderIntervals();
-      renderDailyStageReports();
-      renderExecutiveReports();
+      document.getElementById("report-coverage").textContent="";
+      document.getElementById("use-report-date").hidden=true;
       document.getElementById("export-nurse").disabled=true;
       document.getElementById("export-billing").disabled=true;
 
       status.textContent="Loading charts available to this session…";
-      return reportSources().then(function(charts) {
+      return Promise.resolve().then(reportSources).then(function(charts) {
         if(request!==reportRequest)return;
         reportSourceCharts=charts;
         operationRows=charts.map(function(chart) {
@@ -1433,8 +1463,9 @@
         populateNurseFilter();
         document.getElementById("export-billing").disabled=!billingChartsForSelectedDay().length;
         renderProductivityReports();
+        document.getElementById("report-results").hidden=false;
         review.hidden=!qualityRows.children.length;
-        status.textContent=dailyReportScopeNote+(selectedDate&&!monthRows.length?"No operations found for "+selectedDate+" in charts available to this session.":"");
+        status.textContent=dailyReportScopeNote;
       }).catch(function(error){if(request===reportRequest)status.textContent="The reports could not be loaded: "+((error&&error.message)||String(error));});
     }
 
@@ -1446,7 +1477,7 @@
       var names=[];
       ["In PACU","PACU End"].forEach(function(label) {
         var event=eventsByLabel[label];
-        var name=event&&(event.performer||performerText(event.resource));
+        var name=event&&(event.performer||(event.resource && performerText(event.resource)));
         if(name&&names.indexOf(name)<0)names.push(name);
       });
       if(!names.length) names=assignedStaffDetails(chart.encounters||[]).nurses;
@@ -2014,7 +2045,34 @@
       document.getElementById("or-efficiency-scope").textContent=(turn.key||"Choose a report date")+" · All ORs and surgeons";
     }
 
+    function updateReportCoverage(){
+      var day=document.getElementById("report-day").value;
+      var month=document.getElementById("report-date").value;
+      var dates=operationRows.map(function(r){return r.operationDate;}).filter(Boolean).sort();
+      var daily=dates.filter(function(d){return d===day;}).length;
+      var monthly=dates.filter(function(d){return month && d.startsWith(month);});
+      var source=syntheticWorkspace?"Simulation":isSandboxClient(clientContext)?"Authorized sandbox chart only":"Authorized records";
+      var message=source+" · "+daily+" cases on "+(day||"selected day")+" · "+monthly.length+" in "+(month||"selected month");
+      var jump=document.getElementById("use-report-date");
+      jump.hidden=true;
+      if(!dates.length)message=source+" · No dated operations available. Patient history may contain unrelated visits.";
+      else if(!daily || !monthly.length){
+        var target=daily?day:monthly[0]||dates[dates.length-1];
+        jump.textContent="Show cases for "+target;
+        jump.hidden=false;
+        jump.onclick=function(){
+          document.getElementById("report-day").value=target;
+          document.getElementById("report-date").value=target.slice(0,7);
+          document.getElementById("care-month").value=target.slice(0,7);
+          updateCareDownload();
+          return loadDailyReport();
+        };
+      }
+      document.getElementById("report-coverage").textContent=message;
+    }
+
     function renderProductivityReports() {
+      updateReportCoverage();
       renderExecutiveReports();
       renderDailyStageReports();
       var selectedDay=document.getElementById("report-day").value;

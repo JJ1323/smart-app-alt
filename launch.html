@@ -35,6 +35,7 @@
     </select>
     <label for="work-date" style="display:block;margin-top:16px"><strong>Work date</strong></label>
     <input type="date" id="work-date" required>
+    <small>Simulated cases are available in December 2026.</small>
     <button type="button" id="authorize">Continue to SMART sign-in →</button>
     <p>The role sets your simulated workspace. SMART controls chart access.</p>
     <details><summary>Choose a specific sample patient</summary>
@@ -48,6 +49,7 @@
     document.getElementById("authorize").addEventListener("click", function(){authorize("");});
     var now=new Date();
     document.getElementById("work-date").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    if(document.getElementById("work-date").value.slice(0,7)!=="2026-12")document.getElementById("work-date").value="2026-12-01";
     var pickerOrigin = "https://patient-browser.smarthealthit.org";
 
     document.getElementById("browse").addEventListener("click", choosePatient);
