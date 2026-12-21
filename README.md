@@ -5,7 +5,6 @@
 PeriopPulse is a browser-based SMART on FHIR R4 prototype that helps clinical staff review the documentation of a surgical patient's journey, from pre-op through anesthesia, the operating room (OR), post-anesthesia care unit (PACU), and Phase II recovery.
 
 - **[Launch the SMART application](https://jj1323.github.io/smart-app-alt/launch.html)** — use this link to demonstrate SMART authorization and protected FHIR reads.
-- **[Open the training workspace](https://jj1323.github.io/smart-app-alt/?training=1)** — explore simulated clinical workflows without a SMART authorization session.
 - **[GitHub source repository](https://github.com/JJ1323/smart-app-alt)** — source code, configuration, documentation and tests.
 
 > **Educational prototype:** Use synthetic SMART Health IT sandbox records only. The public site is not a production EHR, does not write to an EHR, and must not be used for real patient information or clinical decisions.
@@ -23,11 +22,11 @@ PeriopPulse is a browser-based SMART on FHIR R4 prototype that helps clinical st
 
 **Expected evidence:** the sandbox authorization completes, a protected patient chart is displayed, and the reviewer can inspect returned resources or a clear empty/unavailable result. The simulation's generated surgical events and reports are separate from those protected records.
 
-To restart, choose **End session** from the chart or reopen the SMART launch link. If a specific sample patient is needed, expand **Choose a specific sample patient** and click **Browse patients** on the launch page. This alternate patient-only path requests fewer scopes than the default clinician launch.
+To restart, choose **End session** and complete SMART sign-in again. Opening the application directly also routes to SMART sign-in. Authorization is required before the app loads its simulated roster, patient charts, dashboards or reports.
 
-### B. Explore the operational workflow without authorization
+### B. Review the operational workflow after authorization
 
-Open the [training workspace](https://jj1323.github.io/smart-app-alt/?training=1). Choose a surgeon, anesthesiologist or nurse, select a staff member and a date in December 2026, then continue to the dashboard. No manual assignment of patients to staff is required.
+After completing section A, use the PeriopPulse logo to return to the authorized simulated workspace selector. Choose a surgeon, anesthesiologist or nurse, select a staff member and a date in December 2026, then continue to the dashboard. No manual assignment of patients to staff is required. End the session when finished.
 
 | Try this | What to look for |
 | --- | --- |
@@ -37,7 +36,7 @@ Open the [training workspace](https://jj1323.github.io/smart-app-alt/?training=1
 | Reports → OR Efficiency | Expected versus actual OR duration, variance, and room turnover intervals. |
 | Reports → Daily Reports & Billing | Department reports and a consolidated daily Excel export with one patient per row. |
 
-The public roster may change or be interrupted; each date contains up to 12 simulated cases, with up to 372 distinct patient records in December 2026. If the roster has no cases for the selected date, choose an earlier December date or retry the sandbox. These training steps demonstrate functionality but **do not replace the SMART authorization demonstration in section A**.
+The public roster may change or be interrupted; each date contains up to 12 simulated cases, with up to 372 distinct patient records in December 2026. If the roster has no cases for the selected date, choose an earlier December date or retry the sandbox. These workflow steps require the active SMART session established in section A.
 
 ## 1. Working app and clear purpose
 
@@ -118,7 +117,7 @@ The exact default sandbox issuer in [`launch.html`](launch.html) is:
 https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir
 ~~~
 
-The encoded path configures the sandbox scenario, not a password or token. The alternate sample-patient picker constructs an issuer for the selected sample patient.
+The encoded path configures the sandbox scenario, not a password or token. 
 
 ### Requested scopes
 
@@ -141,14 +140,14 @@ user/Practitioner.rs user/PractitionerRole.rs
 | `patient/Encounter.rs` | Read and search visits. |
 | `user/Practitioner.rs`, `user/PractitionerRole.rs` | Read and search clinician identity and role records within the user's granted access. |
 
-The `.rs` suffix requests read and search, not create/update/delete. The sample-patient-only launch omits the two practitioner scopes. The authorization server can grant fewer permissions than requested. No write, wildcard or offline access is requested by the default sandbox launch.
+The `.rs` suffix requests read and search, not create/update/delete. The authorization server can grant fewer permissions than requested. No write, wildcard or offline access is requested by the default sandbox launch.
 
 ### What happens after the reviewer clicks Continue
 
 1. **Discovery and redirect:** `launch.html` passes the public client ID, issuer, requested scopes and callback to `FHIR.oauth2.authorize()`. The SDK discovers SMART authorization/token endpoints from the issuer's SMART configuration and initiates the authorization request.
 2. **Authentication and approval:** The sandbox, not PeriopPulse, authenticates the demo user and asks for permission to grant access.
 3. **Authorization code and callback:** After approval, the authorization server redirects to `index.html` with a short-lived authorization code and state. The browser SDK manages OAuth state and the code exchange. Its documented default PKCE behavior is to use a supported code-challenge method when available; this app does not override that default or explicitly require PKCE. With PKCE, the SDK sends a challenge at authorization and the associated verifier during the code exchange.
-4. **Authorized client:** `initializeSmartLaunch()` calls `FHIR.oauth2.ready()`. The SDK restores the launch state, obtains the access token and provides a client with the patient context. PeriopPulse uses that client for protected FHIR requests.
+4. **Authorized client:** `initializeSmartLaunch()` calls `FHIR.oauth2.ready()`. The SDK restores the launch state, obtains the access token and provides a client with the patient context. PeriopPulse verifies that an active access token is present and successfully reads the authorized sandbox patient before loading the simulated operational roster. A missing or expired session blocks access to dashboards, charts and reports and requires sign-in again. PeriopPulse uses that client for protected FHIR requests.
 5. **Clinical read:** When **View SMART chart** is selected, `loadRecord(client)` reads the authorized patient and related resources. The SDK attaches the token to requests. A refused or failed authorization displays an error.
 
 Library references: [SMART JavaScript client documentation](https://docs.smarthealthit.org/client-js/) · [AuthorizeParams and PKCE settings](https://docs.smarthealthit.org/client-js/typedoc/interfaces/types.fhirclient.AuthorizeParams.html).
@@ -199,7 +198,7 @@ Unknown operation dates cannot be assigned to a daily census. Missing or invalid
 PeriopPulse is a static, read-only educational prototype. The public site must be used only with the synthetic SMART Health IT sandbox and generated training records. The public name lists do not establish real clinical identities or specialties.
 
 - No embedded passwords, API secrets or production client credentials are required. Do not put secret values into GitHub source, screenshots, exports, logs or demonstration recordings.
-- The staff selector and automatically generated care-team assignments are simulation-only display logic, not production authentication or authorization.
+- SMART sign-in and approval are mandatory for the public app. The staff selector and automatically generated care-team assignments are simulation-only display logic, not production role authorization.
 - The authorized FHIR server determines real access. A hospital deployment would require approved role mapping, security review, app registration, clinical validation and appropriate access controls.
 - Training timestamp corrections and notes are only held in memory and never written to the FHIR server. Live chart corrections must take place in the source EHR.
 - Reports are downloaded locally and manually handed off; the app does not send emails, transmit billing files or submit claims.
@@ -238,19 +237,19 @@ It nevertheless reduces duplicated *staff* transcription by retrieving available
 | [`docs/SMART-APP-REGISTRATION.md`](docs/SMART-APP-REGISTRATION.md) | EHR registration and scope guidance. |
 | [`docs/credential-demo.md`](docs/credential-demo.md) | Demonstration recording outline. |
 
-For local training, clone the repository, then from its root run:
+For local development, clone the repository, then from its root run:
 
 ~~~sh
 python3 -m http.server 8000
 ~~~
 
-Open `http://localhost:8000/?training=1`. Public sample data retrieval requires network access. A local SMART authorization callback requires a matching registered redirect URI. The published reviewer launch above is recommended for authorization testing.
+Open `http://localhost:8000/launch.html`. SMART authorization and sample data retrieval require network access. A local SMART authorization callback requires a matching registered redirect URI. The published reviewer launch above is recommended for authorization testing.
 
 GitHub Pages serves the static files from the `main` branch at the repository root. [Health check](https://jj1323.github.io/smart-app-alt/health.html).
 
 ## Reviewer and submission checklist
 
-- [ ] The launch link opens on a clean browser tab and the SMART sandbox approval completes.
+- [ ] The launch link opens on a clean browser tab and the SMART sandbox approval completes. Direct links and declined authorization do not open the workspace; ending the session requires a new sign-in.
 - [ ] The reviewer can open **View SMART chart**, identify the selected patient and explain the returned FHIR resource counts.
 - [ ] The reviewer can reproduce the simulated chart status, hourly flow chart and overnight data export using a December 2026 work date.
 - [ ] The demo explains the distinction between protected source data and generated operational records, the actual scopes, OAuth/PKCE behavior, limitations and read-only access.
