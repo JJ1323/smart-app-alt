@@ -4,7 +4,7 @@ Use OBS Studio to capture readable application and source windows with microphon
 
 | Time | Evidence to show and explain |
 | --- | --- |
-| 0:00-0:50 | Identify the users and documentation problem. Show a PACU report and explain what you built beyond the starter app. |
+| 0:00-0:50 | Identify the users and documentation problem. Explain what you built beyond the starter app; show dashboards only after SMART authorization. |
 | 0:50-2:00 | Launch the deployed root in a new tab. Show simulated clinician sign-in, patient selection and approval. Distinguish the public demonstration roster from the selected patient. Click View SMART chart. |
 | 2:00-3:15 | Compare the selected patient with the chart. Show loadRecord, search and eventFromResource in index.html. Explain how patient references connect resources, which records came back and how role filtering works. |
 | 3:15-5:50 | Show actual source on screen. In launch.html point out the standalone issuer, discovery, client ID, callback and authorize call. Walk through each scope in smart-config.js and explain reduced grants. In index.html follow initializeSmartLaunch through ready, code exchange, patient context and authorized client requests. Use the README as preparation. Never show actual token values. |
