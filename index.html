@@ -22,10 +22,10 @@
   </header>
   <main>
     <p id="smart-launch-status" class="launch-status muted" hidden role="status" aria-live="polite">Connecting to your EHR…</p>
-    <section id="provider-entry" class="card sign-in-card">
+    <section id="provider-entry" class="card sign-in-card" hidden>
       <p class="eyebrow">PERIOPERATIVE SERVICES</p>
       <h2>Choose your workspace</h2>
-      <p class="muted">Select your staff role, team member and work date.</p>
+      <p class="muted">SMART authorization complete. Select your simulated staff role, team member and work date.</p>
       <div class="sign-in-fields">
         <label for="demo-role">Staff role
           <select id="demo-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesia</option><option value="rn">Nurse</option></select>
@@ -68,14 +68,14 @@
           }
         };
       </script>
-      <p class="sign-in-note"><a href="./launch.html">Sign in with SMART Health IT</a></p>
+      <p class="sign-in-note"><button type="button" onclick="endAuthorizedSession()">End session</button></p>
     </section>
     <section id="app" hidden>
       <p id="demo-note" class="demo-note" hidden><strong>SMART sandbox</strong> · Simulated procedures, event times and staff assignments</p>
       <nav class="app-tabs" aria-label="Workspace sections">
-        <a id="chart-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open simulation ↗</a>
+        
         <button id="clinical-tab" type="button" aria-pressed="true">Dashboard</button>
-        <button id="reports-tab" type="button" aria-pressed="false">Reports</button>
+        <button id="reports-tab" type="button" aria-pressed="false">Reports</button><button id="sign-out" type="button">End session</button>
       </nav>
       <section id="reports-panel" hidden aria-labelledby="reports-title">
         <section class="card">
@@ -199,7 +199,7 @@
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
           <div class="census-brand"><button type="button" id="census-home" aria-label="PeriopPulse home" title="Return to homepage" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left"><strong>Periop<span>Pulse</span></strong></button><span>Perioperative Services</span><span id="dashboard-source" class="source-tag"></span></div>
-          <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-work-date" style="font-weight:650;margin:4px 0;color:inherit"></p><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><a id="dashboard-training" class="training-link" href="./?training=1" target="_blank" rel="noopener noreferrer" hidden>Open simulation ↗</a><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-work-date" style="font-weight:650;margin:4px 0;color:inherit"></p><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
@@ -243,10 +243,10 @@
         <p id="empty-events" class="empty" hidden>No matching events are available for this review. Missing data does not establish that an event did not happen.</p>
       </section>
       <section class="card" id="patient-review-card"><h2>Review key</h2><div class="legend"><span>🟢 🙂 Complete times, ordered</span><span>🟡 😐 Missing or ambiguous time</span><span>🔴 ☹️ Conflicting chronology</span></div><p class="muted">Always verify alerts against the source clinical record before taking action.</p></section>
-      <p><a href="./?training=1" id="sign-out">End session</a></p>
+      
       </div>
     </section>
-    <p id="error" class="error" hidden role="alert"></p>
+    <p id="error" class="error" hidden role="alert"></p><p id="restart-sign-in" hidden><a href="./launch.html">Restart SMART sign-in</a></p>
   </main>
   <script src="./billing-areas.js"></script>
   <script src="./sandbox-training.js?v=374"></script>
@@ -255,6 +255,32 @@
     var isAuthorizationResponse = params.has("code") || params.has("error") || params.has("state");
     var isSmartLaunch = isAuthorizationResponse || params.has("iss") || params.has("launch");
     var clientContext;
+    var authorizedSessionClient = null;
+    var authExpiryTimer = null;
+
+    function hasAuthorizedSession(client) {
+      var state=client && client.state;
+      return !!(state && state.tokenResponse && typeof state.tokenResponse.access_token==="string" && state.tokenResponse.access_token.trim() &&
+        (!state.expiresAt || Number(state.expiresAt)>Date.now()/1000));
+    }
+
+    function endAuthorizedSession() {
+      authorizedSessionClient=null;
+      clientContext=null;
+      if(authExpiryTimer)clearInterval(authExpiryTimer);
+      document.getElementById("app").hidden=true;
+      document.getElementById("provider-entry").hidden=true;
+      try { sessionStorage.clear(); } catch (_) {}
+      location.replace(window.SMART_CONFIG && window.SMART_CONFIG.clientId ? "./" : "./launch.html");
+    }
+
+    function requireAuthorization() {
+      if(hasAuthorizedSession(authorizedSessionClient))return true;
+      document.getElementById("app").hidden=true;
+      document.getElementById("provider-entry").hidden=true;
+      showError(new Error("SMART authorization is required. Sign in and approve access to continue."));
+      return false;
+    }
     var dashboardCharts = [];
     var dashboardMode = "provider";
     var activeWorkDate = localDateValue(new Date());
@@ -283,13 +309,10 @@
           document.getElementById("smart-launch-status").textContent="Open PeriopPulse from your signed-in EHR patient chart.";
           return;
         }
-        // Only bare site launches start the sandbox. Never redirect OAuth callbacks.
-        if (location.protocol === "https:" && location.pathname.endsWith("/") &&
-            !params.has("training") && !(window.SMART_CONFIG && window.SMART_CONFIG.clientId)) {
-          document.getElementById("provider-entry").hidden = true;
-          document.getElementById("smart-launch-status").hidden = false;
-          location.replace("./launch.html");
-        }
+        // Every non-OAuth entry, including old training URLs, must sign in.
+        document.getElementById("provider-entry").hidden = true;
+        document.getElementById("smart-launch-status").hidden = false;
+        if(typeof location.replace==="function")location.replace("./launch.html");
         return;
       }
       document.getElementById("provider-entry").hidden = true;
@@ -390,9 +413,11 @@
     });
     document.getElementById("nurse-report-filter").addEventListener("change", renderProductivityReports);
     document.getElementById("nurse-period").addEventListener("change", renderProductivityReports);
-    document.getElementById("sign-out").addEventListener("click", function (event) { event.preventDefault(); sessionStorage.clear(); location.href = "./"; });
+    document.getElementById("sign-out").addEventListener("click", endAuthorizedSession);
+    if(window.addEventListener)window.addEventListener("pageshow",function(event){if(event.persisted)endAuthorizedSession();});
 
     function selectAppTab(tab) {
+      if(!requireAuthorization())return;
       var reports = tab === "reports";
       document.getElementById("clinical-tab-panel").hidden = reports;
       document.getElementById("reports-panel").hidden = !reports;
@@ -414,6 +439,16 @@
     }
 
     async function openAuthorizedWorkspace(client) {
+      if(!hasAuthorizedSession(client))throw new Error("SMART authorization did not provide an active access token. Restart sign-in.");
+      // Verify authorized patient access before enabling the simulated workspace.
+      if(isSandboxClient(client) && !(window.SMART_CONFIG && window.SMART_CONFIG.clientId)) {
+        if(!client.patient || !client.patient.id)throw new Error("No authorized sandbox patient was selected.");
+        await client.patient.read();
+      }
+      if(!hasAuthorizedSession(client))throw new Error("SMART authorization expired. Restart sign-in.");
+      authorizedSessionClient=client;
+      if(authExpiryTimer)clearInterval(authExpiryTimer);
+      authExpiryTimer=setInterval(function(){if(!hasAuthorizedSession(authorizedSessionClient))endAuthorizedSession();},1000);
       if(window.SMART_CONFIG && window.SMART_CONFIG.clientId){
         var mapped=await window.SMART_CONFIG.clinicianWorkspace(client).catch(function(){return null;});
         if(!mapped){
@@ -446,6 +481,7 @@
       var resume=document.getElementById("return-simulation");
       resume.hidden=true;
       resume.onclick=function(){
+        if(!requireAuthorization())return;
         if(!isSandboxClient(clientContext) || !Object.keys(trainingCases).length)return;
         clientContext=null;
         reportRequest++;
@@ -458,7 +494,7 @@
         if(syntheticWorkspace)return selectAppTab("reports");
       };
       chartButton.onclick=function() {
-        if (chartButton.disabled) return;
+        if (!requireAuthorization() || chartButton.disabled) return;
         chartButton.disabled=true;
         document.getElementById("dashboard-modal").hidden=true;
         if (dashboardRefreshTimer) {clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
@@ -499,6 +535,7 @@
     }
 
     function loadRecord(client) {
+      if(!requireAuthorization() || client!==authorizedSessionClient) return Promise.reject(new Error("SMART authorization is required."));
       var results = {};
       var patientId = client.patient && client.patient.id;
       if (!patientId) throw new Error("No patient is available in this SMART launch. Launch the app from a patient chart.");
@@ -603,6 +640,7 @@
     }
 
     function showRecord(patient, events, provider, synthetic, encounters) {
+      if(!requireAuthorization())return;
       document.getElementById("smart-results").hidden = true;
       activeProviderResource = provider || null;
       syntheticWorkspace = !!synthetic;
@@ -612,8 +650,6 @@
       document.getElementById("app").hidden = false;
       document.getElementById("demo-note").hidden = !synthetic;
       var sandbox = !synthetic && isSandboxClient(clientContext);
-      document.getElementById("chart-training").hidden = !sandbox;
-      document.getElementById("dashboard-training").hidden = !sandbox;
       document.getElementById("close-dashboard").textContent = clientContext ? "Return to chart" : "Switch role / date";
       document.getElementById("dashboard-source").textContent = synthetic ? "SMART sandbox · Simulated data" : sandbox ? "SMART Health IT sandbox" : "Clinical operations";
       document.getElementById("reports-tab").hidden = false;
@@ -644,6 +680,7 @@
     var trainingCases=Object.create(null);
     var rosterLoading;
     async function loadSandboxTrainingPatients() {
+      if(!requireAuthorization())throw new Error("SMART authorization is required.");
       if(Object.keys(trainingCases).length)return;
       if(rosterLoading)return rosterLoading;
       var status=document.getElementById("signin-status");
@@ -666,11 +703,6 @@
       }).finally(function(){rosterLoading=null;});
       return rosterLoading;
     }
-    if(!isSmartLaunch && !document.getElementById("provider-entry").hidden && typeof sandboxRoster==="function") {
-      loadSandboxTrainingPatients().catch(function(error){
-        document.getElementById("signin-status").textContent=error.message+" Select Continue to retry.";
-      });
-    }
 
     function updateSignInRole() {
       var role = document.getElementById("demo-role").value;
@@ -692,7 +724,7 @@
     }
 
     function loadSyntheticExample() {
-      if (clientContext) return;
+      if (!requireAuthorization() || clientContext) return;
       document.getElementById("census-search").value="";
       document.getElementById("census-status-filter").value="all";
       try {
@@ -719,9 +751,8 @@
       activeProviderResource=activeProviderDemoId ? {resourceType:"Practitioner",id:activeProviderDemoId,name:[{text:demoProviderNames[activeProviderDemoId]}]} : null;
       syntheticWorkspace=true;
       document.getElementById("smart-launch-status").hidden=true;
+      document.getElementById("restart-sign-in").hidden=true;
       document.getElementById("demo-note").hidden=false;
-      document.getElementById("chart-training").hidden=true;
-      document.getElementById("dashboard-training").hidden=true;
       document.getElementById("close-dashboard").textContent="Switch role / date";
       document.getElementById("dashboard-source").textContent="SMART sandbox · Simulated data";
       document.getElementById("reports-tab").hidden=false;
@@ -1096,6 +1127,7 @@
 
 
     function openDashboard() {
+      if(!requireAuthorization())return;
       selectAppTab("clinical");
       showPatientChart(false);
       document.getElementById("provider-entry").hidden = true;
@@ -1110,6 +1142,7 @@
     }
 
     function goHome() {
+      if(!requireAuthorization())return;
       if(document.getElementById("app").hidden)return;
       reportRequest++;
       document.getElementById("error").hidden=true;
@@ -1125,6 +1158,7 @@
     document.getElementById("census-home").addEventListener("click",goHome);
 
     function closeDashboard() {
+      if(!requireAuthorization())return;
       document.getElementById("dashboard-modal").hidden = true;
       if (dashboardRefreshTimer) { clearInterval(dashboardRefreshTimer); dashboardRefreshTimer = null; }
       if (clientContext) {
@@ -1146,6 +1180,7 @@
     }
 
     function returnToDashboard() {
+      if(!requireAuthorization())return;
       showPatientChart(false);
       document.getElementById("dashboard-modal").hidden=false;
       loadDashboardData(false);
@@ -1156,6 +1191,7 @@
     }
 
     function openPatientChart(chart) {
+      if(!requireAuthorization())return;
       if(!chart || !chart.patient) return;
       document.getElementById("dashboard-modal").hidden=true;
       if(dashboardRefreshTimer){clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
@@ -1184,6 +1220,7 @@
     }
 
     function loadDashboardData(showLoading) {
+      if(!requireAuthorization())return;
       if (showLoading) {
         dashboardCharts=[];
         updateCareDownload();
@@ -1403,6 +1440,7 @@
     }
 
     function loadDailyReport() {
+      if(!requireAuthorization())return;
       var request=++reportRequest;
       document.getElementById("report-results").hidden=true;
       var selectedDate=document.getElementById("report-date").value;
@@ -2246,6 +2284,7 @@
     }
 
     function downloadCsv(rows,filename) {
+      if(!requireAuthorization())return;
       if(syntheticWorkspace) {
         filename="simulated-"+filename;
         rows[0]=rows[0].map(function(label){return label==="MRN"?"SMART patient ID":label;});
@@ -2299,6 +2338,7 @@
     }
 
     function exportBillingSpreadsheet() {
+      if(!requireAuthorization())return;
       var selectedDay = document.getElementById("report-day").value;
       if (!selectedDay) {
         showError(new Error("Choose an Operation day before exporting the daily Excel report."));
@@ -2644,6 +2684,7 @@
     function formatName(resource) { var names=resource.name||[]; if (!Array.isArray(names)) names=[names]; var n=names.filter(function(x){return x.use==="official";})[0]||names[0]; if (!n) return "Name not recorded"; if (n.text) return n.text; return ((n.given||[]).join(" ")+" "+(n.family||"")).trim()||"Name not recorded"; }
     function formatDate(value) { var date=new Date(value); return Number.isNaN(date.getTime())?"Unrecognized time":new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date); }
     function showError(error) {
+      document.getElementById("restart-sign-in").hidden=hasAuthorizedSession(authorizedSessionClient);
       document.getElementById("smart-launch-status").hidden = true;
       var node=document.getElementById("error");
       node.hidden=false;
