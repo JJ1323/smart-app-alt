@@ -319,10 +319,6 @@
     var demoProviderNames = Object.create(null);
     var roleNames = {provider:"Surgeon", anesthesia:"Anesthesia", rn:"Nurse"};
     var demoNurseNames = {"marina":"Nurse Marina · PACU RN","shelly":"Nurse Shelly · Circulating RN","coral":"Nurse Coral · PACU RN","finn":"Nurse Finn · Recovery RN","dory":"Nurse Dory · Float RN","tiana":"Nurse Tiana · Charge RN"};
-    function doctorStorageKey(role) {
-      return (role||activeDemoRole)==="anesthesia" ? "sandbox-anesthesia-v1" : "sandbox-surgeon-v1";
-    }
-    var demoNurseAssignmentStorageKey = "or-pacu-demo-nurse-assignments-v1";
     // === PRESENTATION 3A | SMART LAUNCH AND OAUTH CALLBACK ==================
     // A direct visit goes to launch.html; an OAuth error does not open the app.
     // The public sandbox starts authorization in launch.html.
@@ -2416,10 +2412,6 @@
           return wanted.indexOf(label) >= 0 || wanted.indexOf(String(event.label || "").toLowerCase()) >= 0;
         }).filter(function(event){return !Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0] || null;
       }
-      function timeFor(chart, labels) {
-        var event = eventFor(chart, labels);
-        return event ? formatDate(event.rawTime) : "";
-      }
       function textForCodeableConcept(value) {
         if (!value) return "";
         if (value.text) return value.text;
@@ -2440,7 +2432,6 @@
         var patient = chart.patient || {};
         var pacuInEvent = eventFor(chart,["In PACU"]);
         var phaseIIEvent = eventFor(chart,["In Phase II"]);
-        var startEvent = pacuInEvent || phaseIIEvent;
         var procedure = (chart.events || []).filter(function(event){return event.type==="Procedure";})[0];
         var rnEvent = pacuInEvent || eventFor(chart,["PACU End","PACU Ready for Anesthesiologist"]);
         var phase = pacuInEvent&&phaseIIEvent?"PACU / Phase II":pacuInEvent?"PACU":phaseIIEvent?"Phase II":"";
