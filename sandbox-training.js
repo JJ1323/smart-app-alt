@@ -79,6 +79,11 @@ function buildTrainingCases(patients) {
       var timeline=[
         ["In Facility",0,nurse],["In Pre-Procedure",10,nurse],["Nurse Prep Complete",30,nurse],["IR MD Ready",35,provider],["Anesthesia MD Ready",40,anesthesia],["Room Setup Complete",45,nurse],["Pre-Procedure Complete",50,nurse],["Equipment Check",55,anesthesia],["In Room/Procedure Room",60,nurse],["Anesthesia Start",65,anesthesia],["Induction",75,anesthesia],["Anesthesia Ready",85,anesthesia],["Procedure Start",105,provider],["Physician Start",105,provider],["Incision",110,provider],["Closing",160,provider],["Physician End",170,provider],["Procedure End",170,provider],["Extubation/SGA removal",175,anesthesia],["Anesthesia End",180,anesthesia],["Patient OUT of Room",185,nurse],["Room Cleanup Complete",200,nurse],["In PACU",190,nurse],["PACU Ready for Anesthesiologist",200,nurse],["D/C Criteria Met-PACU/Higher Level of Care",235,nurse],["PACU End",250,nurse],["In Phase II",255,nurse],["Phase II Ready for Anesthesiologist",265,nurse],["D/C Criteria Met-Ph II",290,nurse],["Out of Phase II",300,nurse],["PACU Chart Complete",305,nurse]
       ];
+      // Optional recovery transportation for demo cases, with distinct request and arrival staff.
+      if(index%3===0){
+        const transporter=["Transporter Jordan","Transporter Avery","Transporter Morgan","Transporter Casey"][Math.floor(index/3)%4];
+        timeline.push(["Transportation Request Placed",292,nurse],["Transportation Arrival Time",297,transporter]);
+      }
       var observations=timeline.map(function(e,j){return {trainingRole:e[2]===provider?"provider":e[2]===anesthesia?"anesthesia":null,resourceType:"Observation",id:key+"-event-"+j,status:"final",code:{text:e[0]},subject:{reference:"Patient/"+id},effectiveDateTime:stamp(e[1]),performer:[{display:e[2]+" (synthetic)"}]};});
       // Independent scheduled duration estimates for demonstration only, not derived from actual chart times.
       const expectedORMinutes=[100,115,125,140,150,120,135][index%7];
