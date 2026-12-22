@@ -24,7 +24,7 @@ For example, if a patient met discharge criteria at 14:00 and left at 14:40, the
 
 ### Explore reports and the authorized chart
 
-1. Return to the dashboard. Open **Reports → Daily Reports & Billing**. Check the date under **Overnight billing handoff** and select **Export daily billing Excel**. The file includes cases with incomplete records.
+1. Return to the dashboard. Open **Reports → Daily Reports & Billing**. Check the date under **Overnight billing handoff** and select **Export daily billing Excel**. The file includes cases with incomplete records. Transportation columns show the request placed time, arrival time, and transporter name from the recorded arrival performer when available. Simulated cases include sample transportation events; absent values are marked Not documented, and multiple distinct timestamps require review.
 2. Go to **Dashboard → View SMART chart**. Check that the name matches the patient you chose at sign-in. Look for **Records returned before role filtering**.
 3. Under **SMART chart history**, use **Show** to explore procedures, observations and visits. A patient may have a detailed health history with no recorded surgery times.
 4. To return to the full practice group, open **Reports → Show simulated reports**. In the simulation, select the PeriopPulse logo to change your role, staff member or work date. The app assigns patients automatically.
