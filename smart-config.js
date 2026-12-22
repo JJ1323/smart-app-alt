@@ -38,6 +38,13 @@ window.SMART_CONFIG = {
   enableCensus: false,
   requestOnlineAccess: true,
 
+  // === PRESENTATION 2A | ACTUAL SMART SCOPES ================================
+  // launch/patient = patient context; openid and fhirUser = clinician identity.
+  // launch/encounter = encounter context when supported.
+  // .rs = read and search (SMART v2); .read = legacy permission syntax.
+  // Patient-scoped access covers Patient, Procedure, Observation and Encounter.
+  // User-level Practitioner and PractitionerRole access supports identity.
+  // No write permission is requested. Optional EHR census requires separate approval.
   scopes(metadata, standalone, clinician) {
     const capabilities = metadata.capabilities || [];
     const supported = metadata.scopes_supported || [];
@@ -55,6 +62,8 @@ window.SMART_CONFIG = {
     return scopes.join(" ");
   },
 
+  // === PRESENTATION 2B | PUBLIC SANDBOX SCOPE SETTINGS ======================
+  // Uses SMART v2 permissions and standalone patient/encounter context.
   sandboxScopes(clinician) {
     return this.scopes({capabilities:["permission-v2", "context-standalone-encounter"]}, true, clinician);
   },
@@ -76,6 +85,9 @@ window.SMART_CONFIG = {
     return this.scopes(metadata, false, true);
   },
 
+  // === PRESENTATION 2C | CHECK GRANTED SCOPES ===============================
+  // Only permit the optional EHR census when enabled and the expected scopes
+  // are present. This is separate from the public simulated roster.
   canReadCensus(client) {
     if (!this.enableCensus || !client || !client.state) return false;
     const state = client.state;
