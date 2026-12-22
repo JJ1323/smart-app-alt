@@ -34,12 +34,12 @@
         </label>
         <label id="rn-login-wrap" for="demo-rn" hidden>Nurse account
           <select id="demo-rn">
-            <option value="marina">Nurse Marina · PACU RN</option>
-            <option value="shelly">Nurse Shelly · Circulating RN</option>
-            <option value="coral">Nurse Coral · PACU RN</option>
-            <option value="finn">Nurse Finn · Recovery RN</option>
-            <option value="dory">Nurse Dory · Float RN</option>
-            <option value="tiana">Nurse Tiana · Charge RN</option>
+            <option value="rn-pacu">Nurse Maya Patel · PACU RN</option>
+            <option value="rn-circulating">Nurse Jordan Brooks · Circulating RN</option>
+            <option value="rn-pacu-2">Nurse Elena Morales · PACU RN</option>
+            <option value="rn-recovery">Nurse Daniel Kim · Recovery RN</option>
+            <option value="rn-float">Nurse Alexis Reed · Float RN</option>
+            <option value="rn-charge">Nurse Sarah Bennett · Charge RN</option>
           </select>
         </label>
         <label for="work-date">Work date
@@ -318,7 +318,7 @@
     function demoDoctorIds(role) { return demoProviderIdsByRole[role==="anesthesia"?"anesthesia":"provider"]; }
     var demoProviderNames = Object.create(null);
     var roleNames = {provider:"Surgeon", anesthesia:"Anesthesia", rn:"Nurse"};
-    var demoNurseNames = {"marina":"Nurse Marina · PACU RN","shelly":"Nurse Shelly · Circulating RN","coral":"Nurse Coral · PACU RN","finn":"Nurse Finn · Recovery RN","dory":"Nurse Dory · Float RN","tiana":"Nurse Tiana · Charge RN"};
+    var demoNurseNames = {"rn-pacu":"Nurse Maya Patel · PACU RN","rn-circulating":"Nurse Jordan Brooks · Circulating RN","rn-pacu-2":"Nurse Elena Morales · PACU RN","rn-recovery":"Nurse Daniel Kim · Recovery RN","rn-float":"Nurse Alexis Reed · Float RN","rn-charge":"Nurse Sarah Bennett · Charge RN"};
     // === PRESENTATION 3A | SMART LAUNCH AND OAUTH CALLBACK ==================
     // A direct visit goes to launch.html; an OAuth error does not open the app.
     // The public sandbox starts authorization in launch.html.
@@ -559,7 +559,7 @@
         if(!document.getElementById("work-date").value) document.getElementById("work-date").value=activeWorkDate;
       }
       document.getElementById("demo-role").value=["provider","anesthesia","rn"].includes(selected)?selected:"provider";
-      document.getElementById("demo-rn").value="tiana";
+      document.getElementById("demo-rn").value="rn-charge";
 
       updateSignInRole();
       loadSyntheticExample();
@@ -2624,7 +2624,7 @@
       document.getElementById("assigned-anesthesia-heading").hidden = !showCareTeam || !syntheticWorkspace;
       document.getElementById("assigned-rn-heading").hidden = !showCareTeam;
       document.getElementById("room-heading").hidden = !showCareTeam;
-      document.getElementById("charge-view").hidden = syntheticWorkspace && !(activeDemoRole === "rn" && activeNurseDemoId === "tiana") && dashboardMode !== "charge";
+      document.getElementById("charge-view").hidden = syntheticWorkspace && !(activeDemoRole === "rn" && activeNurseDemoId === "rn-charge") && dashboardMode !== "charge";
       document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "charge";
       document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "charge";
       document.getElementById("assigned-provider-heading").textContent=syntheticWorkspace ? "Surgeon" : "Assigned clinician";
