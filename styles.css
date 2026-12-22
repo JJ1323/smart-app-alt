@@ -86,15 +86,6 @@ h3 { margin: 0; color: #24566b; font-size: .94rem; }
 .patient-name { margin: 0; color: var(--navy); font-size: 1.45rem; font-weight: 750; letter-spacing: -.025em; }
 .provider { margin-top: 12px; padding: 11px 14px; border-radius: 8px; background: #eef5f7; color: #355666; }
 .sign-in-card { max-width: 640px !important; margin: 5vh auto !important; padding: 32px !important; }
-.sign-in-mark {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 18px;
-  padding: 2px;
-  border-radius: 11px;
-  background: #e6f1f4;
-  object-fit: contain;
-}
 .sign-in-card .eyebrow { margin: 0; color: #397487; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
 .sign-in-card h2 { margin: 5px 0 8px; font-size: 1.5rem; }
 .sign-in-fields { display: grid; gap: 14px; margin: 22px 0; }
@@ -213,7 +204,6 @@ td.time { white-space: nowrap; }
 .empty { padding: 18px 10px; color: var(--muted); text-align: center; }
 .legend { display: flex; gap: 18px; flex-wrap: wrap; color: #51636f; font-size: .84rem; }
 .delay-note { width: 100%; min-width: 170px; padding: 7px; }
-.action-link { padding: 0; border: 0; background: none; color: var(--primary); text-decoration: underline; }
 #dashboard-footnote { margin: 15px 2px 0; font-size: .83rem; line-height: 1.55; }
 #sign-out { color: var(--muted); font-size: .88rem; }
 
@@ -263,8 +253,6 @@ td.time { white-space: nowrap; }
   .operations-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
-.training-link { display: inline-flex; align-items: center; padding: 9px 12px; border-radius: 7px; background: #155b73; color: white; font-weight: 600; text-decoration: none; }
-.training-link:hover, .training-link:focus-visible { background: #123449; text-decoration: underline; }
 .app-tabs { flex-wrap: wrap; }
 
 /* Clinical census */
