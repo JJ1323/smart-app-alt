@@ -249,7 +249,7 @@
     <p id="error" class="error" hidden role="alert"></p><p id="restart-sign-in" hidden><a href="./launch.html">Restart SMART sign-in</a></p>
   </main>
   <script src="./billing-areas.js"></script>
-  <script src="./sandbox-training.js?v=374"></script>
+  <script src="./sandbox-training.js?v=375"></script>
   <script>
     // =======================================================================
     // HL7 PRESENTATION GUIDE — SMART on FHIR (search "PRESENTATION" in source)
@@ -1708,7 +1708,26 @@
     }
 
     var billingWorkflowFields=[["In Facility","In Facility"],["In Pre-Procedure","In Pre-Procedure"],["Nurse Prep Complete","Nurse Prep Complete"],["Anesthesia MD Ready","Anesthesia MD Ready"],["Pre-Procedure Complete","Pre-Procedure Complete"],["OR Ready","OR Ready"],["Equipment Check","Equipment Check"],["In Room/Procedure Room","In Room/Procedure Room"],["Anesthesia Start","Anesthesia Start"],["Induction","Induction"],["Anesthesia Ready","Anesthesia Ready"],["Procedure Start","Procedure Start"],["Incision","Incision"],["Closing","Closing"],["Procedure End","Procedure End"],["Extubation/SGA removal","Extubation/SGA Removal"],["Anesthesia End","Anesthesia End"],["Patient OUT of Room","Out of Room Time"],["Room Cleanup Complete","Room Cleanup Complete"],["In PACU","PACU In Time"],["PACU Ready for Anesthesiologist","PACU Ready for Anesthesiologist"],["D/C Criteria Met-PACU/Higher Level of Care","PACU DC Met Time"],["PACU End","PACU End Time"],["In Phase II","Phase II In"],["Phase II Ready for Anesthesiologist","Phase II Ready for Anesthesiologist"],["D/C Criteria Met-Ph II","Phase II DC Met"],["Out of Phase II","Phase II End"],["PACU Chart Complete","Chart Verify"]];
-    var billingAutoHeaders=["Patient Name","MRN","OR / Run","Room","RN"].concat(billingWorkflowFields.map(function(field){return field[1];}),billingAreas.headers.slice(0,billingAreas.names.length),["Documentation readiness","Review details"]);
+    var transportationHeaders=["Transportation Request Placed","Transportation Arrival Time","Transporter Name"];
+    // Report documented transportation events only; request receipt is not request placement.
+    function transportationValues(chart, format) {
+      var events=(chart.events||[]).filter(function(event){return Number.isFinite(event.time)&&!event.incompleteInterval;});
+      function select(pattern) {
+        return events.filter(function(event){return pattern.test(String(event.label||"").trim());})
+          .sort(function(a,b){return a.time-b.time;});
+      }
+      var placed=select(/^(?:(?:patient )?transport(?:ation)? request(?: placed| time)?|(?:patient )?transport(?:ation)? requested|tx request(?: placed| time)?)$/i);
+      var arrived=select(/^(?:(?:patient )?transport(?:ation)? (?:arrival(?: time)?|arrived)|transporter (?:arrival(?: time)?|arrived)|tx arrival(?: time)?)$/i);
+      // Multiple distinct times cannot be paired reliably without a transport order identifier.
+      function uniqueTimes(rows){return Array.from(new Set(rows.map(function(event){return event.time;})));}
+      var multiplePlaced=uniqueTimes(placed).length>1,multipleArrived=uniqueTimes(arrived).length>1;
+      var request=placed[0],arrival=arrived[0];
+      var names=Array.from(new Set(arrived.map(function(event){return String(event.performer||"").trim();}).filter(Boolean)));
+      var name=multipleArrived||names.length>1?"Multiple documented — review":names[0]||"Not documented";
+      function value(event,multiple){return multiple?"Multiple documented — review":event?(format?format(event):stageTime(event)):"Not documented";}
+      return [value(request,multiplePlaced),value(arrival,multipleArrived),name];
+    }
+    var billingAutoHeaders=["Patient Name","MRN","OR / Run","Room","RN"].concat(billingWorkflowFields.map(function(field){return field[1];}),transportationHeaders,billingAreas.headers.slice(0,billingAreas.names.length),["Documentation readiness","Review details"]);
     function billingWorkflowTimes(chart,format){
       return billingWorkflowFields.map(function(field){var event=stageEvent(chart,field[0]);return format?format(event):stageTime(event);});
     }
@@ -1735,7 +1754,7 @@
       if(delay)issues.push("Discharge delay: verify reason");
       var room=roomDetails(chart.encounters||[]),rn=reportNurseForChart(chart,{"In PACU":p,"PACU End":end}).name;
       var vals=[formatName(chart.patient),getMRN(chart.patient),stageRoom(chart,/operating room|^OR\b/i),room.number!=="Not recorded"?room.number:room.name,rn];
-      vals.push(...billingWorkflowTimes(chart));
+      vals.push(...billingWorkflowTimes(chart),...transportationValues(chart));
       var recoveryReady=!issues.length;
       var areas=areaChecks(chart);
       issues.push(...areas.issues);
@@ -2426,7 +2445,7 @@
         }
         return "";
       }
-      var headers = ["RN","Room","MRN","Patient Name","Phase","PT Type","OR / Run","Pt. Designation","Appt Status / Admitted to Pool"].concat(billingWorkflowFields.map(function(field){return field[1];}),["TX Rec Time","TX Arrival time","Transporter"],billingAreas.headers.slice(0,billingAreas.names.length),["Overall review","Review details"]);
+      var headers = ["RN","Room","MRN","Patient Name","Phase","PT Type","OR / Run","Pt. Designation","Appt Status / Admitted to Pool"].concat(billingWorkflowFields.map(function(field){return field[1];}),transportationHeaders,billingAreas.headers.slice(0,billingAreas.names.length),["Overall review","Review details"]);
       var rows = [headers];
       billingCharts.forEach(function(chart) {
         var patient = chart.patient || {};
@@ -2437,9 +2456,6 @@
         var phase = pacuInEvent&&phaseIIEvent?"PACU / Phase II":pacuInEvent?"PACU":phaseIIEvent?"Phase II":"";
         var designation = encounterValue(chart,function(encounter){return encounter.type && textForCodeableConcept(encounter.type[0]);});
         var appointmentStatus = encounterValue(chart,function(encounter){return encounter.status || "";});
-        var txRecEvent = (chart.events || []).filter(function(event){return /transport.*(received|request)|tx rec/i.test(event.label || "");}).filter(function(event){return !Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0];
-        var txArrivalEvent = (chart.events || []).filter(function(event){return /transport.*(arriv|arrival)|tx arriv/i.test(event.label || "");}).filter(function(event){return !Number.isNaN(event.time);}).sort(function(a,b){return a.time-b.time;})[0];
-        var transporterEvent = txArrivalEvent || txRecEvent;
         rows.push([
           rnEvent ? rnEvent.performer || "" : "",
           (function(){var room=roomDetails(chart.encounters||[]);return room.number!=="Not recorded"?room.number:room.name!=="Not recorded"?room.name:"";})(),
@@ -2451,9 +2467,7 @@
           designation,
           appointmentStatus,
           ...billingWorkflowTimes(chart,function(event){return event?formatDate(event.rawTime):"";}),
-          txRecEvent ? formatDate(txRecEvent.rawTime) : "",
-          txArrivalEvent ? formatDate(txArrivalEvent.rawTime) : "",
-          transporterEvent ? transporterEvent.performer || "" : "",
+          ...transportationValues(chart,function(event){return formatDate(event.rawTime);}),
           ...areaChecks(chart).statuses,...executiveBillingRow(chart).review
         ]);
       });
