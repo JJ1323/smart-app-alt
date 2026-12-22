@@ -103,21 +103,17 @@ The public requests do not receive the SMART access token. December 2026 event t
 | Setting | Value used by PeriopPulse |
 | --- | --- |
 | Launch type | Standalone SMART on FHIR R4 clinician launch (default). |
-| Launch URL | https://jj1323.github.io/smart-app-alt/launch.html |
-| SMART sandbox | SMART Health IT R4 Launcher, `https://launch.smarthealthit.org/v/r4/sim/{preset}/fhir`. |
+| Launch URL | [Launch PeriopPulse](https://jj1323.github.io/smart-app-alt/launch.html) |
+| SMART sandbox | SMART Health IT R4 Launcher |
 | Public client ID | `perioppulse-sandbox` |
 | Redirect URI | `https://jj1323.github.io/smart-app-alt/index.html` |
 | Client library | `fhirclient@3.0.1`, loaded from jsDelivr. |
 | Default public configuration | Hospital client ID and EHR issuer are blank; `enableCensus` is false. |
 | Client type | Browser-based public client; no embedded client secret. |
 
-The exact default sandbox issuer in [`launch.html`](launch.html) is:
+**For reviewers** — [Launch PeriopPulse](https://jj1323.github.io/smart-app-alt/launch.html), choose a workspace and work date, then select **Continue to SMART sign-in**.
 
-~~~text
-https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir
-~~~
-
-The encoded path configures the sandbox scenario, not a password or token. 
+**For developers** — See [the sandbox issuer and authorization request](https://github.com/JJ1323/smart-app-alt/blob/main/launch.html#L77-L87). The app passes `sandboxIss` to the SMART client as the FHIR server address for authorization discovery. The encoded path selects the sandbox scenario.
 
 ### Requested scopes
 
