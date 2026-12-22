@@ -1,15 +1,7 @@
 /* December 2026 fictional training census. These records are generated locally
    for testing only; they are not real patients and are never sent to an EHR. */
 (function () {
-  var names = [
-    "Belle","The Beast","Lumiere","Cogsworth","Mrs. Potts","Chip","Gaston","Maurice",
-    "Plumette","LeFou","Philippe","Madame Wardrobe","The Enchanted Rose","Fifi",
-    "Monsieur D'Arque","Chef Bouche","Village Resident 16","Village Resident 17",
-    "Village Resident 18","Village Resident 19","Village Resident 20","Village Resident 21",
-    "Village Resident 22","Village Resident 23","Village Resident 24","Village Resident 25",
-    "Village Resident 26","Village Resident 27","Village Resident 28","Village Resident 29",
-    "Village Resident 30"
-  ];
+  var names = Array.from({length:31}, function(_, index){return 'Demo Patient '+String(index+1).padStart(3,'0');});
   var cases = {};
   names.forEach(function (name, index) {
     var day = index + 1;
@@ -44,13 +36,13 @@
       observation(1,"Anesthesia pre-operative assessment","08:30","Dr. Avery Morgan · Anesthesiologist"),
       observation(2,"Anesthesia start","09:15","Dr. Avery Morgan · Anesthesiologist"),
       observation(3,"General anesthesia induction","09:30","Dr. Avery Morgan · Anesthesiologist"),
-      observation(4,"Surgical incision","09:45","Nurse Shelly · Circulating RN"),
-      observation(5,"Skin closure","10:45","Dr. Coral Reef · Procedure Surgeon"),
+      observation(4,"Surgical incision","09:45","Nurse Jordan Brooks · Circulating RN"),
+      observation(5,"Skin closure","10:45","Dr. Lena Ortiz · Procedure Surgeon"),
       observation(6,"Anesthesia end","10:55","Dr. Avery Morgan · Anesthesiologist"),
-      observation(7,"Out of operating room","11:00","Nurse Shelly · Circulating RN"),
-      observation(8,"Arrival in post-anesthesia care unit (PACU)","11:15","Nurse Marina · PACU RN"),
-      observation(9,"PACU discharge criteria met","12:00","Nurse Marina · PACU RN"),
-      observation(10,"Out of PACU", index % 6 === 3 ? "12:45" : "12:20","Nurse Marina · PACU RN")
+      observation(7,"Out of operating room","11:00","Nurse Jordan Brooks · Circulating RN"),
+      observation(8,"Arrival in post-anesthesia care unit (PACU)","11:15","Nurse Maya Patel · PACU RN"),
+      observation(9,"PACU discharge criteria met","12:00","Nurse Maya Patel · PACU RN"),
+      observation(10,"Out of PACU", index % 6 === 3 ? "12:45" : "12:20","Nurse Maya Patel · PACU RN")
     ];
     cases[key] = {key:key,alias:name,anchor:anchor,patient:patient,procedure:procedure,observations:observations,
       monthlyDemo:true,source:{generator:"PeriopPulse synthetic training generator",month:"2026-12",day:day}};
@@ -60,9 +52,9 @@
 })();
 /* Full-year synthetic cases: eight providers per month, plus a second December roster. */
 (function(){
-  var providers=["Dr. Mark Greene","Dr. John Carter","Dr. Kerry Weaver","Dr. Peter Benton","Dr. Meredith Grey","Dr. Miranda Bailey","Dr. Derek Shepherd","Dr. Cristina Yang"];
-  var nurses=["Nurse Marina · PACU RN","Nurse Shelly · Circulating RN","Nurse Coral · PACU RN","Nurse Finn · Recovery RN","Nurse Dory · Float RN","Nurse Tiana · Charge RN"];
-  var names=["Rose","Ash","Willow","Robin","Hazel","River","Sky","Fern"];
+  var providers=["Dr. Liam Carter","Dr. Olivia Chen","Dr. Sofia Rivera","Dr. Ethan Warren","Dr. Amara Shah","Dr. Noah Mitchell","Dr. Lucas Nguyen","Dr. Isabella Flores"];
+  var nurses=["Nurse Maya Patel · PACU RN","Nurse Jordan Brooks · Circulating RN","Nurse Elena Morales · PACU RN","Nurse Daniel Kim · Recovery RN","Nurse Alexis Reed · Float RN","Nurse Sarah Bennett · Charge RN"];
+  var names=Array.from({length:8},function(_,i){return "Demo Patient "+String(i+1).padStart(3,"0");});
   var cases={}, existing=Object.keys(window.SYNTHEA_DEMO_CASES).length;
   for(var month=1;month<=12;month++){
     for(var i=0;i<8;i++){
@@ -88,7 +80,7 @@
 
 /* Expanded daily December census: eleven additional fictional cases per day. */
 (function(){
- var cases={}, names=["Belle","Beast","Lumiere","Cogsworth","Mrs. Potts","Chip","Gaston","Maurice","Plumette","LeFou","Philippe"], doctors=["Dr. Mark Greene","Dr. John Carter","Dr. Kerry Weaver","Dr. Peter Benton","Dr. Meredith Grey","Dr. Miranda Bailey","Dr. Derek Shepherd","Dr. Cristina Yang"], nurses=["Nurse Marina","Nurse Coral","Nurse Finn","Nurse Dory","Nurse Tiana","Nurse Shelly"];
+ var cases={}, names=Array.from({length:11},function(_,i){return "Demo Patient "+String(i+1).padStart(3,"0");}), doctors=["Dr. Liam Carter","Dr. Olivia Chen","Dr. Sofia Rivera","Dr. Ethan Warren","Dr. Amara Shah","Dr. Noah Mitchell","Dr. Lucas Nguyen","Dr. Isabella Flores"], nurses=["Nurse Maya Patel","Nurse Elena Morales","Nurse Daniel Kim","Nurse Alexis Reed","Nurse Sarah Bennett","Nurse Jordan Brooks"];
  for(var day=1;day<=31;day++)for(var i=0;i<11;i++){
   var date="2026-12-"+String(day).padStart(2,"0"),key="dec-expanded-"+day+"-"+i,id=key+"-patient",room=i%4+1,start=360+Math.floor(i/4)*160+(i%4)*10,doctor=doctors[(day+i)%8],rn=nurses[(day+i)%6]+" · PACU RN";
   function stamp(m){var t=start+m;return date+"T"+String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")+":00-06:00";}
