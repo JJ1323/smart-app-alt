@@ -187,8 +187,8 @@
 <section class="card"><div class="toolbar"><div><h2>Daily anesthesia report</h2><p class="muted" id="anes-day-copy"></p></div><button type="button" id="export-anes-daily-copy" disabled>Export daily anesthesia CSV</button></div><div class="table-wrap"><table style="min-width:1450px"><thead><tr><th>OR</th><th>Anesthesiologist</th><th>CRNA</th><th>Procedure</th><th>Surgeon</th><th>Patient Name</th><th>Patient MRN</th><th>Ready for Procedure</th><th>Anesthesia MD Ready</th><th>Equipment Check</th><th>Anesthesia Start</th><th>Induction</th><th>Anesthesia Ready</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Extubation/SGA removal</th><th>Anesthesia End</th></tr></thead><tbody id="daily-anes-rows-copy"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><h2>Daily Intra-Op Report</h2><button type="button" id="export-intra-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>Surgeon</th><th>OR</th><th>Procedure</th><th>MRN</th><th>Patient Name</th><th>In Room/Procedure Room</th><th>Procedure Start</th><th>Incision</th><th>Closing</th><th>Procedure End</th><th>Patient Out of Room</th><th>Room Cleanup Complete</th></tr></thead><tbody id="daily-intra-rows"></tbody></table></div></section>
 <section class="card" aria-labelledby="daily-patient-report-title">
-          <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily PACU report</h2><button type="button" id="export-pacu-daily">Export PACU CSV</button><p class="muted">PACU event times for the selected operation day, including incomplete charts.</p></div></div>
-          <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>DC Met Time</th><th>Pacu End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
+          <div class="toolbar"><div><h2 id="daily-patient-report-title">Daily PACU report</h2><button type="button" id="export-pacu-daily">Export PACU CSV</button><p class="muted">PACU event times and documented transportation for the selected operation day, including incomplete charts.</p></div></div>
+          <div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>DC Met Time</th><th>Pacu End Time</th><th>Chart Verify</th><th>Transportation Request Placed</th><th>Transportation Arrival Time</th><th>Transporter Name</th></tr></thead><tbody id="daily-patient-report-rows"></tbody></table></div>
         </section>
 <section class="card"><div class="toolbar"><h2>Daily Phase II Report</h2><button type="button" id="export-phase-daily" disabled>Export Excel CSV</button></div><div class="table-wrap"><table style="min-width:1000px"><thead><tr><th>RN</th><th>Room</th><th>MRN</th><th>Patient Name</th><th>Out of Room Time</th><th>Start Time</th><th>Ready for Anesthesiologist</th><th>DC Met Time</th><th>Phase II End Time</th><th>Chart Verify</th></tr></thead><tbody id="daily-phase-rows"></tbody></table></div></section>
 <section class="card"><div class="toolbar"><div><h2>Daily billing reconciliation</h2><p class="muted">All accessible cases, including charts with missing or out-of-order documentation.</p></div><button id="billing-auto-export" type="button" disabled>Export billing CSV</button><label><input id="billing-auto-refresh" type="checkbox"> Refresh every 5 minutes while Reports is open</label></div><p id="billing-auto-status" class="muted"></p><div class="table-wrap"><table><thead><tr id="billing-auto-head"></tr></thead><tbody id="billing-auto-rows"></tbody></table></div></section>
@@ -1539,6 +1539,7 @@
             dcMet:eventsByLabel["D/C Criteria Met-PACU/Higher Level of Care"]?formatDate(eventsByLabel["D/C Criteria Met-PACU/Higher Level of Care"].rawTime):"—",
             outPacu:outPacuEvent?formatDate(outPacuEvent.rawTime):"—",
             arrivalTime:inPacuEvent?inPacuEvent.time:NaN,departureTime:outPacuEvent?outPacuEvent.time:NaN,durationMinutes:durationMinutes,
+            transportation:transportationValues(chart,function(event){var date=new Date(event.time);return localDateValue(date)+" "+date.toTimeString().slice(0,5);}),
             missingRequired:missingRequired,chronologyIssues:chronologyIssues};
         }).filter(Boolean).sort(function(a,b){return a.patient.localeCompare(b.patient);});
         var monthRows=operationRows.filter(function(row){return row.operationDate.slice(0,7)===selectedDate;});
@@ -1613,6 +1614,8 @@
         });
         if(events[1]&&events[2]&&events[2].time-events[1].time<1800000)flags.push(6);
         if(events[2]&&events[3]&&events[3].time-events[2].time>1800000)flags.push(7);
+        // Transport information is optional and does not change PACU chart compliance.
+        values.push(...transportationValues(chart));
         return {values:values,flags:flags};
       });
     }
@@ -2196,7 +2199,7 @@
       });
       document.getElementById("export-pacu-daily").disabled=!pacuRows.length;
       document.getElementById("export-pacu-daily").onclick=function(){
-        downloadCsv([["RN","Room","MRN","Patient Name","Out of Room Time","Start Time","DC Met Time","Pacu End Time","Chart Verify"]].concat(dailyPacuRows().map(function(item){return item.values;})),"daily-pacu-"+selectedDay+".csv");
+        downloadCsv([["RN","Room","MRN","Patient Name","Out of Room Time","Start Time","DC Met Time","Pacu End Time","Chart Verify"].concat(transportationHeaders)].concat(dailyPacuRows().map(function(item){return item.values;})),"daily-pacu-"+selectedDay+".csv");
       };
       var selected=document.getElementById("nurse-report-filter").value;
       var monthly=document.getElementById("nurse-period").value==="monthly";
@@ -2328,15 +2331,15 @@
       var month=document.getElementById("report-date").value;
       if(activeDemoRole!=="rn" || !month)return;
       var patients=operationRows.filter(function(row){return row.operationDate.slice(0,7)===month;})
-        .map(function(row){return {date:row.operationDate,patient:row.patient,mrn:row.mrn,times:[row.arrivalTime,row.departureTime]};});
-      exportMonthlyTimes("pacu",month,patients,["In PACU","PACU End"],0,1,["In PACU arrivals","PACU End departures"]);
+        .map(function(row){return {date:row.operationDate,patient:row.patient,mrn:row.mrn,times:[row.arrivalTime,row.departureTime],extraValues:row.transportation||transportationHeaders.map(function(){return "Not documented";})};});
+      exportMonthlyTimes("pacu",month,patients,["In PACU","PACU End"],0,1,["In PACU arrivals","PACU End departures"],transportationHeaders);
     }
 
-    function exportMonthlyTimes(role,month,patients,labels,startIndex,endIndex,hourLabels) {
+    function exportMonthlyTimes(role,month,patients,labels,startIndex,endIndex,hourLabels,extraHeaders) {
       if(!patients.length)return;
       function sortTime(row){return Number.isFinite(row.times[startIndex])?row.times[startIndex]:Infinity;}
       patients.sort(function(a,b){return a.date.localeCompare(b.date)||sortTime(a)-sortTime(b)||a.patient.localeCompare(b.patient);});
-      var rows=[["Operation date","Patient","MRN"].concat(labels)];
+      var rows=[["Operation date","Patient","MRN"].concat(labels,extraHeaders||[])];
       var hours=Array.from({length:24},function(_,h){return [String(h).padStart(2,"0")+":00",0,0];});
       patients.forEach(function(row){
         var timestamps=row.times.map(function(time,index){
@@ -2346,7 +2349,7 @@
           if(index===endIndex)hours[date.getHours()][2]++;
           return localDateValue(date)+" "+date.toTimeString().slice(0,5);
         });
-        rows.push([row.date,row.patient,row.mrn].concat(timestamps));
+        rows.push([row.date,row.patient,row.mrn].concat(timestamps,extraHeaders?row.extraValues||extraHeaders.map(function(){return "Not documented";}):[]));
       });
       rows.push([],["Hour starting (local)"].concat(hourLabels));
       downloadCsv(rows.concat(hours),"monthly-"+role+"-"+month+".csv");
