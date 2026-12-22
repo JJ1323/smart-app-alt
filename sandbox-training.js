@@ -81,7 +81,7 @@ function buildTrainingCases(patients) {
       ];
       // Optional recovery transportation for demo cases, with distinct request and arrival staff.
       if(index%3===0){
-        const transporter=["Transporter Jordan","Transporter Avery","Transporter Morgan","Transporter Casey"][Math.floor(index/3)%4];
+        const transporter=["Transporter Jordan Ellis","Transporter Avery Reed","Transporter Morgan Lee","Transporter Casey Nguyen"][Math.floor(index/3)%4];
         timeline.push(["Transportation Request Placed",292,nurse],["Transportation Arrival Time",297,transporter]);
       }
       var observations=timeline.map(function(e,j){return {trainingRole:e[2]===provider?"provider":e[2]===anesthesia?"anesthesia":null,resourceType:"Observation",id:key+"-event-"+j,status:"final",code:{text:e[0]},subject:{reference:"Patient/"+id},effectiveDateTime:stamp(e[1]),performer:[{display:e[2]+" (synthetic)"}]};});
