@@ -341,7 +341,7 @@ require("node:test")("SMART-only census deduplicates pages and labels simulation
   assert.match(get("dashboard-source").textContent,/Simulated/);
   assert.ok(context.dashboardCharts[0].events.some(e=>e.label==="Incision" && Number.isFinite(e.time)));
   assert.equal(context.activeDemoRole,"rn");
-  assert.equal(context.activeNurseDemoId,"tiana");
+  assert.equal(context.activeNurseDemoId,"rn-charge");
   assert.equal(context.dashboardMode,"rn");
   assert.equal(context.activeWorkDate,"2026-12-10");
   context.renderDashboard();
