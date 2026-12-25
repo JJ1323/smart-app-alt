@@ -6,6 +6,16 @@ PeriopPulse supports perioperative documentation review, patient flow, and overn
 
 > **Use sample data only.** This is an educational prototype. Keep real patient information and hospital passwords out of the public app. Do not use it to make clinical decisions or evaluate staff.
 
+## Why PeriopPulse is needed
+
+Accurate perioperative event times support patient handoffs, reliable clinical records, OR and PACU performance measurement, and revenue integrity. An event can occur as intended but still be documented late, incorrectly or not at all.
+
+- **Documentation accuracy:** A 2026 observational study of nursing EHR timestamps across 202 surgical cases found a 17.01% overall error rate and delayed documentation for 51.40% of events (Bradley et al., 2026). These findings describe OR nursing documentation of surgical events, not a national surgeon-specific noncompliance rate.
+- **Financial impact:** Medicare anesthesia reimbursement incorporates documented time, generally one time unit per 15 minutes (Centers for Medicare & Medicaid Services, n.d., § 50). In a review of 282,432 cases, 25.6% had an anesthesia start time recorded after the in-room time; researchers estimated $703,522 in lost billable revenue over 30 months (Stone et al., 2021). At Yale New Haven Hospital, a quality improvement initiative using monthly education was associated with a decrease in estimated monthly underbilling from $52,302 to $29,300 (Warren et al., 2024). These figures are study-specific estimates, not audited losses or guaranteed savings; the affected revenue may belong to a hospital or anesthesia practice, depending on billing arrangements.
+- **Evidence for timely alerts:** A randomized trial found that anesthesia start-time documentation met the study's criteria in 87% of cases in the electronic-alert group versus 41% in the control group (Freundlich et al., 2013). In a separate study at a cancer center, on-time documentation of the immediate preoperative assessment increased from 76% to 88% after an automated alert was introduced (Tollinche et al., 2020).
+
+In contrast to time-based anesthesia professional reimbursement, surgeon professional fees are generally procedure-based (Centers for Medicare & Medicaid Services, n.d., §§ 40, 50). Incorrect surgical and PACU times can nevertheless affect clinical handoffs, facility charging where time-based charges apply, efficiency reporting, chart reconciliation and billing workflows. PeriopPulse brings missing, incomplete and out-of-sequence events to the attention of the responsible team and supports review before the daily billing handoff. It is designed to support documentation quality, not to determine that care was omitted, establish misconduct or guarantee reimbursement. A clinical pilot and financial evaluation would be needed to demonstrate its actual impact.
+
 ## Try the app
 
 **SMART authorization is required before any dashboard, patient chart or report opens.** Sign in using the SMART Health IT R4 sandbox and approve the requested access.
@@ -211,3 +221,17 @@ GitHub Pages serves the files at the root of the `main` branch. [Check the deplo
 | [dashboard.test.cjs](dashboard.test.cjs) | Tests an older interface. Some controls and reports have changed since these tests were written. |
 
 See the [demo outline](docs/credential-demo.md) for the recorded walkthrough. Search `PRESENTATION` in the source files to locate the annotated SMART authorization, token, scope and FHIR retrieval sections.
+
+## References (APA 7th edition)
+
+Bradley, A. R., Barbosa, A., Younk, L., Rocha, N., & Nichol, P. F. (2026). The limits of humans in data gathering: Documentation error rates in the electronic health record in the operating room. *Journal of Medical Systems, 50*(1), Article 17. https://doi.org/10.1007/s10916-026-02346-9
+
+Centers for Medicare & Medicaid Services. (n.d.). *Medicare claims processing manual: Chapter 12—Physicians/nonphysician practitioners* (Publication 100-04, §§ 40, 50). Retrieved December 24, 2026, from https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c12.pdf
+
+Freundlich, R. E., Barnet, C. S., Mathis, M. R., Shanks, A. M., Tremper, K. K., & Kheterpal, S. (2013). A randomized trial of automated electronic alerts demonstrating improved reimbursable anesthesia time documentation. *Journal of Clinical Anesthesia, 25*(2), 110–114. https://doi.org/10.1016/j.jclinane.2012.06.020
+
+Stone, A. B., Dangerfield, S., Preiss, D. A., & Urman, R. D. (2021). Costs of inaccurate anesthesia start time documentation within a health system. *A&A Practice, 15*(2), Article e01404. https://doi.org/10.1213/XAA.0000000000001404
+
+Tollinche, L. E., Shi, R., Hannum, M., McCormick, P., Thorne, A., Tan, K. S., Yang, G., Mehta, M., & Yeoh, C. (2020). The impact of real-time clinical alerts on the compliance of anesthesia documentation: A retrospective observational study. *Computer Methods and Programs in Biomedicine, 191*, Article 105399. https://doi.org/10.1016/j.cmpb.2020.105399
+
+Warren, M. H., Mehta, S., Glowka, L., Goncalves, O., Gutman, E., & Schonberger, R. B. (2024). Improving anesthesia start time documentation through a departmental education initiative at Yale New Haven Hospital, New Haven, United States. *Cureus, 16*(2), Article e54351. https://doi.org/10.7759/cureus.54351
