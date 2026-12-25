@@ -8,7 +8,7 @@ Use OBS Studio to capture readable application and source windows with microphon
 | 0:50-2:00 | Launch the deployed root in a new tab. Show simulated clinician sign-in, patient selection and approval. Distinguish the public demonstration roster from the selected patient. Click View SMART chart. |
 | 2:00-3:15 | Compare the selected patient with the chart. Show loadRecord, search and eventFromResource in index.html. Explain how patient references connect resources, which records came back and how role filtering works. |
 | 3:15-5:50 | Show actual source on screen. In launch.html point out the standalone issuer, discovery, client ID, callback and authorize call. Walk through each scope in smart-config.js and explain reduced grants. In index.html follow initializeSmartLaunch through ready, code exchange, patient context and authorized client requests. Use the README as preparation. Never show actual token values. |
-| 5:50-6:45 | Show returned counts versus visible events. Explain an incomplete or absent milestone and what cannot be inferred. Contrast with clearly labeled simulated times. |
+| 5:50-6:45 | Show returned counts versus visible events. Return to the simulation on December 5, 2026, open the unit or charge nurse census, and demonstrate green compliant, yellow missing times and red out-of-order cases. Open a flagged chart to show the checkpoint and explanation. |
 | 6:45-7:30 | Explain synthetic data, read-only access, secret protection, storage, downloads and validation limits. |
 
 ## Suggested oral presentation wording (0:00–0:50)
@@ -16,6 +16,14 @@ Use OBS Studio to capture readable application and source windows with microphon
 > I developed PeriopPulse to address a documentation problem in perioperative care. Even when a surgical event occurs, its time may be missing or inaccurate in the electronic health record. Bradley and colleagues reported in 2026 that 17% of surgical event timestamps recorded by nurses were incorrect. Stone and colleagues estimated over $703,000 in lost anesthesia reimbursement over 30 months in one health system. A randomized trial found 87% anesthesia start-time documentation compliance with alerts, compared with 41% without them. PeriopPulse helps surgeons, anesthesiologists, nurses, charge nurses, and patient services coordinators identify discrepancies before billing. The goal is to improve data quality, patient safety, and revenue integrity.
 
 Speak the figures as rounded values and use the [APA references in the README](../README.md#references-apa-7th-edition) as your source list. This opening takes approximately 50 seconds at a steady speaking pace.
+
+## Demonstrate the three documentation statuses (5:50–6:45)
+
+Use the authorized simulated December 5 census (Charge nurse status board for nursing, or All unit patients for a surgeon/anesthesiologist). With Show set to All patients, point to the green, yellow and red rows. Switch the Show filter to each status, then open a flagged chart. If time allows, repeat from the surgeon and anesthesia workspaces.
+
+> A green Compliant status means the required timestamps for this role's review are present and in the expected order. Yellow identifies a missing timestamp that needs review, and red identifies an event recorded out of sequence. In this simulation, a missing anesthesia start time or a closing time earlier than incision will be flagged. In the nursing view, a missing discharge-criteria timestamp or PACU end time before discharge criteria is also flagged. The statuses are calculated from the recorded times, not assigned manually. A flag is a reason to review the source record, not proof that care was missed.
+
+For the PACU timing warning, a simulated delay over 30 minutes requires review and a reason in the source record. These simulation cases are separate from the authorized SMART patient's actual returned resources; all corrections here stay in the training session.
 
 ### Optional financial and evidence talking points (for questions or a longer presentation)
 

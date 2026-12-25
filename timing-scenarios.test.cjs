@@ -1,0 +1,94 @@
+const assert = require("node:assert/strict");
+const {test} = require("node:test");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync(__dirname + "/index.html", "utf8");
+const generator = fs.readFileSync(__dirname + "/sandbox-training.js", "utf8");
+
+function setup() {
+  const nodes = {};
+  function element() {
+    return { value:"", dataset:{}, style:{}, children:[], classList:{toggle(){}},
+      addEventListener(){}, setAttribute(){}, append(...items){this.children.push(...items)},
+      appendChild(item){this.append(item)}, set textContent(value){this.text=value;this.children=[]},
+      get textContent(){return this.text||""} };
+  }
+  const get=id=>nodes[id] ||= element();
+  get("demo-role").value="rn";
+  const ctx={document:{getElementById:get,createElement:element},location:{search:""},
+    URLSearchParams, console, setInterval(){return 1},clearInterval(){}};
+  ctx.window=ctx;
+  ctx.billingAreas=require("./billing-areas.js").billingAreas;
+  vm.runInNewContext(html.split("<script>").pop().split("</script>")[0],ctx);
+  vm.runInNewContext(generator,ctx);
+  ctx.demoProviderIdsByRole={provider:["s"],anesthesia:["a"]};
+  ctx.demoProviderNames={s:"Dr. Synthetic Surgeon",a:"Dr. Synthetic Anesthesiologist"};
+  const patients=Array.from({length:372},(_,i)=>({resourceType:"Patient",id:"fixture-"+i,
+    name:[{text:"Sample "+i}],birthDate:"1980-01-01"}));
+  ctx.trainingCases=ctx.buildTrainingCases(patients);
+  const samples=Object.values(ctx.trainingCases);
+  return {ctx,get,samples};
+}
+
+test("every complete December day contains all three documentation outcomes for each role",()=>{
+  const {ctx,samples}=setup();
+  for(let day=0;day<31;day++){
+    const cases=samples.slice(day*12,day*12+12);
+    for(const role of ["provider","anesthesia","rn"]){
+      const reviews=cases.map(c=>{
+        const events=ctx.syntheticCaseEvents(c);
+        return role==="rn" ? ctx.summarizeChart(c.patient,events,c.encounters) : ctx.reviewCare(events,ctx.careReviews[role]);
+      });
+      assert.equal(reviews.filter(r=>r.complete&&!r.delayAlert&&!r.shortPacuStayAlert).length,role==="rn"?4:8);
+      assert.equal(reviews.filter(r=>r.missing>0).length,2);
+      assert.equal(reviews.filter(r=>r.outOfOrder).length,2);
+      if(role==="rn"){
+        assert.equal(reviews.filter(r=>r.delayAlert).length,2);
+        assert.equal(reviews.filter(r=>r.shortPacuStayAlert).length,2);
+      }
+    }
+  }
+});
+
+test("unit dashboard filters, colors and chart checkpoint badges reflect actual review results",()=>{
+  const {ctx,get,samples}=setup();
+  ctx.syntheticWorkspace=true;
+  ctx.authorizedSessionClient={state:{tokenResponse:{access_token:"test-only"}}};
+  ctx.dashboardMode="unit";
+  ctx.activeWorkDate="2026-12-05";
+  const day=samples.slice(48,60);
+  ctx.dashboardCharts=day.map(c=>ctx.summarizeChart(c.patient,ctx.syntheticCaseEvents(c),c.encounters));
+  for(const role of ["provider","anesthesia","rn"]){
+    ctx.activeDemoRole=role;
+    for(const [filter,expected,status] of [
+      ["compliant",role==="rn"?4:8,"Compliant"],["missing",2,"Missing times"],["out-of-order",2,"Out of order"]
+    ]){
+      get("census-status-filter").value=filter;
+      ctx.renderDashboard();
+      const rows=get("dashboard-rows").children;
+      assert.equal(rows.length,expected);
+      assert.ok(rows.every(row=>row.children.some(cell=>cell.children.some(chip=>chip.textContent.includes(status)))));
+    }
+    for(const [sample,expectedState,expectedLabel] of [
+      [day[0],"green","Recorded"],[day[1],"yellow","Missing time"],[day[2],"red","Out of order"]
+    ]){
+      const events=ctx.syntheticCaseEvents(sample);
+      ctx.showRecord(sample.patient,events,null,true,sample.encounters);
+      assert.equal(get("patient-status-card").dataset.state,expectedState);
+      const groups=get("milestones").children;
+      const rows=groups.flatMap(group=>group.children[1].children[0].children);
+      assert.ok(rows.some(row=>row.children[2].children.some(chip=>chip.textContent===expectedLabel)));
+    }
+  }
+});
+
+test("authorized resource conversion is unchanged and synthetic cases keep actual timestamps local",()=>{
+  const {ctx,samples}=setup();
+  const missing=ctx.syntheticCaseEvents(samples[1]);
+  assert.equal(missing.filter(e=>!Number.isFinite(e.time)).length,3);
+  const real={resourceType:"Observation",code:{text:"Anesthesia Start"},effectiveDateTime:"2026-12-05T07:30:00-06:00"};
+  const converted=ctx.eventFromResource("Observation",real);
+  assert.equal(converted.time,Date.parse(real.effectiveDateTime));
+  assert.equal(converted.rawTime,real.effectiveDateTime);
+  assert.equal(ctx.requireAuthorization(),false);
+});

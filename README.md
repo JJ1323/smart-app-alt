@@ -23,10 +23,11 @@ In contrast to time-based anesthesia professional reimbursement, surgeon profess
 ### Sign in and find a case
 
 1. Open the [launch page](https://jj1323.github.io/smart-app-alt/launch.html) in a browser with JavaScript and session storage enabled.
-2. Choose **Nurse** and set **Work date** to **December 5, 2026**. This date includes an example of a discharge delay.
+2. Choose **Nurse** and set **Work date** to **December 5, 2026**. This date includes compliant, missing-time, out-of-order, and PACU interval review examples in the same simulated census.
 3. Select **Continue to SMART sign-in →**. Use the demo clinician and select **Login**. Choose a sample patient if prompted, remember the name, and select **Approve**. You don’t need a hospital account or a real password.
-4. When you return, open the simulated daily census. Select **Charge nurse status board** and set **Show** to **Needs attention**.
-5. Select **Open chart**. Compare the time the patient met discharge criteria with the time they left PACU.
+4. When you return, select **Charge nurse status board** and leave **Show** set to **All patients**. A full 12-case day includes green **Compliant**, yellow **Missing times**, red **Out of order**, and separate PACU interval warnings.
+5. Use **Show → Compliant**, **Missing times**, or **Out of order** to isolate each group, then select **Open chart** to see the corresponding checkpoint and explanation. For a discharge delay, compare the time the patient met discharge criteria with the time they left PACU.
+6. Return home using the PeriopPulse logo, choose **Surgeon** or **Anesthesia**, keep the same work date and open **All unit patients**. The same simulated cases demonstrate missing closing/anesthesia start times and chronology conflicts, alongside fully compliant cases. A single provider’s assigned subset may have fewer examples.
 
 ### Explore reports and the authorized chart
 
@@ -143,6 +144,8 @@ The sandbox requests no write, wildcard or offline permissions.
 
 ### Chart review status
 
+The December simulation rotates scenarios within each 12-case day rather than applying the same error to the entire day. The statuses are calculated from the simulated timestamps, not assigned to patients as fixed labels. Individual required checkpoints display **Recorded**, **Missing time**, or **Out of order**. The chart summary and census reflect the selected role’s timing checks; correction is for training only and does not write to the EHR.
+
 | Status | What to check |
 | --- | --- |
 | Green · Compliant | The required times for this review are present and in order. |
@@ -218,6 +221,7 @@ GitHub Pages serves the files at the root of the `main` branch. [Check the deplo
 | [sandbox-training.js](sandbox-training.js) | Loads public samples and creates simulated cases. |
 | [billing-areas.js](billing-areas.js) | Checks documentation for each billing area. |
 | [styles.css](styles.css) | Controls the layout, colors and charts. |
+| [timing-scenarios.test.cjs](timing-scenarios.test.cjs) | Tests all December demo days, role-specific timestamp checks, status filters and checkpoint badges. Run with `node --test timing-scenarios.test.cjs`. |
 | [dashboard.test.cjs](dashboard.test.cjs) | Tests an older interface. Some controls and reports have changed since these tests were written. |
 
 See the [demo outline](docs/credential-demo.md) for the recorded walkthrough. Search `PRESENTATION` in the source files to locate the annotated SMART authorization, token, scope and FHIR retrieval sections.
