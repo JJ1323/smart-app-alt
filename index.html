@@ -2742,7 +2742,9 @@
         if(providerMode) action.textContent = chart.action || "No action";
         else if(chart.badInterval || chart.outOfOrder) action.textContent=chart.orderIssues.join(" ") || "Review conflicting event times";
         else if(chart.missing) action.textContent="Missing: "+chart.missingItems.milestones.map(function(item){return item.label;}).join(", ")+" — review chart";
-        else if(chart.delayAlert) {
+        else if(chart.shortPacuStayAlert) action.textContent="Review PACU interval under 30 minutes";
+        else if(!chart.delayAlert) action.textContent=chart.complete ? "No action" : "Review chart";
+        if(!providerMode && chart.delayAlert) {
           var noteInput=document.createElement("input"); noteInput.className="delay-note"; noteInput.placeholder="Enter delay reason"; noteInput.setAttribute("aria-label","Delay reason for "+chart.name);
           var noteButton=document.createElement("button"); noteButton.textContent="Mark noted"; noteButton.type="button"; noteButton.style.marginTop="5px";
           noteButton.addEventListener("click",function(){
@@ -2754,8 +2756,7 @@
             noteInput.disabled=true;
           });
           action.append(noteInput,noteButton);
-        } else if(chart.shortPacuStayAlert) action.textContent="Review PACU interval under 30 minutes";
-        else action.textContent=chart.complete ? "No action" : "Review chart";
+        }
         tr.append(comp,timeline,delay,action);
         var openCell=document.createElement("td");
         var openButton=document.createElement("button");

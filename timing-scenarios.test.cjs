@@ -92,3 +92,21 @@ test("authorized resource conversion is unchanged and synthetic cases keep actua
   assert.equal(converted.rawTime,real.effectiveDateTime);
   assert.equal(ctx.requireAuthorization(),false);
 });
+
+test("PACU delay reason remains available when another required time is missing",()=>{
+  const {ctx,get,samples}=setup();
+  ctx.syntheticWorkspace=true;
+  ctx.activeDemoRole="rn";
+  ctx.dashboardMode="charge";
+  const sample=samples[3];
+  const events=ctx.syntheticCaseEvents(sample).filter(e=>e.label!=="Patient OUT of Room");
+  const chart=ctx.summarizeChart(sample.patient,events,sample.encounters);
+  assert.equal(chart.missing,1);
+  assert.equal(chart.delayAlert,true);
+  ctx.activeWorkDate=chart.operationDate;
+  ctx.dashboardCharts=[chart];
+  get("census-status-filter").value="all";
+  ctx.renderDashboard();
+  const row=get("dashboard-rows").children[0];
+  assert.ok(row.children.some(cell=>cell.children.some(child=>child.placeholder==="Enter delay reason")));
+});
