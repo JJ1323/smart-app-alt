@@ -114,7 +114,7 @@ PeriopPulse uses a standalone SMART launch.
 | Setting | What the app uses |
 | --- | --- |
 | Starting page | [Launch PeriopPulse](https://jj1323.github.io/smart-app-alt/launch.html) |
-| FHIR server | SMART Health IT R4, [configured issuer in launch.html](https://github.com/JJ1323/smart-app-alt/blob/main/launch.html#L77-L87). |
+| FHIR server | SMART Health IT R4, [configured issuer in launch.html](https://github.com/JJ1323/smart-app-alt/blob/main/launch.html). |
 | Public client ID | `perioppulse-sandbox` |
 | Redirect URI | `https://jj1323.github.io/smart-app-alt/index.html` |
 | Client library | `fhirclient@3.0.1`, loaded from jsDelivr. The browser app has no built-in client secret. |
@@ -224,7 +224,7 @@ GitHub Pages serves the files at the root of the `main` branch. [Check the deplo
 | [timing-scenarios.test.cjs](timing-scenarios.test.cjs) | Tests all December demo days, role-specific timestamp checks, status filters and checkpoint badges. Run with `node --test timing-scenarios.test.cjs`. |
 | [dashboard.test.cjs](dashboard.test.cjs) | Tests an older interface. Some controls and reports have changed since these tests were written. |
 
-See the [demo outline](docs/credential-demo.md) for the recorded walkthrough. Search `PRESENTATION` in the source files to locate the annotated SMART authorization, token, scope and FHIR retrieval sections.
+See the [demo outline](docs/credential-demo.md) for the recorded walkthrough.
 
 ## References (APA 7th edition)
 
