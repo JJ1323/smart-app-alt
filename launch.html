@@ -64,24 +64,18 @@
       return true;
     }
 
-    // === PRESENTATION 1 | PUBLIC SANDBOX SMART AUTHORIZATION =================
-    // Standalone launch: SDK discovers the endpoints and redirects the browser
-    // to the SMART sandbox for practitioner login, patient selection and approval.
     function authorize() {
       if(!rememberWorkspace())return;
       if (!window.FHIR || !window.FHIR.oauth2) {
         showError("The SMART library did not load. Reload this page to try again.");
         return;
       }
-      // SMART Launcher R4 provider standalone preset with login and consent enabled.
       var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir";
       document.getElementById("status").textContent = "Opening SMART sandbox authorization…";
       FHIR.oauth2.authorize({
         clientId: "perioppulse-sandbox",
         completeInTarget: true,
-        // PRESENTATION 2 | Request the actual read/search scopes in smart-config.js.
         scope: window.SMART_CONFIG.sandboxScopes(true),
-        // After approval, the authorization code returns to index.html.
         redirectUri: new URL("./index.html", location.href).href,
         iss: sandboxIss
       }).catch(function (error) {
