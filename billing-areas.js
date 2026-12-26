@@ -1,4 +1,3 @@
-// Shared documentation checklist for the interactive and synthetic overnight reports.
 (function(root){
   const areas = {
     "Pre-procedure":["In Facility","In Pre-Procedure","Nurse Prep Complete","Pre-Procedure Complete","OR Ready"],
