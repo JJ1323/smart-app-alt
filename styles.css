@@ -237,7 +237,6 @@ td.time { white-space: nowrap; }
 #quality-review .table-wrap { margin-top: 10px; max-height: 22rem; overflow: auto; }
 #quality-review td:last-child { white-space: normal; min-width: 18rem; line-height: 1.5; }
 
-/* Keep report controls and column headings accessible while reviewing long lists. */
 .operations-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
 #reports-panel .card { min-width: 0; padding: 15px 17px; margin-bottom: 14px; }
 #reports-panel .card > .table-wrap { max-height: min(38vh, 22rem); }
@@ -255,7 +254,6 @@ td.time { white-space: nowrap; }
 
 .app-tabs { flex-wrap: wrap; }
 
-/* Clinical census */
 .dashboard-modal { padding: 0; background: #edf2f6; backdrop-filter: none; }
 .dashboard-panel { max-width: 1720px; min-height: 100vh; padding: 0 22px 18px; border: 0; border-radius: 0; box-shadow: none; }
 .census-brand { display: flex; align-items: center; gap: 16px; margin: 0 -22px 16px; padding: 12px 22px; background: #103047; color: #d3e4ec; font-size: 13px; }
@@ -294,7 +292,6 @@ td.time { white-space: nowrap; }
   .summary-tile { padding: 6px 8px; gap: 6px; }
 }
 
-/* Operations workspace */
 :root{--canvas:#f2f5fa;--ink:#162d47;--muted:#52677e;--line:#dbe4ee;--primary:#096d72;--primary-dark:#07565f;--shadow:0 3px 12px #203c5b08}
 header,.dashboard-panel .census-brand{background:linear-gradient(112deg,#102942,#124961 72%,#09656c)}
 header{padding:14px max(22px,calc((100% - 1380px)/2))}
@@ -370,7 +367,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid #368ad9;outline-off
 #reports-panel .turn-late td:last-child{color:#984107;background:#fff3d9;font-weight:700}
 #reports-panel input[type=number]{width:100px}
 
-/* Hourly reports: readable grouped bars, aligned to the exact local-hour table. */
 .operations-grid.pacu-flow-grid { grid-template-columns:minmax(0,1fr);gap:0; }
 .hourly-graph { margin:14px 0 18px; min-width:0; padding:14px 12px 10px; border:1px solid var(--line); border-radius:12px; background:#fff; }
 .hourly-graph-legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin:0 0 14px; font-size:12px; color:#304860; }
@@ -395,7 +391,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid #368ad9;outline-off
 .hourly-graph-empty { margin:0 0 6px;font-size:12px; }
 @media(max-width:600px){.hourly-graph{padding:10px 8px}.hourly-graph-layout{height:170px}.hourly-graph-legend{gap:6px 12px}}
 
-/* Individual required checkpoint status; text labels also convey the state. */
 #milestones tr.checkpoint-warning td { background: #fff8e8; }
 #milestones tr.checkpoint-warning td:first-child { border-left: 3px solid #d49a28; }
 #milestones tr.checkpoint-warning .time { color: #80590d; font-weight: 650; }
