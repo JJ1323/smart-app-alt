@@ -1,4 +1,3 @@
-// Public SMART R4 demographics only. Never send a SMART token to this endpoint.
 async function sandboxRoster() {
   const origin="https://r4.smarthealthit.org";
   let url=origin+"/Patient?_count=250&_elements=id,name,gender,birthDate,deceased,active";
@@ -53,7 +52,6 @@ async function sandboxDoctors() {
   return Array.from(doctors.values());
 }
 
-// Patients and doctors come from FHIR. Roles, events and nurse names are simulated.
 function buildTrainingCases(patients) {
   const cases=Object.create(null);
   const nurseIds=Object.keys(demoNurseNames);
@@ -79,8 +77,6 @@ function buildTrainingCases(patients) {
       var timeline=[
         ["In Facility",0,nurse],["In Pre-Procedure",10,nurse],["Nurse Prep Complete",30,nurse],["IR MD Ready",35,provider],["Anesthesia MD Ready",40,anesthesia],["Room Setup Complete",45,nurse],["Pre-Procedure Complete",50,nurse],["Equipment Check",55,anesthesia],["In Room/Procedure Room",60,nurse],["Anesthesia Start",65,anesthesia],["Induction",75,anesthesia],["Anesthesia Ready",85,anesthesia],["Procedure Start",105,provider],["Physician Start",105,provider],["Incision",110,provider],["Closing",160,provider],["Physician End",170,provider],["Procedure End",170,provider],["Extubation/SGA removal",175,anesthesia],["Anesthesia End",180,anesthesia],["Patient OUT of Room",185,nurse],["Room Cleanup Complete",200,nurse],["In PACU",190,nurse],["PACU Ready for Anesthesiologist",200,nurse],["D/C Criteria Met-PACU/Higher Level of Care",235,nurse],["PACU End",250,nurse],["In Phase II",255,nurse],["Phase II Ready for Anesthesiologist",265,nurse],["D/C Criteria Met-Ph II",290,nurse],["Out of Phase II",300,nurse],["PACU Chart Complete",305,nurse]
       ];
-      // Rotate validation scenarios within every day's census. Only synthetic
-      // timestamps are changed; the actual authorized SMART chart is untouched.
       const scenario=index%6;
       function setOffset(label,offset) {
         const item=timeline.find(event=>event[0]===label);
@@ -91,26 +87,24 @@ function buildTrainingCases(patients) {
         setOffset("Anesthesia Start",null);
         setOffset("D/C Criteria Met-PACU/Higher Level of Care",null);
       } else if(scenario===2) {
-        setOffset("Closing",100);  // before incision (110)
-        setOffset("Induction",60);  // before anesthesia start (65)
-        setOffset("PACU End",225);  // before discharge criteria (235)
+        setOffset("Closing",100);
+        setOffset("Induction",60);
+        setOffset("PACU End",225);
       } else if(scenario===3) {
-        setOffset("PACU End",285); // 50 minutes after discharge criteria
+        setOffset("PACU End",285);
         timeline.forEach(function(item){
           if(["In Phase II","Phase II Ready for Anesthesiologist","D/C Criteria Met-Ph II","Out of Phase II","PACU Chart Complete"].includes(item[0]))item[1]+=35;
         });
       } else if(scenario===4) {
-        setOffset("D/C Criteria Met-PACU/Higher Level of Care",210); // 20 minutes after PACU in
+        setOffset("D/C Criteria Met-PACU/Higher Level of Care",210);
         setOffset("PACU End",225);
       }
       const recoveryExtension=scenario===3?35:0;
-      // Optional recovery transportation for demo cases, with distinct request and arrival staff.
       if(index%3===0){
         const transporter=["Transporter Jordan Ellis","Transporter Avery Reed","Transporter Morgan Lee","Transporter Casey Nguyen"][Math.floor(index/3)%4];
         timeline.push(["Transportation Request Placed",292+recoveryExtension,nurse],["Transportation Arrival Time",297+recoveryExtension,transporter]);
       }
       var observations=timeline.map(function(e,j){return {trainingRole:e[2]===provider?"provider":e[2]===anesthesia?"anesthesia":null,resourceType:"Observation",id:key+"-event-"+j,status:"final",code:{text:e[0]},subject:{reference:"Patient/"+id},effectiveDateTime:Number.isFinite(e[1])?stamp(e[1]):undefined,performer:[{display:e[2]+" (synthetic)"}]};});
-      // Independent scheduled duration estimates for demonstration only, not derived from actual chart times.
       const expectedORMinutes=[100,115,125,140,150,120,135][index%7];
       cases[key]={key,patient,procedure,observations,anchor:stamp(105),expectedORMinutes,encounters:[{resourceType:"Encounter",id:key+"-encounter",status:"finished",subject:{reference:"Patient/"+id},period:{start:stamp(0),end:stamp(305+recoveryExtension)},location:[{location:{display:"OR "+(index%4+1)}},{location:{display:"PACU "+(index%12+1)}}],participant:[{type:[{text:"Surgeon"}],individual:{display:provider}},{type:[{text:"Anesthesiologist"}],individual:{display:anesthesia}},{type:[{text:"PACU RN"}],individual:{display:nurse}}]}]};
   });
