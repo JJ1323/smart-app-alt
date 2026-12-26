@@ -256,6 +256,7 @@
     var authorizedSessionClient = null;
     var authExpiryTimer = null;
 
+    // ===== ACCESS TOKEN & EXPIRATION =====
     function hasAuthorizedSession(client) {
       var state=client && client.state;
       return !!(state && state.tokenResponse && typeof state.tokenResponse.access_token==="string" && state.tokenResponse.access_token.trim() &&
@@ -272,6 +273,7 @@
       location.replace(window.SMART_CONFIG && window.SMART_CONFIG.clientId ? "./" : "./launch.html");
     }
 
+    // ===== AUTHORIZATION REQUIRED =====
     function requireAuthorization() {
       if(hasAuthorizedSession(authorizedSessionClient))return true;
       document.getElementById("app").hidden=true;
@@ -295,6 +297,7 @@
     var demoProviderNames = Object.create(null);
     var roleNames = {provider:"Surgeon", anesthesia:"Anesthesia", rn:"Nurse"};
     var demoNurseNames = {"rn-pacu":"Nurse Maya Patel · PACU RN","rn-circulating":"Nurse Jordan Brooks · Circulating RN","rn-pacu-2":"Nurse Elena Morales · PACU RN","rn-recovery":"Nurse Daniel Kim · Recovery RN","rn-float":"Nurse Alexis Reed · Float RN","rn-charge":"Nurse Sarah Bennett · Charge RN"};
+    // ===== SMART CALLBACK =====
     function initializeSmartLaunch() {
       if (!isSmartLaunch) {
         if(window.SMART_CONFIG && window.SMART_CONFIG.clientId){
@@ -345,6 +348,7 @@
           return;
         }
         try {
+          // ===== AUTHORIZATION CODE / TOKEN EXCHANGE =====
           FHIR.oauth2.ready().then(openAuthorizedWorkspace).catch(function() {
             showError(new Error("Could not complete SMART sign-in or read the selected chart. Restart the launch and check access."));
           });
@@ -429,6 +433,7 @@
       return !!server && server.startsWith("https://launch.smarthealthit.org/");
     }
 
+    // ===== AUTHORIZED PATIENT ACCESS =====
     async function openAuthorizedWorkspace(client) {
       if(!hasAuthorizedSession(client))throw new Error("SMART authorization did not provide an active access token. Restart sign-in.");
       if(isSandboxClient(client) && !(window.SMART_CONFIG && window.SMART_CONFIG.clientId)) {
@@ -523,6 +528,7 @@
       loadSyntheticExample();
     }
 
+    // ===== FHIR RESOURCES RETRIEVED =====
     function loadRecord(client) {
       if(!requireAuthorization() || client!==authorizedSessionClient) return Promise.reject(new Error("SMART authorization is required."));
       var results = {};
@@ -555,6 +561,7 @@
       });
     }
 
+    // ===== AUTHORIZED FHIR REQUESTS =====
     function search(client, type, patientId, results) {
       var failures = 0;
       var queries = [
@@ -587,12 +594,14 @@
       });
     }
 
+    // ===== FHIR PRACTITIONER IDENTITY =====
     function readProvider(client) {
       var user = client.user;
       if (!user || typeof user.read !== "function") return Promise.resolve(null);
       return user.read().catch(function () { return null; });
     }
 
+    // ===== FHIR EVENT TIME MAPPING =====
     function eventFromResource(type, resource) {
       var raw = type === "Procedure" ? (resource.performedDateTime || (resource.performedPeriod && (resource.performedPeriod.start || resource.performedPeriod.end)) || resource.performedString || "")
         : (resource.effectiveDateTime || (resource.effectivePeriod && (resource.effectivePeriod.start || resource.effectivePeriod.end)) || resource.effectiveInstant || resource.effectiveString || "");
@@ -665,6 +674,7 @@
 
     var trainingCases=Object.create(null);
     var rosterLoading;
+    // ===== SEPARATE SIMULATED CENSUS =====
     async function loadSandboxTrainingPatients() {
       if(!requireAuthorization())throw new Error("SMART authorization is required.");
       if(Object.keys(trainingCases).length)return;
