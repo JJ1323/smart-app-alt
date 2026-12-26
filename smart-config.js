@@ -37,6 +37,7 @@ window.SMART_CONFIG = {
   enableCensus: false,
   requestOnlineAccess: true,
 
+  // ===== SMART READ / SEARCH SCOPES =====
   scopes(metadata, standalone, clinician) {
     const capabilities = metadata.capabilities || [];
     const supported = metadata.scopes_supported || [];
@@ -54,6 +55,7 @@ window.SMART_CONFIG = {
     return scopes.join(" ");
   },
 
+  // ===== SANDBOX SCOPES =====
   sandboxScopes(clinician) {
     return this.scopes({capabilities:["permission-v2", "context-standalone-encounter"]}, true, clinician);
   },
