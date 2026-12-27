@@ -1,99 +1,170 @@
-# PeriopPulse — HL7 SMART on FHIR recording guide
+# PeriopPulse — HL7 recording guide
 
-Target: **8 minutes 55 seconds**, leaving approximately one minute for loading and transitions. Rehearse once with a stopwatch; speak naturally and use your own words. This is a recording walkthrough, not a slide-only presentation.
+**Target runtime: 8:50.** Show the application first, then the code. You only need to switch OBS scenes once. The presentation covers requirements 1–5, in a natural demonstration order rather than rubric order. Rehearse with a stopwatch and allow the remaining 70 seconds for loading.
 
-- [Live application](https://jj1323.github.io/smart-app-alt/launch.html)
-- [Repository](https://github.com/jj1323/smart-app-alt)
-- [README and launch instructions](../README.md)
+- [Open the application](https://jj1323.github.io/smart-app-alt/launch.html)
+- [Open the GitHub repository](https://github.com/jj1323/smart-app-alt)
+- [README](../README.md)
 
-## Prepare OBS before recording
+## Before recording
 
-Open the application in a fresh browser tab. Pre-open the source links below in a separate browser window so you can switch between application and code without searching. Use window capture, zoom GitHub code until it is legible and hide the browser address bar, other tabs, developer tools, browser storage and notifications. Never display a real password, authorization code, access token, or patient information from a real hospital. Use only sandbox records. 
+- **OBS scene 1 — Application:** Capture the browser window with the deployed launch page.
+- **OBS scene 2 — Code:** Capture a separate browser window with the GitHub links below opened in order. Zoom in until the code is readable.
+- Keep this script beside you, not on the captured screen. Hide address bars, private tabs, notifications, browser storage and developer tools.
+- Use the SMART synthetic sandbox only. Do not display passwords, authorization codes, actual access tokens or real patient information.
 
-## 0:00–0:45 | Requirement 1: Purpose and audience
+# Scene 1 — Application demonstration (0:00–4:15)
 
-**Show:** PeriopPulse launch page.
+Stay on the application screen for this entire section.
 
-**Say:** “My name is Jennifer Johnston, and I developed PeriopPulse, a SMART on FHIR perioperative documentation review application. It is designed for surgeons, anesthesia clinicians, nurses, charge nurses and patient services coordinators. In a surgical workflow, an event may occur but its timestamp can be missing, inaccurate or recorded out of order. These discrepancies can reduce the accuracy of billing reconciliation and operating room logistics, including room utilization, turnover and patient-flow measurements.
+## 0:00–0:40 | Introduce PeriopPulse
 
-The starter application displayed a patient record. I expanded it into a role-based daily census, event-time validation, patient-flow graphics, OR efficiency reports and an overnight billing report. The goal is to identify documentation problems that affect billing accuracy and OR logistics.”
+**Show:** Application launch page.
 
-## 0:45–1:55 | Live SMART authorization
+**Say:**
 
-**Show:** Choose Surgeon or Anesthesia and December 5, 2026 → Continue to SMART sign-in → choose a demo practitioner and select Login → Approve. If the sandbox separately prompts for patient context, follow that sandbox step only. On return, select the simulated staff member and open the dashboard. Patients are assigned automatically. Do not show the address bar.
+> My name is Jennifer Johnston, and I developed PeriopPulse, a SMART on FHIR perioperative documentation review application.
+>
+> It is designed for surgeons, anesthesia clinicians, nurses, charge nurses and patient services coordinators. Missing, incorrect or out-of-order surgical event times can affect billing accuracy and OR logistics, including room utilization, turnover and patient flow.
+>
+> I expanded the starter patient-record application into a daily staff-centered census, event-time validation, operational visualizations and billing reports.
 
-**Say:** “PeriopPulse begins with a standalone launch. My selected workspace and work date control the simulated operational view, not the permissions granted by the server. When I continue, the SMART authorization server handles sign-in and approval. I sign in as a provider rather than choosing an individual patient to manage. The sandbox supplies patient context for the authorized SMART chart; that is separate from the simulated provider's assigned patient list. After approval, the app returns to its callback page. The app requires an active authorized session and reads the patient identified by the authorization context before opening the workspace. Denied or expired authorization does not open the dashboard.”
+## 0:40–1:45 | Sign in and open the provider dashboard
 
-## 1:55–4:25 | Requirement 3: Show the actual SMART code
+**Show:** Choose Surgeon or Anesthesia → December 5, 2026 → Continue to SMART sign-in → choose a demo practitioner → Login → Approve. If the sandbox separately prompts for patient context, follow that sandbox step only. On return, select the simulated provider and open their dashboard. Patients are assigned automatically.
 
-Open each highlighted region in sequence; these are real source lines, not a recreated example.
+**Say:**
 
-| Screen | What to point to |
-| --- | --- |
-| [launch.html — lines 67–89](https://github.com/jj1323/smart-app-alt/blob/main/launch.html#L67-L89) | Standalone launch, issuer, public client ID, scopes, redirect URI and FHIR.oauth2.authorize() |
-| [smart-config.js — lines 40–61](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L40-L61) | Actual requested scope builder and sandbox preset |
-| [index.html — lines 253–256](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L253-L256) | Callback parameters and optional EHR launch detection |
-| [index.html — lines 355–359](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L355-L359) | FHIR.oauth2.ready() |
-| [index.html — lines 261–286](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L261-L286) | Token presence, expiration, local session clearing, authorization gate |
-| [index.html — lines 440–450](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L440-L450) | Authorized SMART patient read before simulated workspace |
+> I begin by selecting a staff role and work date. SMART sign-in and approval are required. The sandbox identifies the practitioner and supplies the authorized patient context separately from the simulated operational census. Once authorization succeeds, I select the simulated provider. Their assigned patients are already populated, and they can also review the unit census.
 
-**Say:** “This is launch.html. The launch type is standalone, so the application supplies the server address rather than relying on an EHR launch parameter. The issuer, or iss, is the SMART Health IT R4 sandbox FHIR base URL. I use the fhirclient JavaScript SMART SDK, version 3.0.1. Its authorization function discovers the server's SMART configuration, including the authorization and token endpoints.
+## 1:45–2:25 | Show authorized FHIR information
 
-The public client ID, perioppulse-sandbox, identifies the application. It is not a password or a secret, and it is not an access token. The requested scopes are built in smart-config.js. Launch/patient requests patient context; launch/encounter requests visit context if available. Openid and fhirUser request user identity and the corresponding FHIR user record.
+**Show:** Dashboard → View SMART chart. Point to the patient returned by the authorization context, the resource counts and SMART chart history. If available, open a returned Procedure or Observation.
 
-The patient-scoped read and search permissions cover Patient for demographics, Procedure for procedures, Observation for recorded results and events, and Encounter for visits and locations. User-level Practitioner and PractitionerRole permissions support clinician identity and roles. These are read and search requests, not write access. The server determines the actual grants, which can be narrower than requested.
+**Say:**
 
-The redirect URI is https://jj1323.github.io/smart-app-alt/index.html. It is resolved from the launch page, and it must match the callback the authorization server expects. FHIR.oauth2.authorize starts the flow. The browser goes to the authorization server, the user approves, and the browser returns with a short-lived authorization code and state.
+> This is the authorized SMART chart. The application retrieves patient information and related procedures, observations, encounters and available clinician identity. The counts show resources returned before role filtering. The sandbox might not contain specific surgical timestamps, so unavailable information is not presented as proof an event did not occur. This chart is separate from the simulated daily census.
 
-Here in index.html, FHIR.oauth2.ready handles the return. The SDK checks the authorization state and exchanges the code for an access token as needed, using PKCE when supported. It returns an authorized FHIR client. My code checks token presence and expiration and verifies the patient context by reading the selected patient before opening the workspace. The SDK attaches the token to authorized FHIR requests. The access token itself is never shown.”
+## 2:25–4:15 | Demonstrate documentation review and operational reports
 
-**If asked:** The optional configured EHR path is not the demo launch. [smart-config.js, lines 63–78](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L63-L78) retrieves configuration metadata for that path, and [lines 80–88](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L80-L88) check grants for optional EHR census access. The standalone SDK handles discovery itself.
+**Show in order:**
 
-## 4:25–5:40 | Requirement 2: FHIR retrieval and use
+1. Return to the simulated workspace using Reports → Show simulated reports or the available return-to-simulation control.
+2. Use the PeriopPulse logo to select Nurse and December 5, 2026; open Charge nurse status board → All patients. Point out green, yellow and red statuses. Open one flagged chart.
+3. Reports → PACU → PACU case details → Needs review.
+4. Reports → OR Efficiency → Expected vs actual OR time and turnover, if time permits.
+5. Reports → Daily Reports & Billing → Export daily billing Excel. Point to the report without opening a sensitive file.
 
-**Show live:** Dashboard → View SMART chart. Point to the patient supplied by the SMART authorization context, returned resource counts and SMART chart history. Show a real returned Procedure or Observation if available; explain when no matching events are returned.
+**Say:**
 
-**Show code:** [FHIR resources retrieved — index.html 535–565](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L535-L565), [patient-specific search — 568–599](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L568-L599), [clinician identity and time mapping — 601–615](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L601-L615).
+> This is the simulated operational census. Patient and practitioner demographics come from public synthetic FHIR samples, while surgical times, room assignments and demonstration errors are constructed locally.
+>
+> Green means the required documentation checks passed. Yellow indicates missing or unusable times or an interval warning, and red indicates an out-of-order event. Opening a chart identifies the exact timestamp needing review. A documentation flag does not establish that care did not occur.
+>
+> The PACU case report shows recovery milestones, chart verification and transportation. It highlights missing or out-of-order times, plus simulated interval warnings. The 30-minute review thresholds are not clinical standards. The OR efficiency report compares simulated expected duration with recorded time and shows room turnover.
+>
+> The daily billing report includes accessible cases even if their documentation is incomplete, with departments kept separate for morning billing review. The app supports reconciliation; it does not calculate reimbursement or approve claims.
 
-**Say:** “This is the authorized SMART patient's chart, separate from the operational simulation. The loadRecord function uses client.patient.id and reads Patient, Procedure, Observation and Encounter. ReadProvider uses client.user.read to retrieve the available clinician identity. The search function uses the patient reference, checks that returned records belong to that patient, follows pages and removes duplicates. Procedure performed times and Observation effective times are mapped into timeline entries; Encounter supplies visit and location information when present. The returned counts are shown before role filtering. The sandbox may have a patient's health history without surgical timestamps, and the application must not invent those missing times.”
+# SWITCH OBS TO SCENE 2 — Code
 
-## 5:40–7:30 | Requirements 1 and 4: Demonstrate documentation review and reports
+## Scene 2 — GitHub code walkthrough (4:15–8:50)
 
-**Show live:** Return to the simulated workspace using Reports → Show simulated reports, or the available return-to-simulation control. Use the PeriopPulse logo to select Nurse, set December 5, 2026 and open Charge nurse status board → All patients. Open one missing-time or out-of-order chart. Show the review explanation and return home. Open Reports → PACU → PACU case details, filter Needs review, then open Daily Reports & Billing and point to the daily billing export. If time permits, briefly show the surgeon or anesthesia workspace and OR efficiency comparison.
+Stay on GitHub for the remainder of the recording. Click the highlighted links in order, and narrate only the points next to each link.
 
-**Say:** “This is the simulated daily census. Patient and practitioner demographics come from public synthetic FHIR samples. The operational timelines, assigned roles, room assignments and demonstration errors are constructed locally. The simulation illustrates what the application can do, not what the authorized SMART patient's chart contains.
+## 4:15–5:10 | Launch type, issuer, client ID, redirect URI and starting authorization
 
-Green means the required checks for this review passed. Yellow identifies a missing or unusable timestamp or a timing warning. Red identifies a chronology conflict. Here I can see which time needs review rather than just a general warning. Missing documentation does not prove clinical care did not occur.
+**Show:** [launch.html — highlighted lines 67–89](https://github.com/jj1323/smart-app-alt/blob/main/launch.html#L67-L89)
 
-The PACU case-detail report displays one row per case, with recovery milestones, chart completion and transportation. It highlights specific times needing review, including simulated arrival-to-criteria intervals under 30 minutes and criteria-to-departure delays over 30 minutes. These thresholds are review prompts, not clinical standards. Invalid intervals are not treated as zero.
+**Say:**
 
-The billing report includes accessible cases even when documentation is incomplete, with departments kept separate for the next morning's billing review. This supports reconciliation; it does not approve claims or calculate reimbursement.”
+> PeriopPulse uses standalone SMART launch. Here the application supplies the SMART Health IT R4 FHIR base URL, or iss. The fhirclient JavaScript library version 3.0.1 discovers the server's SMART authorization and token endpoints.
+>
+> The public client ID is perioppulse-sandbox. It identifies the application, not the user, and is not a password, client secret or access token.
+>
+> The redirect URI resolves to https://jj1323.github.io/smart-app-alt/index.html. It must match the callback expected by the authorization server.
+>
+> FHIR.oauth2.authorize starts the authorization flow and redirects the browser to the server for login and approval.
 
-**Optional code if time permits:** [chronology check — index.html 897–922](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L897-L922), [missing documentation — 1132–1142](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L1132-L1142), [PACU case review — 2017–2050](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L2017-L2050).
+## 5:10–5:55 | Requested SMART scopes
 
-## 7:30–8:35 | Requirement 5: Responsible development
+**Show:** [smart-config.js — highlighted lines 40–61](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L40-L61)
 
-**Show:** [separate simulated census — index.html 681–701](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L681-L701); [public patient request — sandbox-training.js 1–12](https://github.com/jj1323/smart-app-alt/blob/main/sandbox-training.js#L1-L12); [simulated events — sandbox-training.js 57–82](https://github.com/jj1323/smart-app-alt/blob/main/sandbox-training.js#L57-L82). Show End session, without displaying browser storage.
+**Say:**
 
-**Say:** “This project uses synthetic data only. The SMART authorization is mandatory, and the separate public roster request does not receive the SMART access token. Simulated staff assignments and event times are not represented as actual authorized FHIR records.
+> This function builds the requested scopes. Launch/patient requests patient context; launch/encounter requests visit context if supported. Openid requests user identity and fhirUser identifies the corresponding FHIR user.
+>
+> Patient read and search scopes cover Patient for demographics, Procedure for procedures, Observation for results and event times, and Encounter for visits and locations. User-level Practitioner and PractitionerRole scopes support clinician identity and roles.
+>
+> We request read and search, not write access. The server determines the actual grants, which may be narrower than requested.
 
-The public client has no embedded client secret. The SDK manages authentication state in browser session storage; I do not print tokens or commit passwords, secrets or tokens to GitHub. End session clears local session storage, but does not guarantee remote token revocation. The app has no database of its own. Training changes stay in memory, and report downloads are local files. The app requests read-only access and makes no FHIR writes.
+## 5:55–6:45 | Completing authorization and token verification
 
-It is a prototype, not production clinical software. It has not been validated in a hospital. Real surgical codes, workflow requirements, data quality and access policies may differ. Alerts must be verified in the source EHR, and the application does not submit bills or make clinical decisions.”
+**Show in order:**
 
-## 8:35–8:55 | Conclusion
+1. [index.html — FHIR.oauth2.ready(), lines 355–359](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L355-L359)
+2. [index.html — access token and authorization gate, lines 261–286](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L261-L286)
+3. [index.html — authorized patient read, lines 440–450](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L440-L450)
 
-**Show:** PeriopPulse home/launch page or the README.
+**Say:**
 
-**Say:** “PeriopPulse demonstrates how SMART on FHIR can bring authorized clinical information and documentation review into a more useful perioperative workflow. By identifying missing and inconsistent event times, the application supports billing documentation accuracy and reliable perioperative logistics reporting. My next step would be validating the timing rules and workflow with clinical stakeholders before any real-world implementation. Thank you.”
+> After approval, the browser returns with a short-lived authorization code and state. FHIR.oauth2.ready completes the callback. The SDK checks state, exchanges the code for an access token as needed using PKCE when supported, and returns an authorized FHIR client.
+>
+> My code checks token presence and expiration. It reads the sandbox patient supplied by the authorized context before allowing the simulated workspace to open. The SDK attaches the access token to authorized FHIR requests. The token itself is never displayed.
 
-Requirement 6: Not applicable. The application is staff-facing; it has no patient-facing record-sharing feature.
+## 6:45–7:35 | FHIR retrieval and processing
+
+**Show in order:**
+
+1. [index.html — resources retrieved, lines 535–565](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L535-L565)
+2. [index.html — patient-specific resource requests, lines 568–599](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L568-L599)
+3. [index.html — clinician identity and event mapping, lines 601–615](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L601-L615)
+
+**Say:**
+
+> LoadRecord reads Patient, Procedure, Observation and Encounter using the authorized patient ID. ReadProvider uses client.user.read for the available clinician identity. The search function follows FHIR result pages, verifies each resource's patient reference and removes duplicates.
+>
+> Procedure performed timestamps and Observation effective timestamps become timeline entries. Encounter information supplies visit and location context when available. The search reports unavailable or incomplete results rather than claiming there were no events.
+
+## 7:35–8:30 | Responsible development and limitations
+
+**Show in order:**
+
+1. [index.html — missing or unusable times, lines 1132–1142](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L1132-L1142)
+2. [index.html — separate simulated census, lines 681–701](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L681-L701)
+3. [sandbox-training.js — sample FHIR request, lines 1–12](https://github.com/jj1323/smart-app-alt/blob/main/sandbox-training.js#L1-L12)
+4. [index.html — end session, lines 268–277](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L268-L277)
+
+**Say:**
+
+> The application flags missing and unusable records rather than assuming completeness. It uses synthetic data only. Public sample requests do not receive the SMART token, and simulated documentation is separate from authorized FHIR records.
+>
+> There is no embedded client secret. The SDK handles session storage; passwords and tokens are not committed or printed. End session clears local session storage, not necessarily the remote token. There is no application database, training edits stay in memory, and downloads are local.
+>
+> This is a prototype, not clinical production software. It does not write to the FHIR server, make clinical decisions or submit bills. Its review rules need validation with hospital stakeholders.
+
+## 8:30–8:50 | Conclusion
+
+**Show:** Repository README, staying on the GitHub scene.
+
+**Say:**
+
+> PeriopPulse demonstrates how SMART on FHIR can support billing documentation accuracy and reliable perioperative logistics. By identifying missing and inconsistent event times and organizing operational reports, it provides a foundation for future clinical workflow validation. Thank you.
+
+Requirement 6: Not applicable. PeriopPulse is staff-facing and has no patient-facing sharing feature.
+
+## Optional reference links (not part of the timed presentation)
+
+- [SMART metadata discovery for the optional configured EHR path](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L63-L78). The standalone SDK handles discovery itself.
+- [Optional EHR census granted-scope check](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L80-L88).
+- [Chronology validation](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L897-L922).
+- [PACU case review rules](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L2017-L2050).
+- [Synthetic perioperative event generation](https://github.com/jj1323/smart-app-alt/blob/main/sandbox-training.js#L57-L82).
 
 ## Submission checklist
 
-- [ ] Run the README launch steps end to end using the deployed app.
-- [ ] Demonstrate SMART approval, callback, active authorized session and returned FHIR information; do not rely only on simulated reports.
-- [ ] Show all seven SMART code components, not just the screen.
-- [ ] Verify the recorded code is readable and no tokens, passwords or real patient data are visible.
-- [ ] Watch the uploaded YouTube recording while signed out and verify that the runtime is less than 10 minutes.
+- [ ] Run the README launch steps end to end.
+- [ ] Demonstrate actual SMART approval, successful authorized return and returned FHIR records; do not rely only on simulated reports.
+- [ ] Show all seven SMART settings and functions in code.
+- [ ] Confirm code is readable, no credentials or real patient data appear, and total recording time is less than 10 minutes.
+- [ ] Check the YouTube recording signed out.
 - [ ] Submit the deployed app, accessible repository, README and accessible YouTube link.
