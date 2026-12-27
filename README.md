@@ -24,7 +24,7 @@ In contrast to time-based anesthesia professional reimbursement, surgeon profess
 
 1. Open the [launch page](https://jj1323.github.io/smart-app-alt/launch.html) in a browser with JavaScript and session storage enabled.
 2. Choose **Nurse** and set **Work date** to **December 5, 2026**. This date includes compliant, missing-time, out-of-order, and PACU interval review examples in the same simulated census.
-3. Select **Continue to SMART sign-in →**. Use the demo clinician and select **Login**. Choose a sample patient if prompted, remember the name, and select **Approve**. You don’t need a hospital account or a real password.
+3. Select **Continue to SMART sign-in →**. Choose a demo practitioner and select **Login**, then **Approve**. If the SMART sandbox separately prompts for patient context, follow that sandbox step only. On return, select the simulated staff member; patients are automatically assigned. You don’t need a hospital account or a real password.
 4. When you return, select **Charge nurse status board** and leave **Show** set to **All patients**. A full 12-case day includes green **Compliant**, yellow **Missing times**, red **Out of order**, and separate PACU interval warnings.
 5. Use **Show → Compliant**, **Missing times**, or **Out of order** to isolate each group, then select **Open chart** to see the corresponding checkpoint and explanation. For a discharge delay, compare the time the patient met discharge criteria with the time they left PACU.
 6. Return home using the PeriopPulse logo, choose **Surgeon** or **Anesthesia**, keep the same work date and open **All unit patients**. The same simulated cases demonstrate missing closing/anesthesia start times and chronology conflicts, alongside fully compliant cases. A single provider’s assigned subset may have fewer examples.
@@ -32,12 +32,12 @@ In contrast to time-based anesthesia professional reimbursement, surgeon profess
 ### Explore reports and the authorized chart
 
 1. Return to the dashboard. Open **Reports → Daily Reports & Billing**. Check the date under **Overnight billing handoff** and select **Export daily billing Excel**. The file includes cases with incomplete records. Verify the transportation request placed time, arrival time and transporter name columns.
-2. Go to **Dashboard → View SMART chart**. Check that the name matches the patient you chose at sign-in. Look for **Records returned before role filtering**.
+2. Go to **Dashboard → View SMART chart**. Check the patient provided by the SMART authorization context. This is separate from the provider's simulated assigned patients. Look for **Records returned before role filtering**.
 3. Under **SMART chart history**, use **Show** to explore procedures, observations and visits. A patient may have a detailed health history with no recorded surgery times.
 4. To return to the full practice group, open **Reports → Show simulated reports**. In the simulation, select the PeriopPulse logo to change your role, staff member or work date. The app assigns patients automatically.
 5. Select **End session** when you finish. You’ll need to sign in again to reopen the workspace.
 
-The simulated census contains up to 372 sample patients and up to 12 cases per day in December 2026. The authorized chart is limited to the patient selected at sign-in and may contain records from other dates. If the simulation has no cases on the chosen date, select another December date.
+The simulated census contains up to 372 sample patients and up to 12 cases per day in December 2026. The authorized chart is limited to the patient provided by the SMART authorization context and may contain records from other dates. If the simulation has no cases on the chosen date, select another December date.
 
 ## 1. Users and application features
 
@@ -127,7 +127,7 @@ PeriopPulse uses the SMART library's default PKCE behavior; the SDK sends a chal
 
 | Scope | Purpose |
 | --- | --- |
-| `launch/patient` | Identify the patient selected at sign-in. |
+| `launch/patient` | Request the sandbox-provided patient context. |
 | `launch/encounter` | Identify the visit if the server provides one. |
 | `openid` | Request the signed-in user’s identity. |
 | `fhirUser` | Find the FHIR record for that user. |
