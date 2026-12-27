@@ -113,15 +113,22 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 **Say:**
 
-> Here are the permissions my app asks for. These are called scopes.
+> Scopes tell the SMART server what information PeriopPulse is asking to access.
 >
-> Launch/patient gives the app patient context. Launch/encounter asks for the visit context when available. Openid and fhirUser help identify the signed-in user and their FHIR record.
+> The first group helps the app identify the patient, the visit when available, and the healthcare provider who signs in.
 >
-> I ask to read and search Patient for patient details, Procedure for procedures, Observation for results and times, and Encounter for visits and room information.
+> The next group lets the app request patient details, procedure records, observations and visit records. I use this information to build the patient chart and review event times.
 >
-> Practitioner and PractitionerRole give me access to provider identity and role information within the user's permissions.
+> The last group lets the app request provider names and role information.
 >
-> I don't ask for write access. The server can grant fewer permissions than I request.
+> The letters R and S mean read and search. The app can request information, but it cannot change the original records. The server decides which requested permissions to grant.
+
+**Point to these actual scope names while speaking:**
+
+- `launch/patient` — patient context; `launch/encounter` — visit context when supported.
+- `openid` — signed-in user identity; `fhirUser` — the corresponding FHIR user record.
+- `patient/Patient.rs`, `patient/Procedure.rs`, `patient/Observation.rs`, `patient/Encounter.rs` — read/search the respective patient-scoped resources.
+- `user/Practitioner.rs`, `user/PractitionerRole.rs` — read/search practitioner and role records within the authorized user's access.
 
 ## 5:55–6:45 | Completing authorization and token verification
 
