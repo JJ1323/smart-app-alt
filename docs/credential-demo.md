@@ -159,21 +159,19 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 ## 6:45–7:35 | FHIR retrieval and processing
 
-**Show in order:**
+**1. [Show: Resources retrieved — index.html, lines 535–565](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L535-L565)**
 
-1. [index.html — resources retrieved, lines 535–565](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L535-L565)
-2. [index.html — patient-specific resource requests, lines 568–599](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L568-L599)
-3. [index.html — clinician identity and event mapping, lines 601–615](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L601-L615)
+> This is where my app requests information from FHIR. The patient ID from SMART tells the app which patient's records it can request. I pull patient details, procedures, observations and visits, along with available information about the signed-in provider.
 
-**Say:**
+**2. [Show: Patient-specific requests — index.html, lines 568–599](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L568-L599)**
 
-> This is the code that pulls information from FHIR.
->
-> LoadRecord uses the authorized patient ID to read the patient, procedures, observations and visits. ReadProvider retrieves available information about the signed-in user.
->
-> My search checks that the records belong to the right patient. It follows additional pages and removes duplicates.
->
-> I use procedure and observation times to build the timeline. Encounter information helps me identify visits and rooms. If a request fails, I show that information as unavailable.
+> Here, I check that the records belong to the right patient. The app goes through all the returned pages and removes duplicate records. If a request fails, the app marks that information as unavailable.
+
+**3. [Show: Clinician identity and event mapping — index.html, lines 601–615](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L601-L615)**
+
+> This part turns the procedure and observation times into chart events. Visit records help me find room and visit information when it is available. That is how the app uses returned FHIR information for its chart review.
+
+**Easy way to remember:** Request the records → check the patient → remove duplicates → use the times in the chart.
 
 ## 7:35–8:30 | Responsible development and limitations
 
