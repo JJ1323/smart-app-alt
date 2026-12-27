@@ -147,13 +147,15 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 **Say:**
 
-> After I approve access, the browser returns with a short-lived authorization code and state.
+> Once sign-in is approved, SMART sends the browser back to my app with a temporary authorization code.
 >
-> The ready function works with the SMART library to check state and exchange the code for an access token. The library uses PKCE when supported to protect that exchange.
+> The ready function uses the SMART library to check that the response belongs to this sign-in and exchange the code for an access token. PKCE helps protect that exchange by tying it to the original request.
 >
-> The library gives my app an authorized FHIR client. I check that the token exists and hasn't expired. I also read the patient supplied by the sandbox before opening the workspace.
+> Next, my app checks that the token is present and hasn't expired. It also confirms access to the patient record provided by the sandbox before opening the dashboard.
 >
-> The library sends the token with authorized FHIR requests. I never display the token.
+> The SMART library uses the token to request authorized FHIR information. The token is never shown on the screen.
+
+**Easy way to remember the order:** Sign in → code → access token → verify access → open dashboard.
 
 ## 6:45–7:35 | FHIR retrieval and processing
 
