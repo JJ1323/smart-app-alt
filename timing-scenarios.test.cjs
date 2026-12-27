@@ -170,11 +170,26 @@ test("sandbox dashboard reports authorized FHIR retrieval without a separate SMA
   assert.equal(summary.counts.Procedure,"1");
   assert.equal(summary.counts.Observation,"unavailable");
   assert.equal(summary.counts.Encounter,"1");
-  assert.match(get("sandbox-fhir-summary").textContent,/Sample Clinician/);
+  assert.equal(summary.clinician,"Sample Clinician");
+  assert.match(get("sandbox-signin-identity").textContent,/SMART sign-in: Sample Clinician/);
+  assert.match(get("sandbox-fhir-summary").textContent,/SMART authorization active · Authorized sample record/);
+  assert.doesNotMatch(get("sandbox-fhir-summary").textContent,/Sample Clinician/);
   assert.match(get("sandbox-fhir-summary").textContent,/Observation: unavailable/);
   assert.equal(get("sandbox-fhir-summary").hidden,false);
   assert.equal(ctx.activePatientSnapshot,null);
   assert.equal(ctx.clientContext,undefined);
+  get("work-date").value="2026-12-05";
+  get("work-date").checkValidity=()=>true;
+  get("demo-role").value="rn";
+  get("demo-rn").value="rn-pacu";
+  ctx.loadSyntheticExample();
+  assert.match(get("dashboard-subtitle").textContent,/Maya Patel/);
+  assert.doesNotMatch(get("sandbox-fhir-summary").textContent,/Sample Clinician/);
+  get("demo-role").value="provider";
+  get("demo-provider").value="s";
+  ctx.loadSyntheticExample();
+  assert.match(get("dashboard-subtitle").textContent,/Dr\. Synthetic Surgeon/);
+  assert.doesNotMatch(get("sandbox-fhir-summary").textContent,/Sample Clinician/);
   assert.doesNotMatch(html,/id="view-smart-chart"|id="return-simulation"/);
 });
 
