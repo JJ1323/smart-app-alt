@@ -349,7 +349,7 @@
           return;
         }
         try {
-          // ===== AUTHORIZATION CODE / TOKEN EXCHANGE =====
+          // ===== COMPLETING AUTHORIZATION: FHIR.oauth2.ready() =====
           FHIR.oauth2.ready().then(openAuthorizedWorkspace).catch(function() {
             showError(new Error("Could not complete SMART sign-in or read the selected chart. Restart the launch and check access."));
           });
