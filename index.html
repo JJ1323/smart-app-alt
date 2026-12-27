@@ -144,8 +144,9 @@
         </section>
         </div>
         <section class="card patient-review">
-          <h3 class="report-subheading" id="patient-review-title">Individual patient review</h3>
-          <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Nurse</th><th>Patient</th><th>Patient ID</th><th>In PACU</th><th>PACU End</th><th>PACU time</th><th>Attribution</th></tr></thead><tbody id="nurse-detail-rows"></tbody></table></div>
+          <div class="toolbar"><div><h2 id="patient-review-title">PACU case details</h2><p id="pacu-detail-scope" class="muted"></p></div><div class="report-controls"><label>Status <select id="pacu-case-filter" onchange="renderPacuCaseDetails(selectedInterval('flow'))"><option value="all">All cases</option><option value="review">Needs review</option><option value="complete">Checks passed</option></select></label><button id="export-pacu-detail" type="button" disabled>Export case CSV</button></div></div>
+          <div class="table-wrap"><table style="min-width:1900px"><thead><tr><th>Operation date</th><th>Patient</th><th>MRN</th><th>PACU room</th><th>Nurse</th><th>Out of Room</th><th>In PACU</th><th>PACU Ready for Anesthesiologist</th><th>D/C Criteria Met</th><th>PACU End</th><th>PACU Chart Complete</th><th>PACU time (min)</th><th>Transportation Request Placed</th><th>Transportation Arrival Time</th><th>Transporter Name</th><th>Review status</th><th>Times needing review</th></tr></thead><tbody id="nurse-detail-rows"></tbody></table></div>
+          <p class="muted">Highlighted times need review. Transportation is optional unless a transport event is recorded. Verify any suspected error in the source chart.</p>
         </section>
         </div>
 <div id="report-view-5" hidden>
@@ -1468,7 +1469,9 @@
       document.getElementById("nurse-detail-rows").textContent="";
       document.getElementById("flow-day").textContent="";
       document.getElementById("nurse-scope").textContent="";
-      document.getElementById("patient-review-title").textContent="Individual patient review";
+      document.getElementById("patient-review-title").textContent="PACU case details";
+      document.getElementById("pacu-detail-scope").textContent="";
+      document.getElementById("export-pacu-detail").disabled=true;
       document.getElementById("pull-monthly-pacu").disabled=true;
       operationRows=[];
       reportSourceCharts=[];
@@ -2002,6 +2005,89 @@
       detailBtn.onclick=function(){downloadCsv([preopCaseHeaders.slice()].concat(data.cases.map(preopCaseValues)),"preop-cases-"+period.key+".csv");};
     }
 
+
+    var pacuCaseHeaders=["Operation date","Patient","MRN","PACU room","Nurse","Out of Room","In PACU","PACU Ready for Anesthesiologist","D/C Criteria Met","PACU End","PACU Chart Complete","PACU time (min)","Transportation Request Placed","Transportation Arrival Time","Transporter Name","Review status","Times needing review"];
+    var pacuCaseMilestones=["Patient OUT of Room","In PACU","PACU Ready for Anesthesiologist","D/C Criteria Met-PACU/Higher Level of Care","PACU End","PACU Chart Complete"];
+
+    function pacuCaseDetails(chart) {
+      var events=chart.events||[],day=chartOperationDate(chart),times={},allTimes={},issues=[],flags=new Set();
+      function matching(label){return events.filter(function(e){return milestoneLabelForEvent(e.label)===label;});}
+      var hasPacu=pacuPathwayLabels.some(function(label){return matching(label).length>0;});
+      var hasPhaseII=phaseIIPathwayLabels.some(function(label){return matching(label).length>0;});
+      var phaseOnly=hasPhaseII&&!hasPacu;
+      var anesthesia=["Anesthesia MD Ready","Equipment Check","Anesthesia Start","Induction","Anesthesia Ready","Anesthesia End","Extubation/SGA removal","PACU Ready for Anesthesiologist"].some(function(label){return matching(label).length>0;});
+      var required=pacuCaseMilestones.filter(function(label){
+        if(label==="Patient OUT of Room"||label==="PACU Chart Complete")return true;
+        if(phaseOnly)return false;
+        return label!=="PACU Ready for Anesthesiologist"||anesthesia;
+      });
+      function flag(label,message){flags.add(label);issues.push(message);}
+      pacuCaseMilestones.forEach(function(label){
+        var matches=matching(label),valid=matches.filter(function(e){return Number.isFinite(e.time)&&!e.incompleteInterval;});
+        var unique=Array.from(new Set(valid.map(function(e){return e.time;}))).sort(function(a,b){return a-b;});
+        allTimes[label]=unique;
+        times[label]=unique.length===1?unique[0]:null;
+        if(unique.length>1)flag(label,label+": multiple documented times");
+        if(matches.some(function(e){return e.incompleteInterval||!Number.isFinite(e.time);}))flag(label,label+": incomplete or unusable timestamp");
+        if(!unique.length&&required.includes(label)&&!flags.has(label))flag(label,label+" not documented");
+      });
+      var chronological=pacuCaseMilestones.filter(function(label){return !phaseOnly||required.includes(label);});
+      var affected=new Set();
+      var chronology=requiredChronologyIssues(events.filter(function(e){
+        var label=milestoneLabelForEvent(e.label);
+        return chronological.includes(label)&&allTimes[label].length<=1;
+      }),chronological,affected);
+      chronology.forEach(function(issue){issues.push(issue);});
+      affected.forEach(function(label){flags.add(label);});
+      var start=times["In PACU"],dc=times["D/C Criteria Met-PACU/Higher Level of Care"],end=times["PACU End"];
+      if(start!==null&&dc!==null&&dc>=start&&dc-start<1800000)flag("D/C Criteria Met-PACU/Higher Level of Care","PACU to discharge criteria under 30 minutes — review");
+      if(dc!==null&&end!==null&&end-dc>1800000)flag("PACU End","Discharge criteria to PACU end over 30 minutes — verify delay reason");
+      function timeLabel(t){
+        var date=new Date(t),clock=stageTime({time:t});
+        return localDateValue(date)===day?clock:localDateValue(date)+" "+clock;
+      }
+      var transport=transportationValues(chart,function(e){return timeLabel(e.time);});
+      var transportRaw=transportationValues(chart,function(e){return e.time;});
+      var transportFlags=new Set();
+      if(transport.some(function(v){return v!=="Not documented";})){
+        transport.forEach(function(v,i){if(v==="Not documented"||v==="Multiple documented — review"){transportFlags.add(i);issues.push(transportationHeaders[i]+": "+v);}});
+        if(Number.isFinite(transportRaw[0])&&Number.isFinite(transportRaw[1])&&transportRaw[1]<transportRaw[0]){transportFlags.add(1);issues.push("Transportation arrival before request — review");}
+      }
+      var room=stageRoom(chart,/pacu|post.?anesthesia/i);
+      var nurse=reportNurseForChart(chart,{"In PACU":reportEvent(events,"In PACU"),"PACU End":reportEvent(events,"PACU End")}).name;
+      var values=[day||"Not recorded",formatName(chart.patient),getMRN(chart.patient),room,nurse];
+      pacuCaseMilestones.forEach(function(label){
+        var unique=allTimes[label];
+        values.push(unique.length>1?unique.map(timeLabel).join(" / "):unique.length?timeLabel(unique[0]):phaseOnly&&!required.includes(label)?"Not applicable":"Not documented");
+      });
+      var duration=start!==null&&end!==null&&end>=start?Math.round((end-start)/60000):"—";
+      values.push(duration,...transport,issues.length?"Needs review":phaseOnly?"Phase II only":"Checks passed",issues.join("; ")||"None identified");
+      return {day:day,nurse:nurse,patient:values[1],values:values,issues:issues,flags:Array.from(flags).map(function(label){return 5+pacuCaseMilestones.indexOf(label);}).concat(Array.from(transportFlags).map(function(i){return 12+i;})),phaseOnly:phaseOnly,
+        eventDates:pacuCaseMilestones.flatMap(function(label){return allTimes[label].map(function(t){return localDateValue(new Date(t));});})};
+    }
+
+    function renderPacuCaseDetails(period) {
+      var body=document.getElementById("nurse-detail-rows");
+      body.textContent="";
+      var selected=document.getElementById("nurse-report-filter").value,filter=document.getElementById("pacu-case-filter").value;
+      var cases=period.key?reportSourceCharts.map(pacuCaseDetails).filter(function(row){
+        return (!selected||row.nurse===selected)&&((row.day||"").startsWith(period.key)||row.eventDates.some(function(date){return date.startsWith(period.key);}));
+      }):[];
+      cases.sort(function(a,b){return a.day.localeCompare(b.day)||a.patient.localeCompare(b.patient);});
+      var needs=cases.filter(function(row){return row.issues.length>0;}).length;
+      var visible=cases.filter(function(row){return filter==="review"?row.issues.length>0:filter==="complete"?!row.issues.length&&!row.phaseOnly:true;});
+      visible.forEach(function(row){
+        appendReportRow(body,row.values);
+        var cells=body.lastElementChild||body.children[body.children.length-1];
+        row.flags.concat(row.issues.length?[15,16]:[]).forEach(function(i){if(cells.children[i]){cells.children[i].style.color="#b91c1c";cells.children[i].style.fontWeight="bold";}});
+      });
+      document.getElementById("patient-review-title").textContent="PACU case details";
+      document.getElementById("pacu-detail-scope").textContent=(period.key||"Choose a period")+" · "+(selected||"All nurses")+" · "+cases.length+" cases · "+needs+" need review"+(visible.length!==cases.length?" · "+visible.length+" shown":"");
+      var button=document.getElementById("export-pacu-detail");
+      button.disabled=!visible.length;
+      button.onclick=function(){downloadCsv([pacuCaseHeaders.slice()].concat(visible.map(function(row){return row.values;})),"pacu-cases-"+period.key+".csv");};
+    }
+
     function flowCounts(key) {
       var hours=Array.from({length:24},function(){return {arrivals:0,departures:0};});
       var arrivals=0,departures=0,patients=0;
@@ -2063,6 +2149,7 @@
       button.disabled=!flow.key||!counts.patients;
       button.onclick=function(){downloadCsv(csv,"pacu-flow-"+flow.mode+"-"+flow.key+".csv");};
 
+      renderPacuCaseDetails(flow);
       renderPreopReport();
       renderOrEfficiency();
     }
@@ -2139,7 +2226,6 @@
       renderExecutiveReports();
       renderDailyStageReports();
       var selectedDay=document.getElementById("report-day").value;
-      var dailyRows=operationRows.filter(function(row){return row.operationDate===selectedDay;});
       drawFlow(flowCounts(selectedDay).hours);
       renderIntervals();
       var dailyBody=document.getElementById("daily-patient-report-rows");
@@ -2154,7 +2240,6 @@
       document.getElementById("export-pacu-daily").onclick=function(){
         downloadCsv([["RN","Room","MRN","Patient Name","Out of Room Time","Start Time","DC Met Time","Pacu End Time","Chart Verify"].concat(transportationHeaders)].concat(dailyPacuRows().map(function(item){return item.values;})),"daily-pacu-"+selectedDay+".csv");
       };
-      var selected=document.getElementById("nurse-report-filter").value;
       var monthly=document.getElementById("nurse-period").value==="monthly";
       var period=monthly ? document.getElementById("report-date").value : selectedDay;
       var summaryBody=document.getElementById("nurse-summary-rows");
@@ -2165,13 +2250,7 @@
       document.getElementById("export-nurse").disabled=!metrics.length;
       document.getElementById("export-billing").disabled=!billingChartsForSelectedDay().length;
 
-      var body=document.getElementById("nurse-detail-rows");
-      body.textContent="";
-      var patients=dailyRows.filter(function(row){return !selected||row.nurse===selected;});
-      document.getElementById("patient-review-title").textContent="Individual patient review · "+(selectedDay||"Select a day")+" · "+(selected||"All nurses")+(patients.length?"":" · No matching cases");
-      patients.forEach(function(row) {
-        appendReportRow(body,[row.nurse,row.patient,row.mrn,row.inPacu,row.outPacu,formatMinutes(row.durationMinutes),row.attribution]);
-      });
+
     }
 
     function assignedNurse(name) {
