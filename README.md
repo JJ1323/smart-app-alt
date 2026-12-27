@@ -60,7 +60,7 @@ The starter app displayed a patient record. PeriopPulse adds a daily patient lis
 | **Pre-Op** | Arrivals by hour, time spent preparing for surgery and time waiting for the OR |
 | **OR Efficiency** | Cases by surgeon, expected and actual OR times, and gaps between cases in the same room |
 | **Anesthesia** | Daily case details and a monthly download with starts and ends by hour |
-| **PACU** | Arrivals and departures by hour, recovery stays, nurse activity and individual cases |
+| **PACU** | Arrivals and departures by hour, recovery stays, nurse activity and case-level milestone review with missing, out-of-order and interval flags |
 | **Daily Reports & Billing** | Separate Pre-Procedure, Anesthesia, Intra-Op, PACU and Phase II CSV reports, billing reconciliation and a consolidated daily Excel handoff |
 
 Daily Excel billing, billing reconciliation, daily PACU CSV and monthly PACU patient-level CSV include the transportation request placed time, arrival time and transporter name from the recorded arrival performer when available. Missing transportation fields are marked **Not documented**; multiple distinct timestamps require review.
@@ -197,7 +197,7 @@ The published app is an educational prototype with synthetic data; it is not app
 
 ## 6. Kill the Clipboard (optional)
 
-**Not applicable:** PeriopPulse is staff-facing, not a patient-facing record-sharing application. It reduces repetitive staff data entry through FHIR retrieval and report exports.
+**Requirement 6: Not applicable.** PeriopPulse is staff-facing, not a patient-facing record-sharing application. It reduces repetitive staff data entry through FHIR retrieval and report exports.
 
 ## Run the app locally
 
