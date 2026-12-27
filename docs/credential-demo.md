@@ -33,7 +33,7 @@ Stay on the application screen for this entire section.
 
 ## 0:40–1:45 | Sign in and open the provider dashboard
 
-**Show:** Choose Surgeon or Anesthesia → December 5, 2026 → Continue to SMART sign-in → choose a demo practitioner → Login → Approve. If the sandbox separately prompts for patient context, follow that sandbox step only. On return, select the simulated provider and open their dashboard. Patients are assigned automatically.
+**Show:** Choose Surgeon or Anesthesia → December 5, 2026 → Continue to SMART sign-in → choose a demo practitioner → Login → Approve. If the sandbox separately prompts for patient context, follow that sandbox step only. On return, the separate Staff sign-in screen opens. Select the simulated provider and continue to their dashboard. Patients are assigned automatically.
 
 **Say:**
 
@@ -41,7 +41,7 @@ Stay on the application screen for this entire section.
 >
 > I sign in through the SMART sandbox and approve access. The app requires authorization before I can continue.
 >
-> Now I choose a provider. Their patients are already assigned in the demo. I can also look at everyone in the unit.
+> Now I choose a provider on my app's separate staff sign-in screen. Their patients are already assigned in the demo. I can also look at everyone in the unit.
 
 ## 1:45–4:15 | Demonstrate documentation review and operational reports
 
