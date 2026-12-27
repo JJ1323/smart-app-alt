@@ -184,13 +184,15 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 **Say:**
 
-> I only use synthetic data. The simulated times are separate from the authorized patient chart. The public sample requests don't use the SMART access token.
+> Safety and privacy were important in designing PeriopPulse. This demonstration uses only synthetic patient data, and SMART authorization is required before the dashboard opens.
 >
-> There is no client secret in my code. I keep passwords and tokens out of GitHub and out of this recording. Ending the session clears local sign-in storage, but it does not necessarily revoke the server's token.
+> Simulated event times are kept separate from the authorized patient chart. The separate sample-data requests never receive the SMART access token.
 >
-> The app has no database of its own. Demo changes stay in memory, and report files are downloaded locally.
+> The SMART library manages the sign-in session. Passwords, client secrets and actual access tokens are kept out of the source code and recording. Ending the session clears local sign-in information; server-side token revocation is not implemented.
 >
-> This is still a prototype. It doesn't write back to the EHR, make clinical decisions or submit bills. The time checks need to be tested with hospital staff before real-world use.
+> The app has no separate database. Demo changes remain in browser memory, and reports are downloaded locally.
+>
+> PeriopPulse requests read-only access. It does not change source records, make clinical decisions or submit bills. It is a prototype that requires security and workflow validation before use in a hospital.
 
 ## 8:30–8:50 | Conclusion
 
