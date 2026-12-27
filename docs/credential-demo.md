@@ -14,9 +14,9 @@ Open the application in a fresh browser tab. Pre-open the source links below in 
 
 **Show:** PeriopPulse launch page.
 
-**Say:** “My name is Jennifer Johnston, and I developed PeriopPulse, a SMART on FHIR perioperative documentation review application. It is designed for surgeons, anesthesia clinicians, nurses, charge nurses and patient services coordinators. In a surgical workflow, an event may occur but its timestamp can be missing, inaccurate or recorded out of order. That can complicate handoffs, workflow measurement and billing reconciliation.
+**Say:** “My name is Jennifer Johnston, and I developed PeriopPulse, a SMART on FHIR perioperative documentation review application. It is designed for surgeons, anesthesia clinicians, nurses, charge nurses and patient services coordinators. In a surgical workflow, an event may occur but its timestamp can be missing, inaccurate or recorded out of order. These discrepancies can reduce the accuracy of billing reconciliation and operating room logistics, including room utilization, turnover and patient-flow measurements.
 
-The starter application displayed a patient record. I expanded it into a role-based daily census, event-time validation, patient-flow graphics, OR efficiency reports and an overnight billing handoff. The goal is to make documentation problems easier to identify before downstream reporting.”
+The starter application displayed a patient record. I expanded it into a role-based daily census, event-time validation, patient-flow graphics, OR efficiency reports and an overnight billing report. The goal is to identify documentation problems that affect billing accuracy and OR logistics.”
 
 ## 0:45–1:55 | Live SMART authorization
 
@@ -59,7 +59,7 @@ Here in index.html, FHIR.oauth2.ready handles the return. The SDK checks the aut
 
 ## 5:40–7:30 | Requirements 1 and 4: Demonstrate documentation review and reports
 
-**Show live:** Return to the simulated workspace using Reports → Show simulated reports, or the available return-to-simulation control. Use the PeriopPulse logo to select Nurse, set December 5, 2026 and open Charge nurse status board → All patients. Open one missing-time or out-of-order chart. Show the review explanation and return home. Open Reports → PACU → PACU case details, filter Needs review, then open Daily Reports & Billing and point to the daily handoff export. If time permits, briefly show the surgeon or anesthesia workspace and OR efficiency comparison.
+**Show live:** Return to the simulated workspace using Reports → Show simulated reports, or the available return-to-simulation control. Use the PeriopPulse logo to select Nurse, set December 5, 2026 and open Charge nurse status board → All patients. Open one missing-time or out-of-order chart. Show the review explanation and return home. Open Reports → PACU → PACU case details, filter Needs review, then open Daily Reports & Billing and point to the daily billing export. If time permits, briefly show the surgeon or anesthesia workspace and OR efficiency comparison.
 
 **Say:** “This is the simulated daily census. Patient and practitioner demographics come from public synthetic FHIR samples. The operational timelines, assigned roles, room assignments and demonstration errors are constructed locally. The simulation illustrates what the application can do, not what the authorized SMART patient's chart contains.
 
@@ -67,7 +67,7 @@ Green means the required checks for this review passed. Yellow identifies a miss
 
 The PACU case-detail report displays one row per case, with recovery milestones, chart completion and transportation. It highlights specific times needing review, including simulated arrival-to-criteria intervals under 30 minutes and criteria-to-departure delays over 30 minutes. These thresholds are review prompts, not clinical standards. Invalid intervals are not treated as zero.
 
-The billing report includes accessible cases even when documentation is incomplete, with departments kept separate for the next morning's handoff. This supports reconciliation; it does not approve claims or calculate reimbursement.”
+The billing report includes accessible cases even when documentation is incomplete, with departments kept separate for the next morning's billing review. This supports reconciliation; it does not approve claims or calculate reimbursement.”
 
 **Optional code if time permits:** [chronology check — index.html 897–922](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L897-L922), [missing documentation — 1132–1142](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L1132-L1142), [PACU case review — 2017–2050](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L2017-L2050).
 
@@ -85,7 +85,7 @@ It is a prototype, not production clinical software. It has not been validated i
 
 **Show:** PeriopPulse home/launch page or the README.
 
-**Say:** “PeriopPulse demonstrates how SMART on FHIR can bring authorized clinical information and documentation review into a more useful perioperative workflow. By identifying missing and inconsistent event times, the application supports data quality and timely review. My next step would be validating the timing rules and workflow with clinical stakeholders before any real-world implementation. Thank you.”
+**Say:** “PeriopPulse demonstrates how SMART on FHIR can bring authorized clinical information and documentation review into a more useful perioperative workflow. By identifying missing and inconsistent event times, the application supports billing documentation accuracy and reliable perioperative logistics reporting. My next step would be validating the timing rules and workflow with clinical stakeholders before any real-world implementation. Thank you.”
 
 Requirement 6: Not applicable. The application is staff-facing; it has no patient-facing record-sharing feature.
 
