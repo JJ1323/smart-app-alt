@@ -109,7 +109,7 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 ## 5:10–5:55 | Requested SMART scopes
 
-**Show:** [smart-config.js — highlighted lines 40–61](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L40-L61)
+**Show:** [smart-config.js — highlighted lines 40–66](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L40-L66)
 
 **Say:**
 
@@ -123,7 +123,14 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 >
 > The letters R and S mean read and search. The app can request information, but it cannot change the original records. The server decides which requested permissions to grant.
 
-**Point to these actual scope names while speaking:**
+**Point to the labeled groups while speaking:**
+
+- [Group 1 — Patient/visit context and signed-in user identity](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L46-L48)
+- [Group 2 — Patient records and event times](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L49-L51)
+- [Group 3 — Provider identity and roles](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L52-L54)
+- [Read/search permission syntax](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L44-L45)
+
+**Actual scope names for reference:**
 
 - `launch/patient` — patient context; `launch/encounter` — visit context when supported.
 - `openid` — signed-in user identity; `fhirUser` — the corresponding FHIR user record.
@@ -201,8 +208,8 @@ Requirement 6: Not applicable. PeriopPulse is staff-facing and has no patient-fa
 
 ## Optional reference links (not part of the timed presentation)
 
-- [SMART metadata discovery for the optional configured EHR path](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L63-L78). The standalone SDK handles discovery itself.
-- [Optional EHR census granted-scope check](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L80-L88).
+- [SMART metadata discovery for the optional configured EHR path](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L68-L83). The standalone SDK handles discovery itself.
+- [Optional EHR census granted-scope check](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L85-L93).
 - [Chronology validation](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L897-L922).
 - [PACU case review rules](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L2017-L2050).
 - [Synthetic perioperative event generation](https://github.com/jj1323/smart-app-alt/blob/main/sandbox-training.js#L57-L82).
