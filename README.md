@@ -2,19 +2,19 @@
 
 **[Launch PeriopPulse](https://jj1323.github.io/smart-app-alt/launch.html)** · [View the source code](https://github.com/JJ1323/smart-app-alt)
 
-PeriopPulse supports perioperative documentation review, patient flow, and overnight billing handoff. It consolidates event times across Pre-Op, Anesthesia, Intra-Op, PACU and Phase II, flags missing or out-of-order documentation, and generates daily operational and billing reports.
+PeriopPulse supports perioperative documentation accuracy, operating room logistics, and overnight billing reporting. It consolidates event times across Pre-Op, Anesthesia, Intra-Op, PACU and Phase II, flags missing or out-of-order documentation, and generates daily operational and billing reports.
 
 > **Use sample data only.** This is an educational prototype. Keep real patient information and hospital passwords out of the public app. Do not use it to make clinical decisions or evaluate staff.
 
 ## Why PeriopPulse is needed
 
-Accurate perioperative event times support patient handoffs, reliable clinical records, OR and PACU performance measurement, and revenue integrity. An event can occur as intended but still be documented late, incorrectly or not at all.
+Accurate perioperative event times support billing reconciliation, reliable clinical records, OR and PACU logistics and performance measurement, and revenue integrity. An event can occur as intended but still be documented late, incorrectly or not at all.
 
 - **Documentation accuracy:** A 2026 observational study of nursing EHR timestamps across 202 surgical cases found a 17.01% overall error rate and delayed documentation for 51.40% of events (Bradley et al., 2026). These findings describe OR nursing documentation of surgical events, not a national surgeon-specific noncompliance rate.
 - **Financial impact:** Medicare anesthesia reimbursement incorporates documented time, generally one time unit per 15 minutes (Centers for Medicare & Medicaid Services, n.d., § 50). In a review of 282,432 cases, 25.6% had an anesthesia start time recorded after the in-room time; researchers estimated $703,522 in lost billable revenue over 30 months (Stone et al., 2021). At Yale New Haven Hospital, a quality improvement initiative using monthly education was associated with a decrease in estimated monthly underbilling from $52,302 to $29,300 (Warren et al., 2024). These figures are study-specific estimates, not audited losses or guaranteed savings; the affected revenue may belong to a hospital or anesthesia practice, depending on billing arrangements.
 - **Evidence for timely alerts:** A randomized trial found that anesthesia start-time documentation met the study's criteria in 87% of cases in the electronic-alert group versus 41% in the control group (Freundlich et al., 2013). In a separate study at a cancer center, on-time documentation of the immediate preoperative assessment increased from 76% to 88% after an automated alert was introduced (Tollinche et al., 2020).
 
-In contrast to time-based anesthesia professional reimbursement, surgeon professional fees are generally procedure-based (Centers for Medicare & Medicaid Services, n.d., §§ 40, 50). Incorrect surgical and PACU times can nevertheless affect clinical handoffs, facility charging where time-based charges apply, efficiency reporting, chart reconciliation and billing workflows. PeriopPulse brings missing, incomplete and out-of-sequence events to the attention of the responsible team and supports review before the daily billing handoff. It is designed to support documentation quality, not to determine that care was omitted, establish misconduct or guarantee reimbursement. A clinical pilot and financial evaluation would be needed to demonstrate its actual impact.
+In contrast to time-based anesthesia professional reimbursement, surgeon professional fees are generally procedure-based (Centers for Medicare & Medicaid Services, n.d., §§ 40, 50). Incorrect surgical and PACU times can nevertheless affect operating room logistics, facility charging where time-based charges apply, efficiency reporting, chart reconciliation and billing workflows. PeriopPulse brings missing, incomplete and out-of-sequence events to the attention of the responsible team and supports documentation review before the daily billing report is prepared. It is designed to support documentation quality, not to determine that care was omitted, establish misconduct or guarantee reimbursement. A clinical pilot and financial evaluation would be needed to demonstrate its actual impact.
 
 ## Try the app
 
@@ -61,7 +61,7 @@ The starter app displayed a patient record. PeriopPulse adds a daily patient lis
 | **OR Efficiency** | Cases by surgeon, expected and actual OR times, and gaps between cases in the same room |
 | **Anesthesia** | Daily case details and a monthly download with starts and ends by hour |
 | **PACU** | Arrivals and departures by hour, recovery stays, nurse activity and case-level milestone review with missing, out-of-order and interval flags |
-| **Daily Reports & Billing** | Separate Pre-Procedure, Anesthesia, Intra-Op, PACU and Phase II CSV reports, billing reconciliation and a consolidated daily Excel handoff |
+| **Daily Reports & Billing** | Separate Pre-Procedure, Anesthesia, Intra-Op, PACU and Phase II CSV reports, billing reconciliation and a consolidated daily Excel billing report |
 
 Daily Excel billing, billing reconciliation, daily PACU CSV and monthly PACU patient-level CSV include the transportation request placed time, arrival time and transporter name from the recorded arrival performer when available. Missing transportation fields are marked **Not documented**; multiple distinct timestamps require review.
 
@@ -189,7 +189,7 @@ The public app runs on GitHub Pages and has no database of its own. It reads rec
 | Role, work date, sign-in state and tokens | Stay in the browser tab’s session storage. **End session** clears local session storage. The EHR may still have an active session or token. |
 | Excel and CSV downloads | Stay in Downloads or the folder you choose. Delete the files and any synced copies when you no longer need them. |
 
-The daily handoff includes one row per accessible case, even if a time is missing. The app does not email the file, assign billing codes, approve claims or submit bills.
+The daily billing report includes one row per accessible case, even if a time is missing. The app does not email the file, assign billing codes, approve claims or submit bills.
 
 Keep passwords, tokens, client secrets and real patient details out of source code, logs, screenshots and recordings. Hide the browser address bar during sign-in. Browser backups, caches and server logs may keep information under separate policies.
 
