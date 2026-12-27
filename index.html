@@ -85,7 +85,6 @@
           <div class="report-controls" style="margin-top:12px;align-items:center">
             <span id="report-coverage" class="muted" aria-live="polite"></span>
             <button id="use-report-date" type="button" hidden></button>
-            <button id="return-simulation" type="button" hidden>Show simulated reports</button>
           </div>
           <p id="report-status" class="muted" aria-live="polite">Choose a day and month, then refresh reports.</p>
           <details id="quality-review" hidden>
@@ -198,7 +197,8 @@
       <section id="dashboard-modal" class="dashboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashboard-title">
         <div class="dashboard-panel">
           <div class="census-brand"><button type="button" id="census-home" aria-label="PeriopPulse home" title="Return to homepage" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left"><strong>Periop<span>Pulse</span></strong></button><span>Perioperative Services</span><span id="dashboard-source" class="source-tag"></span></div>
-          <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-work-date" style="font-weight:650;margin:4px 0;color:inherit"></p><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="view-smart-chart" type="button" hidden>View SMART chart</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <div class="toolbar"><div><h2 id="dashboard-title">Chart compliance dashboard</h2><p id="dashboard-work-date" style="font-weight:650;margin:4px 0;color:inherit"></p><p id="dashboard-subtitle" class="muted">Loading accessible charts…</p></div><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button id="refresh-dashboard" type="button">Refresh</button><button id="open-reports-from-dashboard" type="button">Reports</button><button id="close-dashboard" type="button">Close</button></div></div>
+          <p id="sandbox-fhir-summary" class="muted" aria-live="polite" hidden></p>
           <div class="dashboard-tabs"><button id="provider-view" type="button" aria-pressed="true">My patients</button><button id="unit-view" type="button" aria-pressed="false">All unit patients</button><button id="charge-view" type="button" aria-pressed="false">Charge nurse status board</button></div>
           
           <div id="charge-alert" class="charge-alert" hidden role="alert" aria-live="polite"></div>
@@ -269,6 +269,8 @@
     function endAuthorizedSession() {
       authorizedSessionClient=null;
       clientContext=null;
+      document.getElementById("sandbox-fhir-summary").hidden=true;
+      document.getElementById("sandbox-fhir-summary").textContent="";
       if(authExpiryTimer)clearInterval(authExpiryTimer);
       document.getElementById("app").hidden=true;
       document.getElementById("provider-entry").hidden=true;
@@ -464,7 +466,8 @@
 
       document.getElementById("smart-launch-status").textContent="Loading SMART sandbox patients and preparing simulated event times…";
       try {
-        await loadSandboxTrainingPatients();
+        await Promise.all([collectAuthorizedFhirSummary(client),loadSandboxTrainingPatients()]);
+        if(!hasAuthorizedSession(client) || client!==authorizedSessionClient)throw new Error("SMART authorization expired. Restart sign-in.");
       } catch(error) {
         showError(error);
         var retry=document.createElement("button");
@@ -473,52 +476,6 @@
         document.getElementById("error").appendChild(retry);
         return;
       }
-      var chartButton=document.getElementById("view-smart-chart");
-      chartButton.hidden=false;
-      chartButton.disabled=false;
-      var resume=document.getElementById("return-simulation");
-      resume.hidden=true;
-      resume.onclick=function(){
-        if(!requireAuthorization())return;
-        if(!isSandboxClient(clientContext) || !Object.keys(trainingCases).length)return;
-        clientContext=null;
-        reportRequest++;
-        reportSourceCharts=[];
-        operationRows=[];
-        resume.hidden=true;
-        chartButton.hidden=false;
-        chartButton.disabled=false;
-        loadSyntheticExample();
-        if(syntheticWorkspace)return selectAppTab("reports");
-      };
-      chartButton.onclick=function() {
-        if (!requireAuthorization() || chartButton.disabled) return;
-        chartButton.disabled=true;
-        document.getElementById("dashboard-modal").hidden=true;
-        if (dashboardRefreshTimer) {clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
-        document.getElementById("app").hidden=true;
-        document.getElementById("smart-launch-status").hidden=false;
-        activeNurseDemoId=null;
-        dashboardMode=activeDemoRole==="rn"?"rn":"provider";
-        dashboardCharts=[];
-        reportRequest++;
-        operationRows=[];
-        reportSourceCharts=[];
-        document.getElementById("census-search").value="";
-        document.getElementById("census-status-filter").value="all";
-        document.getElementById("chart-review-context").textContent="SMART sandbox patient";
-        clientContext=client;
-        return loadRecord(client).then(function() {
-          chartButton.hidden=true;
-          resume.hidden=false;
-          showPatientChart(true);
-        }).catch(function(error) {
-          clientContext=null;
-          chartButton.disabled=false;
-          loadSyntheticExample();
-          showError(error);
-        });
-      };
       var selected=window.sessionStorage && sessionStorage.getItem("perioppulse.sandboxRole");
       var savedWorkDate=window.sessionStorage && sessionStorage.getItem("perioppulse.workDate");
       if(savedWorkDate) {
@@ -530,6 +487,27 @@
 
       updateSignInRole();
       loadSyntheticExample();
+    }
+
+    // ===== AUTHORIZED FHIR CONNECTION SUMMARY =====
+    async function collectAuthorizedFhirSummary(client) {
+      if(client!==authorizedSessionClient || !hasAuthorizedSession(client) || !isSandboxClient(client))throw new Error("SMART authorization is required.");
+      var summary=document.getElementById("sandbox-fhir-summary");
+      summary.hidden=true;
+      summary.textContent="";
+      var patientId=client.patient&&client.patient.id;
+      if(!patientId)throw new Error("No authorized sandbox patient context.");
+      var results={};
+      var provider=await Promise.all([
+        readProvider(client),
+        search(client,"Procedure",patientId,results),
+        search(client,"Observation",patientId,results),
+        search(client,"Encounter",patientId,results)
+      ]).then(function(rows){return rows[0];});
+      if(client!==authorizedSessionClient || !hasAuthorizedSession(client))throw new Error("SMART authorization expired. Restart sign-in.");
+      summary.textContent="Authorized FHIR · Clinician: "+(provider?formatProvider(provider):"Not available")+" · Patient context verified · "+["Procedure","Observation","Encounter"].map(function(type){return type+": "+(results[type]??"unavailable");}).join(" · ");
+      summary.hidden=false;
+      return {clinician:provider?formatProvider(provider):"Not available",counts:results};
     }
 
     // ===== FHIR RESOURCES RETRIEVED =====
