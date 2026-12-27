@@ -64,19 +64,22 @@
       return true;
     }
 
-    // ===== SMART AUTHORIZATION =====
+    // ===== LAUNCH TYPE: STANDALONE SMART SANDBOX =====
     function authorize() {
       if(!rememberWorkspace())return;
       if (!window.FHIR || !window.FHIR.oauth2) {
         showError("The SMART library did not load. Reload this page to try again.");
         return;
       }
+      // ===== FHIR SERVER BASE URL (iss) =====
       var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir";
       document.getElementById("status").textContent = "Opening SMART sandbox authorization…";
       // ===== STARTING AUTHORIZATION: FHIR.oauth2.authorize() =====
       FHIR.oauth2.authorize({
+        // ===== PUBLIC CLIENT ID =====
         clientId: "perioppulse-sandbox",
         completeInTarget: true,
+        // ===== REQUESTED SCOPES =====
         scope: window.SMART_CONFIG.sandboxScopes(true),
         // ===== REDIRECT URI =====
         redirectUri: new URL("./index.html", location.href).href,
