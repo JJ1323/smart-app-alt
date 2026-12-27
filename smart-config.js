@@ -41,13 +41,18 @@ window.SMART_CONFIG = {
   scopes(metadata, standalone, clinician) {
     const capabilities = metadata.capabilities || [];
     const supported = metadata.scopes_supported || [];
+    // ===== READ / SEARCH ONLY (.rs or .read) =====
     const suffix = capabilities.includes("permission-v2") ? ".rs" : ".read";
+    // ===== GROUP 1: PATIENT / VISIT CONTEXT + SIGNED-IN USER IDENTITY =====
     const scopes = [standalone ? "launch/patient" : "launch", "openid", "fhirUser"];
     if (standalone && capabilities.includes("context-standalone-encounter")) scopes.push("launch/encounter");
+    // ===== GROUP 2: PATIENT RECORDS AND EVENT TIMES =====
     const charts = ["Patient", "Procedure", "Observation", "Encounter"];
     charts.forEach(type => scopes.push("patient/" + type + suffix));
+    // ===== GROUP 3: PROVIDER IDENTITY AND ROLES =====
     if (clinician) {
       scopes.push("user/Practitioner" + suffix, "user/PractitionerRole" + suffix);
+      // ===== OPTIONAL EHR-ONLY PERMISSIONS (NOT SANDBOX) =====
       if (!standalone && this.enableCensus) charts.forEach(type => scopes.push("user/" + type + suffix));
       if (!standalone && this.requestOnlineAccess &&
           (capabilities.includes("permission-online") || supported.includes("online_access"))) scopes.push("online_access");
