@@ -147,3 +147,33 @@ test("PACU case detail identifies exact missing, reversed and delay times, suppo
   assert.equal(exported.rows[0].length,17);
   assert.match(exported.name,/pacu-cases-/);
 });
+
+
+test("sandbox dashboard reports authorized FHIR retrieval without a separate SMART chart",async()=>{
+  const {ctx,get}=setup();
+  const client={
+    state:{serverUrl:"https://launch.smarthealthit.org/v/r4/sim/fixture/fhir",tokenResponse:{access_token:"test-only"}},
+    patient:{id:"authorized-fixture",read:async()=>({resourceType:"Patient",id:"authorized-fixture"})},
+    user:{read:async()=>({resourceType:"Practitioner",id:"practitioner",name:[{text:"Sample Clinician"}]})},
+    request:async query=>{
+      const type=query.split("?")[0];
+      if(type==="Observation")throw Error("Fixture unavailable");
+      return {resourceType:"Bundle",entry:[
+        {resource:{resourceType:type,id:"one",subject:{reference:"Patient/authorized-fixture"}}},
+        {resource:{resourceType:type,id:"other",subject:{reference:"Patient/another-fixture"}}}
+      ]};
+    }
+  };
+  await assert.rejects(ctx.collectAuthorizedFhirSummary(client),/authorization is required/);
+  ctx.authorizedSessionClient=client;
+  const summary=await ctx.collectAuthorizedFhirSummary(client);
+  assert.equal(summary.counts.Procedure,"1");
+  assert.equal(summary.counts.Observation,"unavailable");
+  assert.equal(summary.counts.Encounter,"1");
+  assert.match(get("sandbox-fhir-summary").textContent,/Sample Clinician/);
+  assert.match(get("sandbox-fhir-summary").textContent,/Observation: unavailable/);
+  assert.equal(get("sandbox-fhir-summary").hidden,false);
+  assert.equal(ctx.activePatientSnapshot,null);
+  assert.equal(ctx.clientContext,undefined);
+  assert.doesNotMatch(html,/id="view-smart-chart"|id="return-simulation"/);
+});
