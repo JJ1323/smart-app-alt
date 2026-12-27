@@ -47,7 +47,7 @@ Stay on the application screen for this entire section.
 
 **Show in order:**
 
-1. Use the PeriopPulse logo to select Nurse and December 5, 2026; open Charge nurse status board → All patients. Point out green, yellow and red statuses. Open one flagged chart.
+1. Use the PeriopPulse logo to select Nurse, then Nurse Sarah Bennett · Charge RN, and December 5, 2026; open Charge nurse status board → All patients. Point out green, yellow and red statuses. Open one flagged chart.
 2. Reports → PACU → PACU case details → Needs review.
 3. Reports → OR Efficiency → Expected vs actual OR time and turnover, if time permits.
 4. Reports → Daily Reports & Billing → Export daily billing Excel. Point to the report without opening a sensitive file.
