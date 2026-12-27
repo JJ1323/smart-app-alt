@@ -250,6 +250,7 @@
   <script src="./billing-areas.js"></script>
   <script src="./sandbox-training.js?v=377"></script>
   <script>
+    // ===== EHR LAUNCH CONTEXT: iss, launch, OAuth CALLBACK =====
     var params = new URLSearchParams(location.search);
     var isAuthorizationResponse = params.has("code") || params.has("error") || params.has("state");
     var isSmartLaunch = isAuthorizationResponse || params.has("iss") || params.has("launch");
@@ -338,6 +339,7 @@
             showError(new Error("Launch PeriopPulse from the registered EHR."));
             return;
           }
+          // ===== OPTIONAL CONFIGURED EHR LAUNCH =====
           config.ehrScopes(params.get("iss")).then(function(scope) {
             return FHIR.oauth2.authorize({
               clientId: config.clientId,
