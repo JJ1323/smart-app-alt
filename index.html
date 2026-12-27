@@ -24,17 +24,17 @@
     <p id="smart-launch-status" class="launch-status muted" hidden role="status" aria-live="polite">Connecting to your EHR…</p>
     <section id="provider-entry" class="card sign-in-card" hidden>
       <p class="eyebrow">PERIOPERATIVE SERVICES</p>
-      <h2>Choose your workspace</h2>
-      <p id="sandbox-signin-identity" class="muted">SMART authorization complete. Select your simulated staff role, team member and work date.</p>
+      <h2>Staff sign-in</h2>
+      <p id="sandbox-signin-status" class="muted">SMART sandbox authorization complete. Select your simulated staff role, name and work date.</p>
       <div class="sign-in-fields">
         <label for="demo-role">Staff role
           <select id="demo-role"><option value="provider">Surgeon</option><option value="anesthesia">Anesthesia</option><option value="rn">Nurse</option></select>
         </label>
         <label id="provider-login-wrap" for="demo-provider"><span id="doctor-label">Surgeon</span><select id="demo-provider"></select>
         </label>
-        <label id="rn-login-wrap" for="demo-rn" hidden>Nurse account
+        <label id="rn-login-wrap" for="demo-rn" hidden>Nurse
           <select id="demo-rn">
-            <option value="rn-pacu">Nurse Maya Patel · PACU RN</option>
+            <option value="">Select a nurse</option><option value="rn-pacu">Nurse Maya Patel · PACU RN</option>
             <option value="rn-circulating">Nurse Jordan Brooks · Circulating RN</option>
             <option value="rn-pacu-2">Nurse Elena Morales · PACU RN</option>
             <option value="rn-recovery">Nurse Daniel Kim · Recovery RN</option>
@@ -483,10 +483,10 @@
         if(!document.getElementById("work-date").value) document.getElementById("work-date").value=activeWorkDate;
       }
       document.getElementById("demo-role").value=["provider","anesthesia","rn"].includes(selected)?selected:"provider";
-      document.getElementById("demo-rn").value="rn-pacu";
+      document.getElementById("demo-rn").value=""; document.getElementById("demo-provider").value="";
 
       updateSignInRole();
-      loadSyntheticExample();
+      document.getElementById("smart-launch-status").hidden=true; document.getElementById("provider-entry").hidden=false; document.getElementById("app").hidden=true; document.getElementById("signin-status").textContent="Choose your staff member to continue.";
     }
 
     // ===== AUTHORIZED FHIR CONNECTION SUMMARY =====
@@ -494,7 +494,7 @@
       if(client!==authorizedSessionClient || !hasAuthorizedSession(client) || !isSandboxClient(client))throw new Error("SMART authorization is required.");
       var summary=document.getElementById("sandbox-fhir-summary");
       summary.hidden=true;
-      summary.textContent=""; document.getElementById("sandbox-signin-identity").textContent="SMART authorization complete. Select your simulated staff role, team member and work date.";
+      summary.textContent=""; document.getElementById("sandbox-signin-status").textContent="SMART sandbox authorization complete. Select your simulated staff role, name and work date.";
       var patientId=client.patient&&client.patient.id;
       if(!patientId)throw new Error("No authorized sandbox patient context.");
       var results={};
@@ -505,7 +505,7 @@
         search(client,"Encounter",patientId,results)
       ]).then(function(rows){return rows[0];});
       if(client!==authorizedSessionClient || !hasAuthorizedSession(client))throw new Error("SMART authorization expired. Restart sign-in.");
-      document.getElementById("sandbox-signin-identity").textContent="SMART sign-in: "+(provider?formatProvider(provider):"Identity unavailable")+". Choose a simulated staff member for the workspace."; summary.textContent="SMART authorization active · Authorized sample record · "+["Procedure","Observation","Encounter"].map(function(type){return type+": "+(results[type]??"unavailable");}).join(" · ");
+      summary.textContent="SMART authorization active · Authorized sample record · "+["Procedure","Observation","Encounter"].map(function(type){return type+": "+(results[type]??"unavailable");}).join(" · ");
       summary.hidden=false;
       return {clinician:provider?formatProvider(provider):"Not available",counts:results};
     }
@@ -688,14 +688,14 @@
       document.getElementById("doctor-label").textContent=role==="anesthesia"?"Anesthesiologist":"Surgeon";
       if(role!=="rn") {
         var picker=document.getElementById("demo-provider"), current=picker.value, ids=demoDoctorIds(role);
-        picker.textContent="";
+        picker.textContent=""; var placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=role==="anesthesia"?"Select an anesthesiologist":"Select a surgeon"; picker.appendChild(placeholder);
         ids.forEach(function(id){
           var option=document.createElement("option");
           option.value=id;
           option.textContent=demoProviderNames[id];
           picker.appendChild(option);
         });
-        picker.value=ids.includes(current)?current:(ids[0]||"");
+        picker.value=ids.includes(current)?current:"";
       }
       document.getElementById("load-demo").textContent="Continue to "+roleNames[role]+" dashboard";
     }
@@ -718,8 +718,8 @@
       activeDemoRole = document.getElementById("demo-role").value;
       activeProviderDemoId = activeDemoRole !== "rn" ? document.getElementById("demo-provider").value : null;
       activeNurseDemoId = activeDemoRole === "rn" ? document.getElementById("demo-rn").value : null;
-      if(activeDemoRole!=="rn" && !demoDoctorIds(activeDemoRole).includes(activeProviderDemoId)) {
-        document.getElementById("signin-status").textContent="Choose a doctor for the selected role.";
+      if(activeDemoRole==="rn" ? !Object.prototype.hasOwnProperty.call(demoNurseNames,activeNurseDemoId) : !demoDoctorIds(activeDemoRole).includes(activeProviderDemoId)) {
+        document.getElementById("signin-status").textContent="Choose a staff member for the selected role.";
         return;
       }
       dashboardMode = activeDemoRole === "rn" && activeNurseDemoId === "rn-charge" ? "charge" : "provider";
