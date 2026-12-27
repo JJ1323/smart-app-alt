@@ -200,11 +200,11 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 **Say:**
 
-> My goal with PeriopPulse is to make it easier to find problems with surgical event times.
+> PeriopPulse brings surgical event times together so healthcare teams can see what needs attention before billing review.
 >
-> Better documented times can support accurate billing and better OR logistics.
+> My goal is simple: more accurate documentation, better OR logistics, and less time spent searching for and correcting errors.
 >
-> This is a starting point for a tool that could be tested with healthcare teams. Thank you.
+> PeriopPulse turns existing health information into something healthcare staff can act on. Thank you.
 
 Requirement 6: Not applicable. PeriopPulse is staff-facing and has no patient-facing sharing feature.
 
