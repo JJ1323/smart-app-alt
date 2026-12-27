@@ -110,3 +110,40 @@ test("PACU delay reason remains available when another required time is missing"
   const row=get("dashboard-rows").children[0];
   assert.ok(row.children.some(cell=>cell.children.some(child=>child.placeholder==="Enter delay reason")));
 });
+
+
+test("PACU case detail identifies exact missing, reversed and delay times, supports filter and export",()=>{
+  const {ctx,get,samples}=setup();
+  ctx.syntheticWorkspace=true;
+  const charts=samples.slice(0,12).map(c=>({patient:c.patient,encounters:c.encounters,events:ctx.syntheticCaseEvents(c)}));
+  const rows=charts.map(ctx.pacuCaseDetails);
+  assert.equal(rows[0].issues.length,0);
+  assert.equal(rows[0].values.length,ctx.pacuCaseHeaders.length);
+  assert.match(rows[1].issues.join(" "),/D\/C Criteria Met-PACU.*unusable timestamp/);
+  assert.ok(rows[1].flags.includes(8));
+  assert.match(rows[2].issues.join(" "),/PACU End.*occurred before/);
+  assert.ok(rows[2].flags.includes(9));
+  assert.match(rows[3].issues.join(" "),/over 30 minutes/);
+  assert.match(rows[4].issues.join(" "),/under 30 minutes/);
+  assert.equal(rows[0].values[12]!=="Not documented",true);
+  const missingVerify=ctx.pacuCaseDetails({...charts[0],events:charts[0].events.filter(e=>e.label!=="PACU Chart Complete")});
+  assert.match(missingVerify.issues.join(" "),/PACU Chart Complete not documented/);
+  const phaseOnly=ctx.pacuCaseDetails({...charts[0],events:charts[0].events.filter(e=>!ctx.pacuPathwayLabels.includes(e.label))});
+  assert.equal(phaseOnly.phaseOnly,true);
+  assert.equal(phaseOnly.values[6],"Not applicable");
+  ctx.reportSourceCharts=charts;
+  get("pacu-case-filter").value="all";
+  const period={mode:"daily",key:rows[0].day};
+  ctx.renderPacuCaseDetails(period);
+  assert.equal(get("nurse-detail-rows").children.length,12);
+  get("pacu-case-filter").value="review";
+  ctx.renderPacuCaseDetails(period);
+  const expected=rows.filter(r=>r.issues.length).length;
+  assert.equal(get("nurse-detail-rows").children.length,expected);
+  let exported;
+  ctx.downloadCsv=(rows,name)=>{exported={rows,name};};
+  get("export-pacu-detail").onclick();
+  assert.equal(exported.rows.length,expected+1);
+  assert.equal(exported.rows[0].length,17);
+  assert.match(exported.name,/pacu-cases-/);
+});
