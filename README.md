@@ -32,7 +32,7 @@ In contrast to time-based anesthesia professional reimbursement, surgeon profess
 ### Explore the dashboard and reports
 
 1. Return to the dashboard. Open **Reports → Daily Reports & Billing**. Check the date under **Overnight billing handoff** and select **Export daily billing Excel**. The file includes cases with incomplete records. Verify the transportation request placed time, arrival time and transporter name columns.
-2. On the dashboard, the **Authorized FHIR** summary shows the signed-in clinician if available, verified patient context and counts from Procedure, Observation and Encounter requests. Unavailable or partial results are labeled. The staff census is a separate simulation; a full SMART patient history is not part of this demo workflow.
+2. On the dashboard, the **SMART authorization active** summary shows counts from authorized Procedure, Observation and Encounter requests for the sample patient context. The selected simulated staff member is shown in the assigned-patient dashboard; the actual SMART sign-in identity is displayed separately on the workspace selection screen. Unavailable or partial results are labeled. The staff census is a separate simulation; a full SMART patient history is not part of this demo workflow.
 3. Select the PeriopPulse logo to change your role, staff member or work date. The app assigns patients automatically.
 4. Select **End session** when you finish. You’ll need to sign in again to reopen the workspace.
 
@@ -81,7 +81,7 @@ After approval, PeriopPulse uses the authorized patient ID to retrieve the follo
 | Practitioner | The clinician’s identity | `GET Practitioner/{practitionerId}` |
 | PractitionerRole | Clinician role identity, if referenced by the authorized user | `GET PractitionerRole/{roleId}` (when returned as the user context) |
 
-In [index.html](index.html), `openAuthorizedWorkspace()` verifies access using `client.patient.read()` before the demo opens. `collectAuthorizedFhirSummary()` uses that patient context for actual authorized Procedure, Observation and Encounter requests and uses `readProvider()` to retrieve the signed-in clinician via `client.user.read()` when available. The dashboard shows resource counts and clinician identity, without displaying a separate patient history.
+In [index.html](index.html), `openAuthorizedWorkspace()` verifies access using `client.patient.read()` before the demo opens. `collectAuthorizedFhirSummary()` uses that patient context for actual authorized Procedure, Observation and Encounter requests and uses `readProvider()` to retrieve the signed-in clinician via `client.user.read()` when available. The dashboard shows authorized sample-record counts and the selected simulated staff member. The workspace selection screen identifies the actual SMART sign-in clinician separately, without treating simulated assignments as the authenticated clinician’s real assignments.
 
 The `search()` function tries both `subject=Patient/{id}` and `patient={id}`. It reads each page of results, checks that each record belongs to the selected patient and removes duplicates by resource type and ID.
 
@@ -106,7 +106,7 @@ PeriopPulse uses a standalone SMART launch.
 2. **Approve access.** The sandbox checks the demo user’s identity and asks for permission to share records. The workspace you chose controls the simulation. The server decides which records you can access.
 3. **Return to PeriopPulse.** The sandbox sends the browser back with a short-lived authorization code and OAuth `state`. The library matches the response to the launch request.
 4. **Exchange the code.** In [index.html](index.html), `initializeSmartLaunch()` calls `FHIR.oauth2.ready()`. The library exchanges the code for an access token. It uses that token to make requests on the user’s behalf.
-5. **Read the patient record.** PeriopPulse checks for an active token and reads the selected sandbox patient before opening the simulation. The **Authorized FHIR** summary automatically shows the returned resource counts and available clinician identity on the dashboard. If you decline access or the session expires, sign in again.
+5. **Read the patient record.** PeriopPulse checks for an active token and reads the selected sandbox patient before opening the simulation. The dashboard’s **SMART authorization active** summary shows the returned resource counts. The workspace selection screen shows the available SMART sign-in identity. If you decline access or the session expires, sign in again.
 
 ### Sandbox settings
 
