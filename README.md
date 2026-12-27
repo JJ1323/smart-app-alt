@@ -4,7 +4,7 @@
 
 PeriopPulse supports perioperative documentation accuracy, operating room logistics, and overnight billing reporting. It consolidates event times across Pre-Op, Anesthesia, Intra-Op, PACU and Phase II, flags missing or out-of-order documentation, and generates daily operational and billing reports.
 
-> **Use sample data only.** This is an educational prototype. Keep real patient information and hospital passwords out of the public app. Do not use it to make clinical decisions or evaluate staff.
+> **Use sample data only.** This is an educational prototype. Keep real patient information and hospital passwords out of the sandbox demonstration. Do not use it to make clinical decisions or evaluate staff.
 
 ## Why PeriopPulse is needed
 
@@ -180,7 +180,7 @@ Missing or invalid intervals stay out of averages. They do not count as zero. Ca
 
 ## 5. Privacy, storage and limits
 
-The public app runs on GitHub Pages and has no database of its own. It reads records and never writes changes back to the FHIR server.
+The educational sandbox demonstration is hosted on GitHub Pages and has no database of its own. It reads records and never writes changes back to the FHIR server.
 
 | Information | Where it goes |
 | --- | --- |
@@ -193,7 +193,7 @@ The daily billing report includes one row per accessible case, even if a time is
 
 Keep passwords, tokens, client secrets and real patient details out of source code, logs, screenshots and recordings. Hide the browser address bar during sign-in. Browser backups, caches and server logs may keep information under separate policies.
 
-The published app is an educational prototype with synthetic data; it is not approved for production or clinical use.
+PeriopPulse is designed for healthcare staff. The published sandbox demonstration uses synthetic data and is not approved for production or clinical use.
 
 ## 6. Kill the Clipboard (optional)
 
