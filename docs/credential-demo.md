@@ -173,26 +173,26 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 **Easy way to remember:** Request the records → check the patient → remove duplicates → use the times in the chart.
 
-## 7:35–8:30 | Responsible development and limitations
+## 7:35–8:30 | Responsible development and patient data protection
 
 **Show in order:**
 
-1. [index.html — missing or unusable times, lines 1132–1142](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L1132-L1142)
-2. [index.html — separate simulated census, lines 681–701](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L681-L701)
-3. [sandbox-training.js — sample FHIR request, lines 1–12](https://github.com/jj1323/smart-app-alt/blob/main/sandbox-training.js#L1-L12)
+1. [index.html — access token and authorization gate, lines 261–286](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L261-L286)
+2. [index.html — patient-specific FHIR requests, lines 568–599](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L568-L599)
+3. [index.html — separate simulated census, lines 681–701](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L681-L701)
 4. [index.html — end session, lines 268–277](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L268-L277)
 
 **Say:**
 
-> Safety and privacy were important in designing PeriopPulse. This demonstration uses only synthetic patient data, and SMART authorization is required before the dashboard opens.
+> Protecting patient information is a priority in PeriopPulse. I require SMART authorization before opening any dashboard or report. The app checks the access token and uses the authorized patient context and read-only permissions to request records.
 >
-> Simulated event times are kept separate from the authorized patient chart. The separate sample-data requests never receive the SMART access token.
+> To protect real patient information during development, I use synthetic data only. Demo event times stay separate from the authorized chart. Sample requests never receive the SMART token.
 >
-> The SMART library manages the sign-in session. Passwords, client secrets and actual access tokens are kept out of the source code and recording. Ending the session clears local sign-in information; server-side token revocation is not implemented.
+> I keep passwords and tokens out of GitHub and this recording. The app stores no patient records in its own database. Demo changes stay in memory, and ending the session clears local sign-in information.
 >
-> The app has no separate database. Demo changes remain in browser memory, and reports are downloaded locally.
->
-> PeriopPulse requests read-only access. It does not change source records, make clinical decisions or submit bills. It is a prototype that requires security and workflow validation before use in a hospital.
+> The app does not change source records, make clinical decisions or submit bills. Before hospital use, I would validate security, access policies, report storage and session protections with the hospital team.
+
+**Limitations to understand:** The prototype clears local session storage but does not implement server-side token revocation. Downloads are local files, so production use would need hospital-approved controls for report handling. This is a staff-facing educational prototype, not a validated production system.
 
 ## 8:30–8:50 | Conclusion
 
