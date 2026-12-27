@@ -177,3 +177,51 @@ test("sandbox dashboard reports authorized FHIR retrieval without a separate SMA
   assert.equal(ctx.clientContext,undefined);
   assert.doesNotMatch(html,/id="view-smart-chart"|id="return-simulation"/);
 });
+
+
+test("staff workspaces start with assigned patients, with explicit unit and charge census views",()=>{
+  const {ctx,get}=setup();
+  ctx.authorizedSessionClient={state:{tokenResponse:{access_token:"test-only"}}};
+  ctx.demoProviderIdsByRole={provider:["s","s2"],anesthesia:["a","a2"]};
+  ctx.demoProviderNames={s:"Surgeon One",s2:"Surgeon Two",a:"Anesthesia One",a2:"Anesthesia Two"};
+  get("work-date").value="2026-12-05";
+  get("work-date").checkValidity=()=>true;
+  const rows=()=>get("dashboard-rows").children;
+  function enter(role,staff){
+    get("demo-role").value=role;
+    get(role==="rn"?"demo-rn":"demo-provider").value=staff;
+    ctx.loadSyntheticExample();
+  }
+  for(const nurse of ["rn-pacu","rn-recovery"]){
+    enter("rn",nurse);
+    assert.equal(ctx.dashboardMode,"provider");
+    assert.equal(rows().length,2);
+    assert.ok(rows().every(row=>row.children[4].textContent===ctx.demoNurseNames[nurse]));
+    assert.match(get("dashboard-subtitle").textContent,new RegExp(ctx.demoNurseNames[nurse].split(" · ")[0]));
+    assert.equal(get("charge-view").hidden,true);
+    ctx.setDashboardMode("unit");
+    assert.equal(rows().length,12);
+    ctx.setDashboardMode("provider");
+    assert.equal(rows().length,2);
+  }
+  for(const [role,ids] of [["provider",["s","s2"]],["anesthesia",["a","a2"]]]){
+    for(const id of ids){
+      enter(role,id);
+      assert.equal(ctx.dashboardMode,"provider");
+      const assigned=ctx.scopedDashboardCharts().filter(c=>c.operationDate==="2026-12-05");
+      assert.equal(assigned.length,6);
+      assert.ok(assigned.every(c=>c.doctorId===id));
+      assert.equal(rows().length,6);
+      ctx.setDashboardMode("unit");
+      assert.equal(rows().length,12);
+    }
+  }
+  enter("rn","rn-charge");
+  assert.equal(ctx.dashboardMode,"charge");
+  assert.equal(rows().length,12);
+  assert.equal(get("provider-view").hidden,false);
+  ctx.setDashboardMode("provider");
+  assert.equal(rows().length,2);
+  ctx.setDashboardMode("charge");
+  assert.equal(rows().length,12);
+});
