@@ -30,8 +30,6 @@ Stay on the application screen for this entire section.
 > In the OR, times can be missing, entered incorrectly or recorded out of order. That makes it harder to track room use and prepare accurate billing reports. These errors can cost time and money.
 >
 > In the workflow I'm addressing, providers aren't automatically alerted when an event time is missing or incorrect. PeriopPulse brings those problems to their attention on the dashboard.
->
-> I took the starter app and added dashboards, time checks, charts and reports.
 
 ## 0:40–1:45 | Sign in and open the provider dashboard
 
@@ -44,26 +42,12 @@ Stay on the application screen for this entire section.
 > I sign in through the SMART sandbox and approve access. The app requires authorization before I can continue.
 >
 > Now I choose a provider. Their patients are already assigned in the demo. I can also look at everyone in the unit.
->
-> The sandbox provides a separate patient context for the authorized SMART chart.
 
-## 1:45–2:25 | Show authorized FHIR information
-
-**Show:** Dashboard → View SMART chart. Point to the patient returned by the authorization context, the resource counts and SMART chart history. If available, open a returned Procedure or Observation.
-
-**Say:**
-
-> Here is the authorized SMART chart. The app pulls patient information, procedures, observations, visits and available provider information.
->
-> These numbers show what the server returned. Not every sandbox record has surgery times. If something is missing, the app lets me know.
->
-> This is separate from the simulated daily patient list.
-
-## 2:25–4:15 | Demonstrate documentation review and operational reports
+## 1:45–4:15 | Demonstrate documentation review and operational reports
 
 **Show in order:**
 
-1. Return to the simulated workspace using Reports → Show simulated reports or the available return-to-simulation control.
+1. On the provider dashboard, point to the **Authorized FHIR** connection summary showing the signed-in clinician and returned resource counts. Show the provider's assigned patients and the unit census.
 2. Use the PeriopPulse logo to select Nurse and December 5, 2026; open Charge nurse status board → All patients. Point out green, yellow and red statuses. Open one flagged chart.
 3. Reports → PACU → PACU case details → Needs review.
 4. Reports → OR Efficiency → Expected vs actual OR time and turnover, if time permits.
@@ -71,7 +55,7 @@ Stay on the application screen for this entire section.
 
 **Say:**
 
-> Now I'm back in the daily patient list. The patient and provider information comes from public sample FHIR records. I created the demo surgery times, room assignments and errors.
+> Here you can see the daily patient list and the authorized FHIR connection summary. The summary shows that the app read information through SMART. The patient and provider names in the practice census come from synthetic sample FHIR records. I created the demo surgery times, room assignments and errors.
 >
 > Green means the required checks passed. Yellow means something needs attention. Red means times are out of order.
 >
@@ -141,9 +125,9 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 **Show in order:**
 
-1. [index.html — FHIR.oauth2.ready(), lines 355–359](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L355-L359)
-2. [index.html — access token and authorization gate, lines 261–286](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L261-L286)
-3. [index.html — authorized patient read, lines 440–450](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L440-L450)
+1. [index.html — FHIR.oauth2.ready(), lines 357–361](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L357-L361)
+2. [index.html — access token and authorization gate, lines 261–288](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L261-L288)
+3. [index.html — authorized patient read, lines 442–452](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L442-L452)
 
 **Say:**
 
@@ -159,17 +143,17 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 ## 6:45–7:35 | FHIR retrieval and processing
 
-**1. [Show: Resources retrieved — index.html, lines 535–565](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L535-L565)**
+**1. [Show: Resources retrieved — index.html, lines 492–511](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L492-L511)**
 
-> This is where my app requests information from FHIR. The patient ID from SMART tells the app which patient's records it can request. I pull patient details, procedures, observations and visits, along with available information about the signed-in provider.
+> This is where the app requests information from FHIR using SMART access. It checks the authorized patient context, reads the available clinician identity, and requests procedures, observations and encounters. The provider dashboard shows a summary of the results, not a separate patient history.
 
-**2. [Show: Patient-specific requests — index.html, lines 568–599](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L568-L599)**
+**2. [Show: Patient-specific requests — index.html, lines 546–577](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L546-L577)**
 
-> Here, I check that the records belong to the right patient. The app goes through all the returned pages and removes duplicate records. If a request fails, the app marks that information as unavailable.
+> Here, I check that the records belong to the right patient. The app goes through the returned pages and removes duplicate records. If a request fails, the summary marks that information as unavailable.
 
-**3. [Show: Clinician identity and event mapping — index.html, lines 601–615](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L601-L615)**
+**3. [Show: Clinician identity and event mapping — index.html, lines 579–593](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L579-L593)**
 
-> This part turns the procedure and observation times into chart events. Visit records help me find room and visit information when it is available. That is how the app uses returned FHIR information for its chart review.
+> This part turns the procedure and observation times into chart events. Visit records help me find room and visit information when it is available. That is how PeriopPulse processes FHIR-formatted events for review. In this demo, the surgery event times are simulated; the authorized connection summary reflects actual SMART requests.
 
 **Easy way to remember:** Request the records → check the patient → remove duplicates → use the times in the chart.
 
@@ -177,16 +161,16 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 
 **Show in order:**
 
-1. [index.html — access token and authorization gate, lines 261–286](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L261-L286)
-2. [index.html — patient-specific FHIR requests, lines 568–599](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L568-L599)
-3. [index.html — separate simulated census, lines 681–701](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L681-L701)
-4. [index.html — end session, lines 268–277](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L268-L277)
+1. [index.html — access token and authorization gate, lines 261–288](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L261-L288)
+2. [index.html — patient-specific FHIR requests, lines 546–577](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L546-L577)
+3. [index.html — separate simulated census, lines 659–679](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L659-L679)
+4. [index.html — end session, lines 268–279](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L268-L279)
 
 **Say:**
 
 > Protecting patient information is a priority in PeriopPulse. I require SMART authorization before opening any dashboard or report. The app checks the access token and uses the authorized patient context and read-only permissions to request records.
 >
-> To protect real patient information during development, I use synthetic data only. Demo event times stay separate from the authorized chart. Sample requests never receive the SMART token.
+> To protect real patient information during development, I use synthetic data only. Demo event times stay separate from the authorized FHIR information. Sample requests never receive the SMART token.
 >
 > I keep passwords and tokens out of GitHub and this recording. The app stores no patient records in its own database. Demo changes stay in memory, and ending the session clears local sign-in information.
 >
@@ -212,14 +196,14 @@ Requirement 6: Not applicable. PeriopPulse is staff-facing and has no patient-fa
 
 - [SMART metadata discovery for the optional configured EHR path](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L68-L83). The standalone SDK handles discovery itself.
 - [Optional EHR census granted-scope check](https://github.com/jj1323/smart-app-alt/blob/main/smart-config.js#L85-L93).
-- [Chronology validation](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L897-L922).
-- [PACU case review rules](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L2017-L2050).
+- [Chronology validation](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L875-L900).
+- [PACU case review rules](https://github.com/jj1323/smart-app-alt/blob/main/index.html#L1995-L2028).
 - [Synthetic perioperative event generation](https://github.com/jj1323/smart-app-alt/blob/main/sandbox-training.js#L57-L82).
 
 ## Submission checklist
 
 - [ ] Run the README launch steps end to end.
-- [ ] Demonstrate actual SMART approval, successful authorized return and returned FHIR records; do not rely only on simulated reports.
+- [ ] Demonstrate actual SMART approval, successful authorized return and returned FHIR resource information in the dashboard summary; do not rely only on simulated reports.
 - [ ] Show all seven SMART settings and functions in code.
 - [ ] Confirm code is readable, no credentials or real patient data appear, and total recording time is less than 10 minutes.
 - [ ] Check the YouTube recording signed out.
