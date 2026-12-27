@@ -101,7 +101,7 @@ Stay on GitHub for the remainder of the recording. Click the highlighted links i
 >
 > The issuer is the FHIR server address. I'm using the SMART Health IT R4 sandbox. The FHIR client library, version 3.0.1, finds the server's sign-in and token locations.
 >
-> The client ID identifies PeriopPulse to the authorization server. It is public by design, so it does not grant access to patient records. Access requires SMART sign-in, approval and a valid access token. Unlike a client secret, the client ID can safely appear in this source code.
+> The client ID identifies PeriopPulse to the SMART authorization server. It is an application identifier, not a credential that grants access. PeriopPulse is designed for healthcare staff. Access to authorized patient records requires SMART sign-in, approval and a valid access token. Unlike a client secret or access token, the client ID can be included in browser code.
 >
 > This is my redirect URI. It's the address the browser comes back to after approval. It points to my index page and must match the address expected by the server.
 >
