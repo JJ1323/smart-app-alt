@@ -47,15 +47,14 @@ Stay on the application screen for this entire section.
 
 **Show in order:**
 
-1. On the provider dashboard, point to the **Authorized FHIR** connection summary showing the signed-in clinician and returned resource counts. Show the provider's assigned patients and the unit census.
-2. Use the PeriopPulse logo to select Nurse and December 5, 2026; open Charge nurse status board → All patients. Point out green, yellow and red statuses. Open one flagged chart.
-3. Reports → PACU → PACU case details → Needs review.
-4. Reports → OR Efficiency → Expected vs actual OR time and turnover, if time permits.
-5. Reports → Daily Reports & Billing → Export daily billing Excel. Point to the report without opening a sensitive file.
+1. Use the PeriopPulse logo to select Nurse and December 5, 2026; open Charge nurse status board → All patients. Point out green, yellow and red statuses. Open one flagged chart.
+2. Reports → PACU → PACU case details → Needs review.
+3. Reports → OR Efficiency → Expected vs actual OR time and turnover, if time permits.
+4. Reports → Daily Reports & Billing → Export daily billing Excel. Point to the report without opening a sensitive file.
 
 **Say:**
 
-> Here you can see the daily patient list and the authorized FHIR connection summary. The summary shows that the app read information through SMART. The patient and provider names in the practice census come from synthetic sample FHIR records. I created the demo surgery times, room assignments and errors.
+> Here is the daily patient list. The patient and provider names in the practice census come from synthetic sample FHIR records. I created the demo surgery times, room assignments and errors.
 >
 > Green means the required checks passed. Yellow means something needs attention. Red means times are out of order.
 >
