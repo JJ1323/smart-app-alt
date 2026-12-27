@@ -1,3 +1,4 @@
+// ===== PUBLIC SAMPLE PATIENT ROSTER (NO SMART TOKEN) =====
 async function sandboxRoster() {
   const origin="https://r4.smarthealthit.org";
   let url=origin+"/Patient?_count=250&_elements=id,name,gender,birthDate,deceased,active";
@@ -24,6 +25,7 @@ async function sandboxRoster() {
   return Array.from(patients.values()).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,372);
 }
 
+// ===== PUBLIC SAMPLE PRACTITIONERS (NO SMART TOKEN) =====
 async function sandboxDoctors() {
   const response=await fetch("https://r4.smarthealthit.org/Practitioner?_sort=given&_count=100&_elements=id,name,active,qualification", {
     headers:{Accept:"application/fhir+json"}, credentials:"omit", redirect:"error",
@@ -52,6 +54,7 @@ async function sandboxDoctors() {
   return Array.from(doctors.values());
 }
 
+// ===== SIMULATED PERIOPERATIVE TIMELINE =====
 function buildTrainingCases(patients) {
   const cases=Object.create(null);
   const nurseIds=Object.keys(demoNurseNames);
