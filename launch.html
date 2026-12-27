@@ -73,11 +73,12 @@
       }
       var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir";
       document.getElementById("status").textContent = "Opening SMART sandbox authorization…";
-      // ===== CLIENT ID, SCOPES & REDIRECT URI =====
+      // ===== STARTING AUTHORIZATION: FHIR.oauth2.authorize() =====
       FHIR.oauth2.authorize({
         clientId: "perioppulse-sandbox",
         completeInTarget: true,
         scope: window.SMART_CONFIG.sandboxScopes(true),
+        // ===== REDIRECT URI =====
         redirectUri: new URL("./index.html", location.href).href,
         iss: sandboxIss
       }).catch(function (error) {
