@@ -37,7 +37,7 @@ window.SMART_CONFIG = {
   enableCensus: false,
   requestOnlineAccess: true,
 
-  // ===== SMART READ / SEARCH SCOPES =====
+  // ===== REQUESTED SMART SCOPES: READ / SEARCH =====
   scopes(metadata, standalone, clinician) {
     const capabilities = metadata.capabilities || [];
     const supported = metadata.scopes_supported || [];
@@ -60,6 +60,7 @@ window.SMART_CONFIG = {
     return this.scopes({capabilities:["permission-v2", "context-standalone-encounter"]}, true, clinician);
   },
 
+  // ===== SMART CONFIGURATION DISCOVERY (CONFIGURED EHR) =====
   async ehrScopes(issuer) {
     const url = new URL(issuer);
     if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost","127.0.0.1"].includes(url.hostname))) {
@@ -76,6 +77,7 @@ window.SMART_CONFIG = {
     return this.scopes(metadata, false, true);
   },
 
+  // ===== GRANTED SCOPES CHECK (OPTIONAL EHR CENSUS) =====
   canReadCensus(client) {
     if (!this.enableCensus || !client || !client.state) return false;
     const state = client.state;
