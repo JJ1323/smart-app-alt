@@ -483,7 +483,7 @@
         if(!document.getElementById("work-date").value) document.getElementById("work-date").value=activeWorkDate;
       }
       document.getElementById("demo-role").value=["provider","anesthesia","rn"].includes(selected)?selected:"provider";
-      document.getElementById("demo-rn").value="rn-charge";
+      document.getElementById("demo-rn").value="rn-pacu";
 
       updateSignInRole();
       loadSyntheticExample();
@@ -722,7 +722,7 @@
         document.getElementById("signin-status").textContent="Choose a doctor for the selected role.";
         return;
       }
-      dashboardMode = activeDemoRole === "rn" ? "rn" : "provider";
+      dashboardMode = activeDemoRole === "rn" && activeNurseDemoId === "rn-charge" ? "charge" : "provider";
       activePatientSnapshot=null;
       activeProviderResource=activeProviderDemoId ? {resourceType:"Practitioner",id:activeProviderDemoId,name:[{text:demoProviderNames[activeProviderDemoId]}]} : null;
       syntheticWorkspace=true;
@@ -2570,7 +2570,7 @@
     }
 
     function chartAssignedToActiveProvider(chart) {
-      if (syntheticWorkspace && activeProviderDemoId) return readDemoAssignments(activeDemoRole)[chart.patient.id] === activeProviderDemoId;
+      if (syntheticWorkspace) return !!activeProviderDemoId && readDemoAssignments(activeDemoRole)[chart.patient.id] === activeProviderDemoId;
       var refs = providerReferenceSet(activeProviderResource);
       if (!refs.length) return false;
       function matches(reference) { return !!reference && refs.indexOf(reference) >= 0; }
@@ -2589,12 +2589,12 @@
     }
 
     function chartAssignedToActiveNurse(chart) {
-      if (syntheticWorkspace && activeNurseDemoId) return readDemoNurseAssignments()[chart.id] === activeNurseDemoId;
+      if (syntheticWorkspace) return !!activeNurseDemoId && readDemoNurseAssignments()[chart.id] === activeNurseDemoId;
       return (chart.assignedRNs || []).some(function(name){return !!activeNurseDemoId && name === demoNurseNames[activeNurseDemoId];});
     }
 
     function setDashboardMode(mode) {
-      dashboardMode = mode;
+      dashboardMode = mode === "charge" && syntheticWorkspace && !(activeDemoRole==="rn" && activeNurseDemoId==="rn-charge") ? "provider" : mode;
       document.getElementById("provider-view").setAttribute("aria-pressed", mode==="provider" ? "true":"false");
       document.getElementById("unit-view").setAttribute("aria-pressed", mode==="unit" ? "true":"false");
       document.getElementById("charge-view").setAttribute("aria-pressed", mode==="charge" ? "true":"false");
@@ -2608,7 +2608,7 @@
       document.getElementById("dashboard-work-date").textContent=formatWorkDate(selectedDate);
       var charts = scopedDashboardCharts().filter(function(chart){return chart.operationDate===selectedDate;});
       document.getElementById("provider-view").setAttribute("aria-pressed",dashboardMode==="provider"?"true":"false");
-      document.getElementById("unit-view").setAttribute("aria-pressed",dashboardMode==="unit"?"true":"false");
+      document.getElementById("unit-view").setAttribute("aria-pressed",dashboardMode==="unit"?"true":"false"); document.getElementById("charge-view").setAttribute("aria-pressed",dashboardMode==="charge"?"true":"false");
       updateCareDownload();
       var providerMode = activeDemoRole !== "rn";
       var review = careReviews[activeDemoRole];
@@ -2639,8 +2639,8 @@
       document.getElementById("assigned-rn-heading").hidden = !showCareTeam;
       document.getElementById("room-heading").hidden = !showCareTeam;
       document.getElementById("charge-view").hidden = syntheticWorkspace && !(activeDemoRole === "rn" && activeNurseDemoId === "rn-charge") && dashboardMode !== "charge";
-      document.getElementById("unit-view").hidden = syntheticWorkspace && dashboardMode === "charge";
-      document.getElementById("provider-view").hidden = syntheticWorkspace && dashboardMode === "charge";
+      document.getElementById("unit-view").hidden = false;
+      document.getElementById("provider-view").hidden = false;
       document.getElementById("assigned-provider-heading").textContent=syntheticWorkspace ? "Surgeon" : "Assigned clinician";
       var complete = charts.filter(function(c){return c.complete&&!c.delayAlert&&!c.shortPacuStayAlert;}).length;
       var delayed = charts.filter(function(c){return c.delayAlert;}).length;
@@ -2651,10 +2651,10 @@
       document.getElementById("dashboard-subtitle").hidden = dashboardMode==="charge";
       document.getElementById("dashboard-summary").hidden = dashboardMode==="charge" || providerMode;
       document.getElementById("dashboard-footnote").hidden = dashboardMode==="charge";
-      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patients · " + (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider")) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patients · " + (demoNurseNames[activeNurseDemoId] || "Nursing workspace") : charts.length + " accessible patient chart(s) accounted for in the area census · "+selectedDate;
+      document.getElementById("dashboard-subtitle").textContent = dashboardMode==="provider" ? charts.length + " patients · " + (activeDemoRole==="rn" ? (demoNurseNames[activeNurseDemoId] || "the signed-in nurse") : (activeProviderResource ? formatProvider(activeProviderResource) : (demoProviderNames[activeProviderDemoId] || "the signed-in provider"))) : dashboardMode==="unit" ? charts.length + " accessible patient chart(s) assigned to this unit · all providers" : dashboardMode==="rn" ? charts.length + " patients · " + (demoNurseNames[activeNurseDemoId] || "Nursing workspace") : charts.length + " accessible patient chart(s) accounted for in the area census · "+selectedDate;
       var chartsNeedingAttention = providerMode ? [] : charts.filter(function(chart){ return chart.missing > 0 || chart.badInterval || chart.outOfOrder || chart.shortPacuStayAlert || chart.delayAlert; });
       var chargeAlert = document.getElementById("charge-alert");
-      chargeAlert.hidden = activeDemoRole !== "rn" || (dashboardMode !== "charge" && dashboardMode !== "rn" && dashboardMode !== "unit") || chartsNeedingAttention.length === 0;
+      chargeAlert.hidden = activeDemoRole !== "rn" || chartsNeedingAttention.length === 0;
       var missingCount = charts.filter(function(chart){return chart.missing > 0;}).length;
       var orderCount = charts.filter(function(chart){return chart.badInterval || chart.outOfOrder;}).length;
       var shortStayCount = charts.filter(function(chart){return chart.shortPacuStayAlert;}).length;
@@ -2664,7 +2664,7 @@
       if (missingCount) alertParts.push(missingCount + " missing times");
       if (shortStayCount) alertParts.push(shortStayCount + " PACU intervals under 30 min");
       if (delayCount) alertParts.push(delayCount + " PACU delays over 30 min");
-      chargeAlert.textContent = (dashboardMode === "charge" || dashboardMode === "rn" || dashboardMode === "unit") && chartsNeedingAttention.length ?
+      chargeAlert.textContent = activeDemoRole === "rn" && chartsNeedingAttention.length ?
         chartsNeedingAttention.length + " charts for review · " + alertParts.join(" · ") + "" : "";
       document.getElementById("dashboard-summary").innerHTML =
         '<div class="summary-tile"><strong>'+charts.length+'</strong><span>Total patients</span></div>'+
