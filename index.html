@@ -265,6 +265,7 @@
         (!state.expiresAt || Number(state.expiresAt)>Date.now()/1000));
     }
 
+    // ===== END SESSION / CLEAR LOCAL STORAGE =====
     function endAuthorizedSession() {
       authorizedSessionClient=null;
       clientContext=null;
@@ -893,6 +894,7 @@
       return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
     }
 
+    // ===== OUT-OF-ORDER TIMESTAMP CHECK =====
     function requiredChronologyIssues(events, labels, affectedLabels) {
       labels = labels || reportRequiredMilestones;
       var issues = [];
@@ -1127,6 +1129,7 @@
       return {pacu:hasAnyTimedEvent(pacuPathwayLabels),phaseII:hasAnyTimedEvent(phaseIIPathwayLabels)};
     }
 
+    // ===== MISSING OR UNUSABLE TIMESTAMPS =====
     function getMissingDocumentation(events) {
       var missingMilestones = [];
       var pathway = recoveryPathwayStatus(events);
@@ -2011,6 +2014,7 @@
     var pacuCaseHeaders=["Operation date","Patient","MRN","PACU room","Nurse","Out of Room","In PACU","PACU Ready for Anesthesiologist","D/C Criteria Met","PACU End","PACU Chart Complete","PACU time (min)","Transportation Request Placed","Transportation Arrival Time","Transporter Name","Review status","Times needing review"];
     var pacuCaseMilestones=["Patient OUT of Room","In PACU","PACU Ready for Anesthesiologist","D/C Criteria Met-PACU/Higher Level of Care","PACU End","PACU Chart Complete"];
 
+    // ===== PACU CASE DETAIL / REVIEW RULES =====
     function pacuCaseDetails(chart) {
       var events=chart.events||[],day=chartOperationDate(chart),times={},allTimes={},issues=[],flags=new Set();
       function matching(label){return events.filter(function(e){return milestoneLabelForEvent(e.label)===label;});}
@@ -2068,6 +2072,7 @@
         eventDates:pacuCaseMilestones.flatMap(function(label){return allTimes[label].map(function(t){return localDateValue(new Date(t));});})};
     }
 
+    // ===== PACU CASE REVIEW / CSV EXPORT =====
     function renderPacuCaseDetails(period) {
       var body=document.getElementById("nurse-detail-rows");
       body.textContent="";
