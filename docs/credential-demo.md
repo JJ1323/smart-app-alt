@@ -27,7 +27,9 @@ Stay on the application screen for this entire section.
 >
 > It's for surgeons, anesthesia providers, nurses, charge nurses and patient services coordinators.
 >
-> In the OR, times can be missing, entered incorrectly or recorded out of order. That makes it harder to track room use and prepare accurate billing reports.
+> In the OR, times can be missing, entered incorrectly or recorded out of order. That makes it harder to track room use and prepare accurate billing reports. These errors can cost time and money.
+>
+> In the workflow I'm addressing, providers aren't automatically alerted when an event time is missing or incorrect. PeriopPulse brings those problems to their attention on the dashboard.
 >
 > I took the starter app and added dashboards, time checks, charts and reports.
 
