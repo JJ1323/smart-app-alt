@@ -17,7 +17,7 @@ user/Practitioner.rs user/PractitionerRole.rs
 - EHR launches request online_access when advertised for session refresh. Set requestOnlineAccess to false to disable it. No offline access, wildcards or writes are requested.
 - The standalone SMART Health IT sandbox uses launch/patient and launch/encounter in place of launch. Patient-only launches omit both practitioner scopes. The sample census uses public sandbox data independently of the chart grant.
 
-See [data storage and retention](../README.md#where-data-is-stored) and [SMART scope definitions](https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html).
+See [data storage and retention](README.md#where-data-is-stored) and [SMART scope definitions](https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html).
 
 ## Registration checklist
 

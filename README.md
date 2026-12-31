@@ -223,8 +223,6 @@ GitHub Pages serves the files at the root of the `main` branch. [Check the deplo
 | [timing-scenarios.test.cjs](timing-scenarios.test.cjs) | Tests all December demo days, role-specific timestamp checks, status filters and checkpoint badges. Run with `node --test timing-scenarios.test.cjs`. |
 | [dashboard.test.cjs](dashboard.test.cjs) | Tests an older interface. Some controls and reports have changed since these tests were written. |
 
-See the [demo outline](docs/credential-demo.md) for the recorded walkthrough.
-
 ## References (APA 7th edition)
 
 Bradley, A. R., Barbosa, A., Younk, L., Rocha, N., & Nichol, P. F. (2026). The limits of humans in data gathering: Documentation error rates in the electronic health record in the operating room. *Journal of Medical Systems, 50*(1), Article 17. https://doi.org/10.1007/s10916-026-02346-9
