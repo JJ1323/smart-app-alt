@@ -1,46 +1,40 @@
 # PeriopPulse
 
-**[Launch PeriopPulse](https://jj1323.github.io/smart-app-alt/launch.html)** · [View the source code](https://github.com/JJ1323/smart-app-alt)
+**[Launch PeriopPulse](https://jj1323.github.io/smart-app-alt/launch.html)** · **[GitHub repository](https://github.com/JJ1323/smart-app-alt)**
 
-PeriopPulse supports perioperative documentation accuracy, operating room logistics, and overnight billing reporting. It consolidates event times across Pre-Op, Anesthesia, Intra-Op, PACU and Phase II, flags missing or out-of-order documentation, and generates daily operational and billing reports.
+## Launch instructions — start here
 
-> **Use sample data only.** This is an educational prototype. Keep real patient information and hospital passwords out of the sandbox demonstration. Do not use it to make clinical decisions or evaluate staff.
+Use the published app with the **SMART Health IT R4 sandbox**. No hospital account, real patient information, client registration, or manual configuration is needed for this demonstration. JavaScript, session storage and an internet connection are required. **SMART sign-in and approval are required before any dashboard, chart or report opens.**
 
-## Why PeriopPulse is needed
+1. Open [launch.html](https://jj1323.github.io/smart-app-alt/launch.html).
+2. Under **Choose your workspace**, choose **Nurse**. Set **Work date** to **December 5, 2026**.
+3. Click **Continue to SMART sign-in →**. On the sandbox **Practitioner Login** page, choose a demo practitioner (for example, Aaron Hale) and click **Login**. No real password is required.
+4. On the sandbox **Select Patient** page, select a synthetic patient (for example, Geoffrey Abbott, if listed). This supplies the authorization context; it does not choose the patient roster for the workday. Review the requested permissions on **Authorize App Launch**, then click **Approve**.
+5. Wait for PeriopPulse's **Staff sign-in** screen. Confirm **Nurse** and the same work date, select **Nurse Sarah Bennett · Charge RN**, then click **Continue to Nurse dashboard**.
+6. A successful launch displays **Charge nurse census**, the selected date, and **SMART authorization active · Authorized sample record**, with counts of Procedure, Observation and Encounter resources. The charge nurse board shows the simulated unit census, normally 12 cases for this date.
 
-Accurate perioperative event times support billing reconciliation, reliable clinical records, OR and PACU logistics and performance measurement, and revenue integrity. An event can occur as intended but still be documented late, incorrectly or not at all.
+### First action to confirm the app works
 
-- **Documentation accuracy:** A 2026 observational study of nursing EHR timestamps across 202 surgical cases found a 17.01% overall error rate and delayed documentation for 51.40% of events (Bradley et al., 2026). These findings describe OR nursing documentation of surgical events, not a national surgeon-specific noncompliance rate.
-- **Financial impact:** Medicare anesthesia reimbursement incorporates documented time, generally one time unit per 15 minutes (Centers for Medicare & Medicaid Services, n.d., § 50). In a review of 282,432 cases, 25.6% had an anesthesia start time recorded after the in-room time; researchers estimated $703,522 in lost billable revenue over 30 months (Stone et al., 2021). At Yale New Haven Hospital, a quality improvement initiative using monthly education was associated with a decrease in estimated monthly underbilling from $52,302 to $29,300 (Warren et al., 2024). These figures are study-specific estimates, not audited losses or guaranteed savings; the affected revenue may belong to a hospital or anesthesia practice, depending on billing arrangements.
-- **Evidence for timely alerts:** A randomized trial found that anesthesia start-time documentation met the study's criteria in 87% of cases in the electronic-alert group versus 41% in the control group (Freundlich et al., 2013). In a separate study at a cancer center, on-time documentation of the immediate preoperative assessment increased from 76% to 88% after an automated alert was introduced (Tollinche et al., 2020).
+- In the census, set **Show → Missing times**. The December 5 simulation has two missing-time cases when the full sample roster loads.
+- Select **Open chart** on either case. Under **Procedure workflow checkpoints**, the missing PACU discharge criteria time displays **Not documented — time missing**. The chart explains the missing step.
+- Click **Back to dashboard**, then **Reports → Daily Reports & Billing**. Under **Overnight billing handoff**, confirm the date is December 5 and select **Export daily billing Excel**. The export includes all accessible cases for that day, including those with missing or out-of-order times.
 
-In contrast to time-based anesthesia professional reimbursement, surgeon professional fees are generally procedure-based (Centers for Medicare & Medicaid Services, n.d., §§ 40, 50). Incorrect surgical and PACU times can nevertheless affect operating room logistics, facility charging where time-based charges apply, efficiency reporting, chart reconciliation and billing workflows. PeriopPulse brings missing, incomplete and out-of-sequence events to the attention of the responsible team and supports documentation review before the daily billing report is prepared. It is designed to support documentation quality, not to determine that care was omitted, establish misconduct or guarantee reimbursement. A clinical pilot and financial evaluation would be needed to demonstrate its actual impact.
+The launch, filter and chart review were tested, and the Excel download was triggered successfully on December 30, 2026 using the deployed app. Sandbox names and authorized resource counts may vary with the selected record.
 
-## Try the app
+### Other examples to try
 
-**SMART authorization is required before any dashboard, patient chart or report opens.** Sign in using the SMART Health IT R4 sandbox and approve the requested access.
+- Set **Show → Out of order** or **All patients** to review chronology errors, complete records and PACU interval warnings.
+- Use the PeriopPulse logo or **Switch role / date** to choose a surgeon, anesthesia clinician or another nurse. Individual staff see **My patients** by default and can select **All unit patients**. Assignments are created automatically for the simulated workday.
+- In **Reports**, explore OR Efficiency, Anesthesia and PACU. The daily billing and PACU reports include transportation request, arrival and transporter fields.
+- Select **End session** when finished. Sign in again to reopen the workspace.
 
-### Sign in and find a case
+The simulated roster contains up to 372 synthetic patients, with up to 12 cases per day in December 2026. If no cases appear, choose an available December date. If sandbox access is denied, expires or fails to load, follow **Restart SMART sign-in** or **Retry sandbox** when offered. Do not enter hospital credentials.
 
-1. Open the [launch page](https://jj1323.github.io/smart-app-alt/launch.html) in a browser with JavaScript and session storage enabled.
-2. Choose **Nurse** and set **Work date** to **December 5, 2026**. This date includes compliant, missing-time, out-of-order, and PACU interval review examples in the same simulated census.
-3. Select **Continue to SMART sign-in →**. Choose a demo practitioner and select **Login**, then **Approve**. If the SMART sandbox separately prompts for patient context, follow that sandbox step only. On return, the separate **Staff sign-in** screen opens. Choose the staff member and select **Continue to Nurse dashboard** (or the corresponding surgeon/anesthesia dashboard button). Staff selection simulates the workday assignment and does not change the SMART authorization identity or permissions; patients are automatically assigned. Individual nurses, surgeons and anesthesia providers open **My patients** by default for their selected work date. You don’t need a hospital account or a real password.
-4. Use the PeriopPulse logo to return to workspace selection, choose **Nurse → Nurse Sarah Bennett · Charge RN**, select **Continue to Nurse dashboard**, then select **Charge nurse status board** and leave **Show** set to **All patients**. A full 12-case day includes green **Compliant**, yellow **Missing times**, red **Out of order**, and separate PACU interval warnings.
-5. Use **Show → Compliant**, **Missing times**, or **Out of order** to isolate each group, then select **Open chart** to see the corresponding checkpoint and explanation. For a discharge delay, compare the time the patient met discharge criteria with the time they left PACU.
-6. Return home using the PeriopPulse logo, choose **Surgeon** or **Anesthesia**, select a staff member, keep the same work date, continue to the dashboard and open **All unit patients**. The same simulated cases demonstrate missing closing/anesthesia start times and chronology conflicts, alongside fully compliant cases. A single provider’s assigned subset may have fewer examples.
+## 1. Working app and clear purpose
 
-### Explore the dashboard and reports
+PeriopPulse supports surgeons, anesthesia clinicians, registered nurses, charge nurses, perioperative managers and patient services coordinators. Missing, incorrect and out-of-sequence perioperative documentation can make OR logistics, timestamp reconciliation and morning billing preparation harder. The app consolidates event times across Pre-Op, Anesthesia, Intra-Op, PACU and Phase II and highlights documentation that needs review.
 
-1. Return to the dashboard. Open **Reports → Daily Reports & Billing**. Check the date under **Overnight billing handoff** and select **Export daily billing Excel**. The file includes cases with incomplete records. Verify the transportation request placed time, arrival time and transporter name columns.
-2. On the dashboard, the **SMART authorization active** summary shows counts from authorized Procedure, Observation and Encounter requests for the sample patient context. The selected simulated staff member is shown in the assigned-patient dashboard; the SMART sandbox authorization is a separate step and does not determine the simulated staff name. Unavailable or partial results are labeled. The staff census is a separate simulation; a full SMART patient history is not part of this demo workflow.
-3. Select the PeriopPulse logo to change your role, staff member or work date. The app assigns patients automatically.
-4. Select **End session** when you finish. You’ll need to sign in again to reopen the workspace.
-
-The simulated census contains up to 372 sample patients and up to 12 cases per day in December 2026. Authorized patient-specific requests are limited to the patient provided by SMART authorization; the dashboard summary does not display that patient's full history. If the simulation has no cases on the chosen date, select another December date.
-
-## 1. Users and application features
-
-The starter app displayed a patient record. PeriopPulse adds a daily patient list, staff assignments, timing checks and reports. Use **Find patient** to search by name or ID, or **Show** to narrow the list.
+The starter app displayed a patient record. PeriopPulse adds role-specific dashboards, a searchable daily census, automatic simulated staff assignments, event-time validation, patient-flow visualizations and daily billing exports. Use **Find patient** to search by name or ID, or **Show** to narrow the list.
 
 | Team member | What they can review |
 | --- | --- |
@@ -66,59 +60,81 @@ Daily Excel billing, billing reconciliation, daily PACU CSV and monthly PACU pat
 
 Use **Operation day** for daily reports and **Operation month** for monthly reports. Where available, choose **Yearly** to summarize the records available for that year. The sample year covers December only. Hourly charts and tables use the same counts. Times follow your browser’s local time zone and a 24-hour clock.
 
+### Why PeriopPulse is needed
+
+Accurate perioperative event times support billing reconciliation, reliable clinical records, OR and PACU logistics and performance measurement, and revenue integrity. An event can occur as intended but still be documented late, incorrectly or not at all.
+
+- **Documentation accuracy:** A 2026 observational study of nursing EHR timestamps across 202 surgical cases found a 17.01% overall error rate and delayed documentation for 51.40% of events (Bradley et al., 2026). These findings describe OR nursing documentation of surgical events, not a national surgeon-specific noncompliance rate.
+- **Financial impact:** Medicare anesthesia reimbursement incorporates documented time, generally one time unit per 15 minutes (Centers for Medicare & Medicaid Services, n.d., § 50). In a review of 282,432 cases, 25.6% had an anesthesia start time recorded after the in-room time; researchers estimated $703,522 in lost billable revenue over 30 months (Stone et al., 2021). At Yale New Haven Hospital, a quality improvement initiative using monthly education was associated with a decrease in estimated monthly underbilling from $52,302 to $29,300 (Warren et al., 2024). These figures are study-specific estimates, not audited losses or guaranteed savings; the affected revenue may belong to a hospital or anesthesia practice, depending on billing arrangements.
+- **Evidence for timely alerts:** A randomized trial found that anesthesia start-time documentation met the study's criteria in 87% of cases in the electronic-alert group versus 41% in the control group (Freundlich et al., 2013). In a separate study at a cancer center, on-time documentation of the immediate preoperative assessment increased from 76% to 88% after an automated alert was introduced (Tollinche et al., 2020).
+
+In contrast to time-based anesthesia professional reimbursement, surgeon professional fees are generally procedure-based (Centers for Medicare & Medicaid Services, n.d., §§ 40, 50). Incorrect surgical and PACU times can nevertheless affect operating room logistics, facility charging where time-based charges apply, efficiency reporting, chart reconciliation and billing workflows. PeriopPulse brings missing, incomplete and out-of-sequence events to the attention of the responsible team and supports documentation review before the daily billing report is prepared. It is designed to support documentation quality, not to determine that care was omitted, establish misconduct or guarantee reimbursement. A clinical pilot and financial evaluation would be needed to demonstrate its actual impact.
+
 ## 2. FHIR data retrieval and use
 
-### Authorized FHIR connection summary
+The application uses two clearly separated sources: the **authorized SMART patient context** and a **synthetic training census**. SMART authorization is required for both the dashboard and reports to open. The demo does not use the SMART token to retrieve unrelated patients.
 
-After approval, PeriopPulse uses the authorized patient ID to retrieve the following resources. Requests use placeholders for patient and clinician IDs.
+### Authorized requests
 
-| Resource | What it tells the app | Example request |
+The SMART client uses the patient ID supplied by authorization. The requests below use placeholders, never real patient identifiers.
+
+| FHIR resource | Example request | How PeriopPulse uses the response |
 | --- | --- | --- |
-| Patient | Name, birth date and medical record number, when available | `GET Patient/{patientId}` |
-| Procedure | What procedure took place and when | `GET Procedure?subject=Patient/{patientId}&_count=100` |
-| Observation | A recorded measurement or event and its time | `GET Observation?subject=Patient/{patientId}&_count=100` |
-| Encounter | Visit dates, rooms and care team members | `GET Encounter?subject=Patient/{patientId}&_count=100` |
-| Practitioner | The clinician’s identity | `GET Practitioner/{practitionerId}` |
-| PractitionerRole | Clinician role identity, if referenced by the authorized user | `GET PractitionerRole/{roleId}` (when returned as the user context) |
+| Patient | `GET Patient/{patientId}` | Verifies the authorized patient context before the workspace opens. The actual authorized patient's full chart is not displayed in the published simulation. |
+| Procedure | `GET Procedure?subject=Patient/{patientId}&_count=100` | Counts returned procedure resources in the SMART authorization summary. Procedure codes and `performedDateTime` or `performedPeriod` support the app's event-time mapping. |
+| Observation | `GET Observation?subject=Patient/{patientId}&_count=100` | Counts returned observation resources. Observation codes and `effectiveDateTime`, `effectivePeriod` or `effectiveInstant` support event-time mapping. |
+| Encounter | `GET Encounter?subject=Patient/{patientId}&_count=100` | Counts returned encounter resources; visits, periods, locations and participants provide visit/room context when available. |
+| Practitioner | `GET Practitioner/{practitionerId}` | Reads the signed-in clinician's identity when the authorized user references a Practitioner. It is not substituted for the selected simulated staff name. |
+| PractitionerRole | `GET PractitionerRole/{roleId}` | Reads the role resource if the sandbox user context references a PractitionerRole. The demo's staff role is selected separately, not inferred from clinical permissions. |
 
-In [index.html](index.html), `openAuthorizedWorkspace()` verifies access using `client.patient.read()` before the demo opens. `collectAuthorizedFhirSummary()` uses that patient context for actual authorized Procedure, Observation and Encounter requests and uses `readProvider()` to retrieve the signed-in clinician via `client.user.read()` when available. The dashboard shows authorized sample-record counts and the selected simulated staff member. The separate Staff sign-in screen selects a simulated staff member; it does not display the SMART sign-in name or treat simulated assignments as the authenticated clinician’s real assignments.
+In [index.html](index.html):
 
-The `search()` function tries both `subject=Patient/{id}` and `patient={id}`. It reads each page of results, checks that each record belongs to the selected patient and removes duplicates by resource type and ID.
+- `openAuthorizedWorkspace()` checks the token and calls `client.patient.read()` before opening the workspace.
+- `collectAuthorizedFhirSummary()` makes authorized requests for Procedure, Observation and Encounter and retrieves available clinician identity using `readProvider()` (`client.user.read()`). The dashboard displays the actual returned counts; a failed search is marked unavailable or partial.
+- `search()` requests both `subject=Patient/{patientId}` and `patient={patientId}` for Procedure, Observation and Encounter, follows bundle pagination, validates resource type and patient reference, and removes duplicate resources by type and ID.
+- `eventFromResource()` maps FHIR event codes, recorded times, period bounds and performers. These mappings also power the simulated event-time checks.
 
-The `eventFromResource()` function looks for procedure times and observation times. It marks incomplete time ranges. The simulation uses locally generated FHIR-formatted event resources for the timing checks; the authorized summary does not represent these simulated times as actual patient records.
+Procedure, Observation and Encounter relate to the same Patient through their subject references. The SMART user identity is retrieved separately, through the user reference supplied by the SMART client.
 
-### The simulated workspace
+### Simulated daily census and event times
 
-[sandbox-training.js](sandbox-training.js) gets sample patients and doctors from the public SMART Health IT R4 server. It sends these requests without the access token used for authorized FHIR requests.
+In [sandbox-training.js](sandbox-training.js), the app separately retrieves synthetic sample Patient and Practitioner resources from the SMART Health IT public R4 sample endpoint, **without** sending the SMART access token:
 
 ~~~text
 GET https://r4.smarthealthit.org/Patient?_count=250&_elements=id,name,gender,birthDate,deceased,active
 GET https://r4.smarthealthit.org/Practitioner?_sort=given&_count=100&_elements=id,name,active,qualification
 ~~~
 
-The app creates practice surgery times, estimated OR durations, nurse names and staff assignments in the browser. It keeps those details separate from the authorized patient’s records. The simulation is not evidence of broader authorized patient access.
+`sandboxRoster()` supplies eligible synthetic patient demographics and `sandboxDoctors()` supplies sample physician names. `buildTrainingCases()` creates FHIR-formatted Procedure, Observation and Encounter objects in browser memory with simulated surgical milestones, OR duration estimates, room assignments, nurse and physician assignments. Each generated resource refers to its corresponding synthetic patient. The chart, timing statuses, patient flow charts and reports use these simulated records. They are not the selected authorized patient's clinical history, and the census does not demonstrate population-wide authorized FHIR access.
 
-## 3. SMART launch, authorization and settings
+## 3. SMART workflow and settings
 
-PeriopPulse uses a standalone SMART launch.
+PeriopPulse's published demonstration uses a **standalone SMART on FHIR R4 authorization-code launch**. The reviewer starts in PeriopPulse rather than in an EHR; the SMART sandbox supplies the authorized patient context after practitioner sign-in.
 
-1. **Find the sign-in service.** [launch.html](launch.html) calls `FHIR.oauth2.authorize()`. It passes the configured issuer, client ID, scopes and redirect URI. The SMART client library uses the server’s configuration to find where to send sign-in and token requests.
-2. **Approve access.** The sandbox checks the demo user’s identity and asks for permission to share records. The workspace you chose controls the simulation. The server decides which records you can access.
+1. **Find the sign-in service.** [launch.html](launch.html) calls `FHIR.oauth2.authorize()`. It passes the configured issuer, client ID, scopes and redirect URI. The SMART client library discovers the authorization and token endpoints using the issuer's SMART configuration.
+2. **Approve access.** The reviewer selects a demo practitioner, then a synthetic patient for the authorization context, and approves the requested read/search permissions. The workspace you chose controls the simulation. The server decides which records you can access.
 3. **Return to PeriopPulse.** The sandbox sends the browser back with a short-lived authorization code and OAuth `state`. The library matches the response to the launch request.
-4. **Exchange the code.** In [index.html](index.html), `initializeSmartLaunch()` calls `FHIR.oauth2.ready()`. The library exchanges the code for an access token. It uses that token to make requests on the user’s behalf.
-5. **Read the patient record.** PeriopPulse checks for an active token and reads the selected sandbox patient before opening the simulation. The dashboard’s **SMART authorization active** summary shows the returned resource counts. The separate Staff sign-in screen requires a staff member selection before the dashboard opens. If you decline access or the session expires, sign in again.
+4. **Exchange the code.** In [index.html](index.html), `initializeSmartLaunch()` calls `FHIR.oauth2.ready()`. The library exchanges the authorization code for an access token using the PKCE verifier corresponding to the original challenge. Its authorized FHIR client sends the token in the Authorization header for subsequent FHIR requests.
+5. **Read the patient record.** PeriopPulse checks for an active token and reads the authorized sandbox patient before opening the simulation. The dashboard’s **SMART authorization active** summary shows the returned resource counts. The separate Staff sign-in screen requires a staff member selection before the dashboard opens. If you decline access or the session expires, sign in again.
 
 ### Sandbox settings
 
 | Setting | What the app uses |
 | --- | --- |
 | Starting page | [Launch PeriopPulse](https://jj1323.github.io/smart-app-alt/launch.html) |
-| FHIR server | SMART Health IT R4, [configured issuer in launch.html](https://github.com/JJ1323/smart-app-alt/blob/main/launch.html). |
+| Launch type | Standalone SMART on FHIR R4 |
+| FHIR server (`iss`) | SMART Health IT R4 simulator; exact issuer below. |
 | Public client ID | `perioppulse-sandbox` |
 | Redirect URI | `https://jj1323.github.io/smart-app-alt/index.html` |
 | Client library | `fhirclient@3.0.1`, loaded from jsDelivr. The browser app has no built-in client secret. |
 
-PeriopPulse uses the SMART library's default PKCE behavior; the SDK sends a challenge and matching verifier when supported. The app checks token presence and expiration before allowing access. It does not display or log token values.
+**Exact FHIR base URL (`iss`) configured in [launch.html](launch.html):**
+
+~~~text
+https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir
+~~~
+
+The deployed sandbox launch was verified to send a PKCE challenge with `code_challenge_method=S256`. The SDK manages the authorization code exchange and matching verifier. The redirect URI returns the browser to `index.html` and must match the value accepted by the authorization server. The client ID identifies PeriopPulse; it is not an access credential. The app checks token presence and expiration before allowing access. PeriopPulse does not display token values or intentionally write them to its application logs.
 
 ### Requested scopes
 
@@ -137,9 +153,9 @@ PeriopPulse uses the SMART library's default PKCE behavior; the SDK sends a chal
 | `user/Practitioner.rs` | Look up clinicians within the user’s access rights. |
 | `user/PractitionerRole.rs` | Look up roles and organizations within those rights. |
 
-The sandbox requests no write, wildcard or offline permissions.
+The sandbox requests no write, wildcard or offline permissions. Requested scopes are not a guarantee of granted access: the server and signed-in user's permissions determine what is actually available. The app handles unavailable or partial responses; access is not expanded by changing the simulated staff role.
 
-## 4. Documentation checks and reporting accuracy
+## 4. Accurate and understandable information
 
 ### Chart review status
 
@@ -153,7 +169,7 @@ The December simulation rotates scenarios within each 12-case day rather than ap
 | Not documented, not recorded or — | The app could not find a usable value. |
 | Unavailable or one search failed | A request failed. The results may be incomplete. |
 
-An empty search means the server returned no matching records. A missing time does not prove that a patient missed care. Open **Data Quality Review** in Reports to see missing times and events recorded out of order.
+A count of zero in the authorized summary means no matching resources were returned by the completed searches. If either search fails, the summary explicitly labels that count as partial; if both fail it displays `unavailable`. A partially returned record or missing event must not be interpreted as proof of absence. If sandbox roster retrieval fails, an error and retry are displayed; the app does not silently replace the authorized patient record with simulated records. A missing time does not prove that a patient missed care. Open **Data Quality Review** in Reports to see missing times and events recorded out of order.
 
 ### Role-specific timing review
 
@@ -177,9 +193,11 @@ The PACU review flags two intervals. It flags **less than 30 minutes** from arri
 
 Missing or invalid intervals stay out of averages. They do not count as zero. Cases with no operation date cannot appear on a daily list. Overlapping or incomplete cases can prevent a turnover calculation.
 
-## 5. Privacy, storage and limits
+## 5. Responsible development — privacy, storage and limitations
 
-The educational sandbox demonstration is hosted on GitHub Pages and has no database of its own. It reads records and never writes changes back to the FHIR server.
+The educational demonstration uses synthetic patient and physician data from SMART Health IT R4 with simulated surgical event times and staff assignments. It is hosted on GitHub Pages, has no database of its own, requires SMART authorization, requests read/search permissions only, and never writes changes back to the FHIR server. The separate public sample requests do not carry the authorized user's token.
+
+### Where data is stored
 
 | Information | Where it goes |
 | --- | --- |
@@ -190,13 +208,13 @@ The educational sandbox demonstration is hosted on GitHub Pages and has no datab
 
 The daily billing report includes one row per accessible case, even if a time is missing. The app does not email the file, assign billing codes, approve claims or submit bills.
 
-Keep passwords, tokens, client secrets and real patient details out of source code, logs, screenshots and recordings. Hide the browser address bar during sign-in. Browser backups, caches and server logs may keep information under separate policies.
+The public client ID is safe to include in application configuration; no client secret or password is embedded in the browser code. The SMART SDK holds its session in the browser, not in the repository, and the application does not output token values in its UI or report exports. Keep access tokens, authorization codes, passwords, client secrets and real patient information out of GitHub, logs, screenshots, exported reports and submitted recordings. Hide the browser address bar during authorization so transient callback parameters are not recorded. Browser backups, caches and server logs may keep information under separate policies.
 
-PeriopPulse is designed for healthcare staff. The published sandbox demonstration uses synthetic data and is not approved for production or clinical use.
+PeriopPulse is designed for healthcare staff. The published sandbox demonstration is not approved for production or clinical use. It cannot validate the accuracy of real source records, certify billing accuracy, replace an EHR, or automatically establish compliance. Simulated thresholds and workflow assumptions require hospital-specific review and validation before any real-world implementation.
 
 ## 6. Kill the Clipboard (optional)
 
-**Requirement 6: Not applicable.** PeriopPulse is staff-facing, not a patient-facing record-sharing application. It reduces repetitive staff data entry through FHIR retrieval and report exports.
+**Requirement 6: Not applicable.** PeriopPulse is a staff-facing application, not a patient-facing record-sharing application. It does not provide an IPS, SMART Health Link or QR sharing workflow.
 
 ## Run the app locally
 
